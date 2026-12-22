@@ -893,12 +893,12 @@ function frame(ts) {
   if (NET.mode === 'host' && NET.started) {
     if (input) w.invs[ME].radio = VOICE.radio;
     step(w, dt, netHostInputs(w, ME, input)); netAfterStep(w);
-    NET.sendT -= dt; if (NET.sendT <= 0 || w.over) { NET.sendT = 0.1; netBroadcast(w); }
+    NET.sendT -= dt; if (NET.sendT <= 0 || w.over) { NET.sendT = window.NDA_SALA ? 0.125 : 0.1; netBroadcast(w); }
   } else if (NET.mode === 'guest' && NET.started) {
     const me = w.invs[ME]; w.t += dt;
     if (input) { input.press.forEach(k => NET.pressAcc.add(k)); if (me.alive) netLocalMove(w, me, input, dt); me.radio = VOICE.radio; }
     netSmooth(w, dt, ME);
-    NET.inT -= dt; if ((NET.inT <= 0 || NET.pressAcc.size || netActs.length) && input) { NET.inT = 0.05; netSendInput(input, me, netActs.splice(0)); }
+    NET.inT -= dt; if ((NET.inT <= 0 || NET.pressAcc.size || netActs.length) && input) { NET.inT = window.NDA_SALA ? 0.08 : 0.05; netSendInput(input, me, netActs.splice(0)); }
   } else {
     const n = w.opt.role === 'bots' ? speedMult : 1;
     for (let k = 0; k < n; k++) step(w, dt, k === 0 ? input : { mx, my, sprint: false, press: new Set(), face });
@@ -932,7 +932,7 @@ setInterval(() => { // si el anfitrión cambia de pestaña, la partida sigue par
   if (!running || !w || NET.mode !== 'host' || !NET.started || !document.hidden) { bgLast = performance.now(); return; }
   const now = performance.now(), dt = Math.min(0.1, (now - bgLast) / 1000); bgLast = now;
   step(w, dt, netHostInputs(w, ME, { mx: 0, my: 0, sprint: false, press: new Set(), face: yaw })); netAfterStep(w); w.events.length = 0;
-  NET.sendT -= dt; if (NET.sendT <= 0 || w.over) { NET.sendT = 0.1; netBroadcast(w); }
+  NET.sendT -= dt; if (NET.sendT <= 0 || w.over) { NET.sendT = window.NDA_SALA ? 0.125 : 0.1; netBroadcast(w); }
 }, 50);
 function radioSet(on) { if (!VOICE.on) return; VOICE.radio = on; if (on) tone(1800, 0.05, 'square', 0.05, null); $('#radioInd') && ($('#radioInd').hidden = !on); }
 function start(netStart) {
@@ -1093,7 +1093,7 @@ $('#onHost').onclick = () => { netHost(onName(), menuOpt.char); onStatus('Creand
 $('#onJoin').onclick = () => { const c = $('#onCode').value.trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(c)) { onStatus('El código son 4 letras.', false); return; } netJoin(c, onName(), menuOpt.char); onStatus('Conectando…'); };
 $('#onLeave').onclick = () => { netClose(); onLobby([]); onStatus('Saliste de la sala.'); };
 $('#onStart').onclick = () => { if (NET.mode !== 'host') return; if (!audio) initAudio(); else if (audio.ctx.state === 'suspended') audio.ctx.resume(); const lab = $('#onLab') && $('#onLab').checked; if (lab) start.skipSlot = true; try { start(); } finally { start.skipSlot = false; } };
-$('#onMic').onclick = async () => { if (!audio) initAudio(); const ok = await VOICE.enable(); $('#onMic').classList.toggle('on', ok); $('#onMic').textContent = ok ? '🎙 Micrófono activo' : '🎙 Activar micrófono'; if (!ok) onStatus(VOICE.err + ' En celular, ábrelo en Chrome o Safari (no dentro de WhatsApp) y revisa el permiso del sitio.', false); };
+$('#onMic').onclick = async () => { if (!audio) initAudio(); const ok = await VOICE.enable(); $('#onMic').classList.toggle('on', ok); $('#onMic').textContent = ok ? '🎙 Micrófono activo' : '🎙 Activar micrófono'; if (!ok) onStatus(VOICE.err + (window.NDA_SALA ? '' : ' En celular, ábrelo en Chrome o Safari (no dentro de WhatsApp) y revisa el permiso del sitio.'), false); };
 // si cambias de personaje dentro de la sala, avísale al anfitrión
 document.addEventListener('click', e => { const b = e.target.closest('.seg[data-name="char"] button'); if (!b) return; setTimeout(() => { if (NET.mode === 'guest' && NET.hostConn && NET.hostConn.open) NET.hostConn.send({ t: 'char', char: menuOpt.char, name: onName() }); if (NET.mode === 'host' && NET.lobby[0]) { NET.lobby[0].char = menuOpt.char; NET.lobby[0].name = onName(); netLobbyChanged(); } }, 0); });
 window.__game = { get w() { return w; }, setYaw(v, p) { yaw = v; if (p !== undefined) pitch = clamp(p, PITCH_MIN, PITCH_MAX); }, get scene() { return scene; }, get art(){return houseArtState;},quality:NDAVisualQuality,start, menuOpt, step, get ME() { return ME; }, NET, VOICE };
