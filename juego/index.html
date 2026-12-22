@@ -2879,9 +2879,11 @@ const _rebuildMasksCamp = rebuildMasks;
 rebuildMasks = function (w) { _rebuildMasksCamp(w); campMasks(w); };
 // que ninguna regla ni anomalía abra una puerta tapiada
 const _rulesTickCamp = rulesTick;
-rulesTick = function (w, dt) { _rulesTickCamp(w, dt); if (!w.camp) return; for (const d of w.camp.sealedDoors) { d.closed = true; d.locked = true; }
-  // con la planta alta cerrada nadie sube: en plena cacería el empujón podía dejarlos arriba de la escalera de servicio
-  if (!w.camp.open.has('B07')) for (const e of [w.g, ...w.invs]) if (e.f === 1) { e.f = 0; snapWalkable(w, e); } };
+rulesTick = function (w, dt) { _rulesTickCamp(w, dt); if (!w.camp) return; for (const d of w.camp.sealedDoors) { d.closed = true; d.locked = true; } };
+// con la planta alta cerrada nadie sube: en plena cacería un empujón podía dejarlos en la escalera de servicio
+const _stepCamp = step;
+step = function (w, dt, input) { _stepCamp(w, dt, input); if (!w.camp || w.camp.open.has('B07')) return;
+  for (const e of [w.g, ...w.invs]) if (e.f === 1) { const c = e === w.g ? ROOM_CENTER[w.g.home.f][w.g.home.r] : ROOM_CENTER[0][RID[0].corredor]; e.f = 0; e.x = c.x; e.y = c.y; snapWalkable(w, e); } };
 const _interactCamp = interact;
 interact = function (w, i) {
   if (w.camp && i && !i.bot) { const d = w.camp.sealedDoors.find(d => d.f === i.f && d2(d, i) < 1.6 && angDiff(Math.atan2(d.y - i.y, d.x - i.x), i.face) < 0.8);
@@ -3226,7 +3228,7 @@ function netGuestData(d) {
 }
 
 // ---------- serializar el mundo ----------
-const NET_SKIP = new Set(['ghostMask', 'invMask', 'doorTile', 'events', 'log', 'opt', 'roster', 'say', 'ev', 'noise', 'sub', 'fxAdd', 'haunt', 'lines', 'conf', 'discard', 'discardG', 'team', 'botConf', 'bitacora','layoutPackingMisses']);
+const NET_SKIP = new Set(['ghostMask', 'invMask', 'doorTile', 'events', 'log', 'opt', 'roster', 'say', 'ev', 'noise', 'sub', 'fxAdd', 'haunt', 'lines', 'conf', 'discard', 'discardG', 'team', 'botConf', 'bitacora','layoutPackingMisses', 'camp']); // camp: cada quien arma los cuartos tapiados con opt.camp
 function netEnc(w, full) {
   const invs = new Set(w.invs), its = new Set(w.items), dr = new Map(w.doors.map((d, k) => [d, k]));
   const R = v => Math.round(v * 1000) / 1000;
@@ -4816,7 +4818,7 @@ const NDAToolArt=globalThis.NDAToolArt=(()=>{
  const kinds=['termo','uv','grab','cam','emf','espejo','gases'];
  function read(kind,it={},t=0,ctx={}){
   const live=n=>t<(it[n]||0),s={kind,tone:'normal',label:'En espera',digits:'',progress:0};
-  if(kind==='termo'){const st=ctx.termo||it.holder?.termo,v=st&&(st.show??st.v);s.progress=Math.min(1,Math.max(0,(st?.settle||0)/CFG.termo.settle));s.digits=Number.isFinite(v)?(v<0?'-':'')+Math.abs(v).toFixed(1):'----';s.label=s.progress===1?'Lectura asentada':s.progress>0?'Asentando · quieto':'Sostener quieto';s.tone=st&&s.progress===1&&st.v<0?'positive':Number.isFinite(v)&&v<=3?'doubtful':'normal';}
+  if(kind==='termo'){const st=ctx.termo||it.holder?.termo,v=st&&(st.show??st.v);s.progress=Math.min(1,Math.max(0,(st?.settle||0)/(typeof CFG==='undefined'?8:CFG.termo.settle)));s.digits=Number.isFinite(v)?(v<0?'-':'')+Math.abs(v).toFixed(1):'----';s.label=s.progress===1?'Lectura asentada':s.progress>0?'Asentando · quieto':'Sostener quieto';s.tone=st&&s.progress===1&&st.v<0?'positive':Number.isFinite(v)&&v<=3?'doubtful':'normal';}
   if(kind==='emf'){s.level=live('emfUntil')?Math.max(1,Math.min(5,it.emfLvl||1)):1;s.digits=String(s.level);s.label='Nivel '+s.level;s.tone=s.level===5?'positive':s.level>1?'doubtful':'normal';}
   if(kind==='grab'){s.wave=it.screen&&t<it.screen.until?it.screen.kind:'nada';s.listening=t<(it.cd||0);s.label=s.wave==='voz'?'Una voz':s.wave==='estatica'?'Estática':s.listening?'Escuchando':'Usar: preguntar';s.tone=s.wave==='voz'?'positive':s.wave==='estatica'?'doubtful':'normal';}
   if(kind==='gases'){s.red=live('redUntil');s.yellow=!s.red&&live('yellowUntil');s.angle=s.red?-1.1:s.yellow?-.35:.8-Math.min(1,Math.max(0,(it.gasAcc||0)/5))*.6;s.tone=s.red?'positive':s.yellow?'doubtful':'normal';s.label=s.red?'Aguja en rojo':s.yellow?'Aguja en amarillo':'Muestreando';}

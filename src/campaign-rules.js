@@ -46,9 +46,11 @@ const _rebuildMasksCamp = rebuildMasks;
 rebuildMasks = function (w) { _rebuildMasksCamp(w); campMasks(w); };
 // que ninguna regla ni anomalía abra una puerta tapiada
 const _rulesTickCamp = rulesTick;
-rulesTick = function (w, dt) { _rulesTickCamp(w, dt); if (!w.camp) return; for (const d of w.camp.sealedDoors) { d.closed = true; d.locked = true; }
-  // con la planta alta cerrada nadie sube: en plena cacería el empujón podía dejarlos arriba de la escalera de servicio
-  if (!w.camp.open.has('B07')) for (const e of [w.g, ...w.invs]) if (e.f === 1) { e.f = 0; snapWalkable(w, e); } };
+rulesTick = function (w, dt) { _rulesTickCamp(w, dt); if (!w.camp) return; for (const d of w.camp.sealedDoors) { d.closed = true; d.locked = true; } };
+// con la planta alta cerrada nadie sube: en plena cacería un empujón podía dejarlos en la escalera de servicio
+const _stepCamp = step;
+step = function (w, dt, input) { _stepCamp(w, dt, input); if (!w.camp || w.camp.open.has('B07')) return;
+  for (const e of [w.g, ...w.invs]) if (e.f === 1) { const c = e === w.g ? ROOM_CENTER[w.g.home.f][w.g.home.r] : ROOM_CENTER[0][RID[0].corredor]; e.f = 0; e.x = c.x; e.y = c.y; snapWalkable(w, e); } };
 const _interactCamp = interact;
 interact = function (w, i) {
   if (w.camp && i && !i.bot) { const d = w.camp.sealedDoors.find(d => d.f === i.f && d2(d, i) < 1.6 && angDiff(Math.atan2(d.y - i.y, d.x - i.x), i.face) < 0.8);
