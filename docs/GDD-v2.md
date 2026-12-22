@@ -121,7 +121,7 @@ Estas cifras vienen de bots, no de personas. Sirven para comparar versiones, no 
 
 | Investigadores | Ganadas v1.8 | Ganadas versión 2 | Sin cacería v1.8 | Sin cacería versión 2 |
 | --- | --- | --- | --- | --- |
-| 1 | 21 % | 12 % | 69 % | 4 % |
+| 1 | 21 % | 19 % | 69 % | 11 % |
 | 2 | 31 % | 40 % | 50 % | 7 % |
 | 3 | 42 % | 45 % | 30 % | 20 % |
 | 4 | 44 % | 55 % | 29 % | 18 % |
@@ -130,12 +130,14 @@ Estas cifras vienen de bots, no de personas. Sirven para comparar versiones, no 
 
 | Investigadores | Campañas simuladas | Ganadas | Meta |
 | --- | --- | --- | --- |
-| 1 | 54 | 0 % | 30 a 50 % |
-| 2 | 28 | 21 % | 40 a 60 % |
-| 3 | 84 | 69 % | 60 a 75 % |
-| 4 | 14 | 71 % | 60 a 75 % |
+| 1 | 120 | 20 % | 30 a 50 % |
+| 2 | 52 | 65 % | 40 a 60 % |
+| 3 | 48 | 90 % | 60 a 75 % |
+| 4 | 24 | 88 % | 60 a 75 % |
 
-Con 3 o 4 investigadores la campaña está en la meta. Con 2 es difícil y en solitario los bots nunca la ganan. Las metas son una propuesta.
+Los bots conservan la libreta de una noche a la siguiente, igual que una persona. Con 3 o 4 investigadores la campaña les resulta fácil y en solitario, difícil. Las metas son una propuesta y no conviene ajustar más hasta jugar con personas.
+
+**En solitario** las cacerías empiezan a los 200 segundos en vez de 150, hay 110 segundos entre una y otra en vez de 75, y se empieza con 3 tés, 2 rosarios y 2 copales. Parte de la dificultad es de los bots: en solitario reúnen en promedio 1.3 de las 3 evidencias, y con las tres ganaron 203 de 214 noches.
 
 ## Para después
 
@@ -161,6 +163,6 @@ La siguiente prueba es con personas: 3 jugadores, una campaña y tres preguntas 
 
 ## Preguntas abiertas
 
-- **¿La campaña en solitario debe poder ganarse?** Recomiendo que sí, con 4 ánimas en vez de 6 y una noche de margen extra. No agrega reglas.
+- **¿La campaña en solitario debe poder ganarse?** Recomiendo que sí. Si a una persona también le resulta muy difícil, la usaría con 4 ánimas en vez de 6.
 - **¿Tres fracasos seguidos es la derrota correcta?** Es fácil de entender, pero un equipo puede alargar la campaña si alterna victorias y fracasos.
 - **¿El juego sigue en el navegador o pasa a Unity?** Recomiendo decidirlo después de la prueba con personas.
