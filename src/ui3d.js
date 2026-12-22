@@ -62,7 +62,7 @@ function vmUpdate(t) {
 // el panel de abajo ya no dibuja la pantalla: solo dice qué es y qué hacer (la lectura está en el aparato)
 const _toolReadoutUx = toolReadout;
 toolReadout = function (me) { const it = handItem(me); if (it && me.alive && NDAToolArt.kinds.includes(it.kind) && VM.g && w.opt.role === 'inv') { const s = NDAToolArt.read(it.kind, it, w.t, { termo: me.termo, held: true }); const name = (NDAToolComponents.tools[it.kind] || {}).name || ITEMS[it.kind].n;
-  const tip = { cam: '', espejo: 'Mantén G para dejarlo', gases: 'Mantén G para dejarlo', emf: 'Acércalo a donde pasó algo', termo: 'Quieto 8 s para leer', grab: 'Espacio: preguntar (a oscuras)', uv: 'Apunta a puertas y ceniza' }[it.kind] || '';
+  const tip = { cam: '', espejo: 'Mantén G para dejarlo', gases: 'Mantén G para dejarlo', emf: 'Acércalo a donde pasó algo', termo: `Quieto ${CFG.termo.settle} s para leer`, grab: 'Espacio: preguntar (a oscuras)', uv: 'Apunta a puertas y ceniza' }[it.kind] || '';
   return `<div class="dev vmnote"><b>${name}</b><small>${s.message || s.label}${tip ? ' · ' + tip : ''}</small></div>`; } return _toolReadoutUx(me); };
 
 // ---------- colocar como en Phasmophobia: mantener G, sombra del objeto y aro del área de efecto ----------
@@ -116,3 +116,4 @@ const _updateSceneUx = updateScene;
 updateScene = function (t, dt) { _updateSceneUx(t, dt); try { plUpdate(); vmUpdate(t); const me = uiMe();
   if (!PL.on) { if (TZ.on) uiHint('<kbd>E</kbd> o moverte: alejarte de la tele'); else if (me && me.alive && tzNear(me) >= 0 && $('#modal').hidden) uiHint('<kbd>E</kbd> acercarte a la tele'); else uiHint(''); } } catch (err) { console.warn(err); } };
 window.__ui = { VM, PL, TZ, get yaw() { return yaw; } };
+menu(); // al final: el menú usa la campaña y los ajustes de todas las capas

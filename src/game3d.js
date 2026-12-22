@@ -87,7 +87,7 @@ function musicPlay(on) { ambience(on); return; try { if (!music) { music = new A
 const keys = new Set(), pressed = new Set();
 let mouse = { x: 0, y: 0, has: false }, throwHold = 0, throwing = false;
 const joy = { x: 0, y: 0 };
-let menuOpt = { role: 'inv', nInv: 3, ghost: 'random', night: 600, equip: 'normal', diff: 'normal', cursed: 'none', char: 'ines', tips: 'si', cam: 'hombro', libreta: 'manual', modo: 'libre' };
+let menuOpt = { role: 'inv', nInv: 3, ghost: 'random', night: 600, equip: 'normal', diff: 'normal', cursed: 'none', char: 'ines', tips: 'si', cam: 'hombro', libreta: 'manual', modo: 'campana', reglas: 'esencial' };
 
 // Escultura vectorial: todo mate y de caras planas, sin la textura de grano (GDD §9.3)
 function LambertFlat(o) { o = Object.assign({}, o || {}); if (o.map && o.map === paper) delete o.map; return new THREE.MeshStandardMaterial(Object.assign({ flatShading: true, roughness: 0.95, metalness: 0 }, o)); }
@@ -408,7 +408,7 @@ function updateScene(t, dt) {
   // salida y altar
   const xd = w.doors.find(d => d.ext); exitMesh.material.emissive.setHex(xd && xd.locked ? 0x400000 : 0x000000);
   const open = xd && !xd.closed ? 1.4 : 0; exitMesh.leaves.forEach((l, k) => { const tg = (k ? -1 : 1) * open; l.rotation.y += (tg - l.rotation.y) * Math.min(1, dt * 3); });
-  altarGlow.material.opacity = w.phase === 'night' ? 0.18 + Math.sin(t * 3) * 0.08 : 0.08;
+  altarGlow.visible = false; // el altar ya es solo ofrenda: la apuesta va en la libreta
   // marcas de lo que oye el ánima humana
   if (vk === 'ghost') { while (heardMarks.length < 6) { const m = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.55, 24), new THREE.MeshBasicMaterial({ color: 0x9ad0ff, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; scene.add(m); heardMarks.push(m); }
     const hs = g.heard.slice(-6); heardMarks.forEach((m, k) => { const h = hs[k]; m.visible = !!h && t - h.t < 2.5; if (h) { const a = (t - h.t) / 2.5; m.position.set(h.x, h.f * FH + 0.05, h.y); m.scale.setScalar(1 + a * 3); m.material.opacity = 0.8 * (1 - a); } }); }
@@ -671,7 +671,7 @@ const kb = (k, btn) => `<kbd>${matchMedia('(pointer: coarse)').matches ? btn : k
 function feedbackEvents() {
   const me = w.opt.role === 'inv' ? w.invs[ME] : null;
   for (const e of w.events) {
-    if (e.type === 'burn' && me && e.f === me.f && Math.hypot(e.x - me.x, e.y - me.y) < 10) tip('burn', `Prender y apagar muchas veces <b>funde el foco</b>. Cámbialo con un <b>foco de repuesto</b> en la mano (${kb('Q', 'Luz')} junto al apagador).`);
+    if (e.type === 'burn' && me && e.f === me.f && Math.hypot(e.x - me.x, e.y - me.y) < 10) tip('burn', `Prender y apagar muchas veces <b>funde el foco</b>. Cámbialo con un <b>foco de repuesto</b>, si encuentras uno (${kb('Q', 'Luz')} junto al apagador).`);
     if (e.type === 'manifest' || e.type === 'fade' || (e.type === 'hunt') || (e.type === 'halluEnd' && me && e.who === me.id) || (e.type === 'dragOut')) glitch(e.type === 'hunt' ? 0.9 : e.type === 'halluEnd' ? 0.6 : 0.45);
     if (e.type === 'toolMsg' && me && e.who === me.id) analogFx.noVoltees = /VOLTEES|DETRÁS/.test(e.text) ? { yaw0: yaw, until: performance.now() + 6000 } : null;
     if (e.type === 'cas' && e.k === 'bucle' && e.who === ME && e.face !== undefined) yaw = e.face; // el cuarto se repite: entras otra vez mirando hacia adentro
@@ -715,7 +715,7 @@ function feedbackTick(dt) {
   const h = handItem(me); if (h && ITEMS[h.kind].tool) tip('tool_' + h.kind, `<b>${ITEMS[h.kind].n}</b>: ${TOOL_TIP[h.kind]}`);
   if (h && ITEMS[h.kind].cursed) tip('cursed', `<b>Objeto maldito.</b> ${ITEMS[h.kind].hint} Puede desatar una <b>cacería maldita</b>.`);
   if (w.team.home) tip('home', `Su cuarto es <b>${ROOMS[w.team.home.f][w.team.home.r].n}</b>. Deja ahí tus herramientas y vigila desde la puerta.`);
-  if (pruebas(w) >= 2) tip('altar', `Cuando estés seguro, nómbrala en el <b>altar de la Capilla</b> con ${kb('E', 'Acción')}. Con 3 evidencias marcadas es segura; con menos, arriesgas.`);
+  if (pruebas(w) >= 2) tip('altar', `Cuando estés seguro, <b>márcala como tu apuesta</b> en la libreta (${kb('Tab', 'Libreta')}) y súbete a la <b>camioneta</b>. Con 3 evidencias es segura; con menos, arriesgas.`);
   if (me.alive && me.san < 40) tip('lowsan', `Con la cordura baja el ánima <b>te encuentra aunque no te vea</b> y caza antes. Toma té o haz una limpia; quédate con luz.`);
   if (me.alive && me.hidden >= 0) tip('hidden', `Escondido no te ve, salvo que tengas <b>un aparato encendido en la mano</b>. Apaga la linterna (${kb('F', 'Linterna')}).`);
   if (fb.tipQ.length && performance.now() > fb.tipUntil) { $('#tip').innerHTML = fb.tipQ.shift() + '<button id="tipok">Entendido</button>'; $('#tip').hidden = false; fb.tipUntil = performance.now() + 9000; $('#tipok').onclick = () => { $('#tip').hidden = true; fb.tipUntil = 0; }; }
@@ -1032,14 +1032,16 @@ function setupTouch() {
 
 function menu() {
   const seg = (name, opts, cur) => `<div class="seg" data-name="${name}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  $('#opts').innerHTML = `<label>Modo</label>${seg('modo', [['libre', 'Noche libre'], ['campana', 'Campaña (prueba)']], menuOpt.modo)}${menuOpt.modo === 'campana' ? `<p class="small">${campStatus(campLoad())} · Empiezas con 5 cuartos; cada ánima liberada da 3 llaves para destapiar más.</p>` : ''}<label>Juegas como</label>${seg('role', [['inv', 'Investigador'], ['ghost', 'Ánima'], ['bots', 'Mirar a los bots']], menuOpt.role)}
+  const camp = menuOpt.modo === 'campana', extras = !camp && menuOpt.reglas === 'completas'; if (camp) menuOpt.role = 'inv';
+  $('#opts').innerHTML = `<label>Modo</label>${seg('modo', [['campana', 'Campaña'], ['libre', 'Noche libre']], menuOpt.modo)}${camp ? `<p class="small">${campStatus(campLoad())}</p><p class="small">Libera a ${CAMP_SIZE} ánimas, una por noche. Cada una deja ${CAMP_KEYS_PER} llaves para destapiar cuartos: más casa, más ayuda y más dónde buscar. Si pasan ${CAMP_FAILS} noches seguidas sin liberar a nadie, la casona gana.</p>` : `<label>Juegas como</label>${seg('role', [['inv', 'Investigador'], ['ghost', 'Ánima'], ['bots', 'Mirar a los bots']], menuOpt.role)}
+    <label>Reglas</label>${seg('reglas', [['esencial', 'Esenciales'], ['completas', 'Completas (v1.8)']], menuOpt.reglas)}<p class="small">${menuOpt.reglas === 'completas' ? 'Con tragamonedas, dinero, objetivos, todos los objetos y objetos malditos.' : 'Encuentra su cuarto, reúne 3 evidencias, apuesta y sal vivo. En la casa solo hay té, rosario y copal.'}</p>`}
     ${menuOpt.role === 'inv' ? `<label>Tu personaje</label><div class="seg chars" data-name="char">${NAMES.map(n => `<button data-v="${n[2]}" class="${menuOpt.char === n[2] ? 'on' : ''}" title="${CHARS[n[2]].rol || 'Investigador'}"><img src="${charImg(n[2])}" alt="">${n[0]}<small>${CHARS[n[2]].rol || 'investigador'}</small></button>`).join('')}</div>` : ''}
-    <label class="chk"><input type="checkbox" id="cursedOn" ${menuOpt.cursed !== 'none' ? 'checked' : ''}> Objetos malditos <small>(experimental)</small></label>${menuOpt.cursed !== 'none' ? seg('cursed', [['random', 'Uno al azar'], ...CURSED.map(k => [k, ITEMS[k].n])], menuOpt.cursed) : ''}
+    ${extras ? `<label class="chk"><input type="checkbox" id="cursedOn" ${menuOpt.cursed !== 'none' ? 'checked' : ''}> Objetos malditos <small>(experimental)</small></label>${menuOpt.cursed !== 'none' ? seg('cursed', [['random', 'Uno al azar'], ...CURSED.map(k => [k, ITEMS[k].n])], menuOpt.cursed) : ''}` : ''}
     ${menuOpt.role === 'inv' ? `<label>Cámara</label>${seg('cam', [['hombro', 'Sobre el hombro'], ['fp', 'Primera persona']], menuOpt.cam)}` : ''}
     <label>Investigadores ${menuOpt.role === 'inv' ? '(tú incluido)' : ''}</label>${seg('nInv', [[1, '1 · Duelo'], [2, '2'], [3, '3'], [4, '4']], menuOpt.nInv)}
-    <label>Ánima ${menuOpt.role === 'inv' ? '(al azar es un misterio)' : ''}</label>${seg('ghost', [['random', 'Al azar'], ...GHOSTS.map(G => [G.id, G.n.replace('El Guardián del Entierro', 'Guardián').replace('Espíritu ', '')])], menuOpt.ghost)}
+    ${camp ? '' : `<label>Ánima ${menuOpt.role === 'inv' ? '(al azar es un misterio)' : ''}</label>${seg('ghost', [['random', 'Al azar'], ...GHOSTS.map(G => [G.id, G.n.replace('El Guardián del Entierro', 'Guardián').replace('Espíritu ', '')])], menuOpt.ghost)}
     <label>Duración de la noche</label>${seg('night', [[480, '8 min'], [600, '10 min'], [720, '12 min']], menuOpt.night)}
-    <label>Equipo en la casa</label>${seg('equip', [['escaso', 'Escaso'], ['normal', 'Normal'], ['abundante', 'Abundante']], menuOpt.equip)}
+    <label>Equipo en la casa</label>${seg('equip', [['escaso', 'Escaso'], ['normal', 'Normal'], ['abundante', 'Abundante']], menuOpt.equip)}`}
     ${menuOpt.role !== 'bots' ? `<label>Libreta</label>${seg('libreta', [['manual', 'Tú la llenas'], ['auto', 'Los bots anotan lo que ven']], menuOpt.libreta)}` : ''}
     <label>Dificultad</label>${seg('diff', [['facil', 'Fácil'], ['normal', 'Normal'], ['pesadilla', 'Pesadilla']], menuOpt.diff)}
     <label>Calidad gráfica</label>${seg('quality', [['auto','Automática'], ['low','Ligera'], ['balanced','Equilibrada'], ['high','Alta']], NDAVisualQuality.preference)}
@@ -1086,5 +1088,4 @@ $('#onStart').onclick = () => { if (NET.mode !== 'host') return; if (!audio) ini
 $('#onMic').onclick = async () => { if (!audio) initAudio(); const ok = await VOICE.enable(); $('#onMic').classList.toggle('on', ok); $('#onMic').textContent = ok ? '🎙 Micrófono activo' : '🎙 Activar micrófono'; if (!ok) onStatus(VOICE.err + ' En celular, ábrelo en Chrome o Safari (no dentro de WhatsApp) y revisa el permiso del sitio.', false); };
 // si cambias de personaje dentro de la sala, avísale al anfitrión
 document.addEventListener('click', e => { const b = e.target.closest('.seg[data-name="char"] button'); if (!b) return; setTimeout(() => { if (NET.mode === 'guest' && NET.hostConn && NET.hostConn.open) NET.hostConn.send({ t: 'char', char: menuOpt.char, name: onName() }); if (NET.mode === 'host' && NET.lobby[0]) { NET.lobby[0].char = menuOpt.char; NET.lobby[0].name = onName(); netLobbyChanged(); } }, 0); });
-menu();
 window.__game = { get w() { return w; }, setYaw(v) { yaw = v; }, get scene() { return scene; }, get art(){return houseArtState;},quality:NDAVisualQuality,start, menuOpt, step, get ME() { return ME; }, NET, VOICE };

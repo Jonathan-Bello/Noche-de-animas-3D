@@ -59,7 +59,7 @@ const CFG = {
   cursedHunt: 10, ritualDur: 6, ritualBreak: 8, stealthCost: 2.5, mudanzas: 2, apagon: { cost: 6, cd: 60 }, accel: 14, decel: 18,
   // núcleo v2
   rastro: { gain: 1, decay: 0.3, homeMult: 2 }, hunger: { drain: 0.4, hunt: 1.2, home: 1, feed: 1 }, fade: { show: 3, rest: 20 },
-  termo: { settle: 8, noise: 1.5 }, grab: { p: 0.4, r: 8, cd: 6, hear: 3, maxPeople: 2 }, emfP: 0.2, uv: { p: 0.35, min: 30, re: 60, glow: 60 },
+  termo: { settle: 8, noise: 1.5, min: 0.35 }, grab: { p: 0.4, r: 8, cd: 6, hear: 3, maxPeople: 2 }, emfP: 0.2, uv: { p: 0.35, min: 30, re: 60, glow: 60 },
   cam: { p: 0.25, min: 50 }, esp: { p: 0.25, min: 40 }, gasP: 0.5, interf: { r: 6, cd: 20, dur: 8, cost: 4 }, bulb: { flips: 6, win: 30 }, mustHunt: 60, possess: { cd: 100, cost: 8, dur: 16, drain: 1.2 }, anomaly: { cd: 22, cost: 3, max: 14 }, analog: { gap: [150, 230] }, manifest: { cd: 30, cost: 4, dmg: 5, show: 1.6 }, hallu: { cd: 35, cost: 5, dur: 3.2 }, tablillaCost: 15, mirrorDrain: 7.5, mirrorMin: 20, pinCost: 5, candleCost: 12, radio: { cost: 5, r: 10, cd: 8 },
 };
 
@@ -410,7 +410,7 @@ function witnessOf(w, p, R) { return alive(w).filter(i => i.hidden < 0 && sees(i
 // temperatura en un punto: baja con el rastro; bajo cero solo con la evidencia y en el punto frío
 function tempAt(w, f, x, y) {
   const r = roomAt(f, x, y); if (r < 0) return 18; const ras = w.rastro[f][r], c = w.cold[f][r], g = w.g;
-  const dc = c ? Math.hypot(c.x - x, c.y - y) : 9, k = clamp(1.15 - dc / 5, 0.35, 1);
+  const dc = c ? Math.hypot(c.x - x, c.y - y) : 9, k = clamp(1.15 - dc / 5, CFG.termo.min, 1);
   if (g.def.ev.includes('BC') && ras >= 60 && dc <= 2.5) return -0.4 - (ras - 60) * 0.065;
   return Math.max(g.def.ev.includes('BC') ? -0.2 : 1, 18.5 - 0.165 * ras * k);
 }
@@ -673,7 +673,7 @@ function startHuida(w, dawn) {
 }
 
 // ---------- Ánima: acciones ----------
-const huntThr = (w, rule) => (rule.thr || 0) - (w.invs.length === 1 ? 10 : 0);
+const huntThr = (w, rule) => (rule.thr || 0) + (CFG.huntThrPlus || 0) - (w.invs.length === 1 ? (CFG.soloThr === undefined ? 10 : CFG.soloThr) : 0);
 function huntRuleOK(w, g) {
   const a = alive(w); if (!a.length) return false; const rule = g.def.hunt, thr = huntThr(w, rule);
   switch (rule.type) {
@@ -926,7 +926,7 @@ function botInv(w, b, dt) {
       // revisar grabadora o cámara dejadas, o vigilar desde fuera
       const rev = w.items.find(t => !t.holder && t.kind === 'cam' && t.photo && t.f === b.f && d2(t, b) < 14);
       if (rev && Math.random() < 0.6) ai.goal = Object.assign({ review: rev }, approach(rev));
-      else { const c = ROOM_CENTER[home.f][home.r]; const ring = ROOM_LIST.filter(r => r.f === home.f && !(r.r === home.r) && ROOM_CENTER[r.f][r.r] && d2(ROOM_CENTER[r.f][r.r], c) < 18); ai.goal = Math.random() < 0.35 ? randomIn(home.f, home.r) : ROOM_CENTER[pick(ring).f][pick(ring).r] || randomIn(home.f, home.r); }
+      else { const c = ROOM_CENTER[home.f][home.r]; const ring = ROOM_LIST.filter(r => r.f === home.f && !(r.r === home.r) && ROOM_CENTER[r.f][r.r] && d2(ROOM_CENTER[r.f][r.r], c) < 18); const to = ring.length && Math.random() >= 0.35 ? pick(ring) : null; ai.goal = to ? ROOM_CENTER[to.f][to.r] : randomIn(home.f, home.r); }
     }
     if (ai.goal.review && d2(ai.goal.review, b) < 1.25 && b.f === ai.goal.f) { const it = ai.goal.review; if (b.slots.includes(null) && !it.holder) { b.hand = b.slots.indexOf(null); pickUp(w, b); useItem(w, b); b.face = Math.atan2(ROOM_CENTER[home.f][home.r].y - b.y, ROOM_CENTER[home.f][home.r].x - b.x); dropItem(w, b, b.hand); } ai.goal = null; return; }
     if (botStudy(w, b, home, dt, sp)) return;

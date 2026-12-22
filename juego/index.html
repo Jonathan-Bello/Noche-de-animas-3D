@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<title>Noche de Ánimas · Demo 3D v1.2</title>
+<title>Noche de Ánimas · Demo 3D v2.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Grenze:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -206,9 +206,10 @@ img.idc{width:30px;height:45px;object-fit:cover;border-radius:3px;vertical-align
   <div class="picado"></div>
   <div class="wrap">
     <div class="hero"><img class="logo" src="assets/a/logo.webp" alt="Noche de Ánimas"><h1 hidden>Noche de Ánimas</h1>
-    <p class="sub">Demo 3D v1.2 · terror analógico y núcleo v2: las pruebas se provocan y el ánima tiene hambre. Estilo de aristas duras.</p></div>
+    <p class="sub">Demo 3D v2.0 · Descubre qué ánima vive en la casona, nómbrala y sal con vida. Cada ánima liberada abre más casa.</p></div>
+    <div class="card"><h2>Nueva noche</h2><div id="opts"></div><button id="play">Entrar a la casona</button></div>
     <div class="card" id="online"><h2>Jugar en línea</h2>
-      <p class="small">Hasta 4 investigadores; el ánima es un bot. Quien crea la sala es el anfitrión: su navegador corre la partida, así que debe quedarse hasta el final. Usa audífonos. Tu personaje es el que elijas abajo, en «Nueva noche».</p>
+      <p class="small">Hasta 4 investigadores; el ánima es un bot. Quien crea la sala es el anfitrión: su navegador corre la partida, así que debe quedarse hasta el final. Usa audífonos. Tu personaje es el que elijas arriba, en «Nueva noche».</p>
       <div class="onrow"><input id="onName" maxlength="16" placeholder="Tu nombre"><button id="onMic">🎙 Activar micrófono</button></div>
       <label class="small onrow" style="gap:6px"><input type="checkbox" id="onLab"> 🧪 Modo laboratorio (probar cada suceso y sonido con varios investigadores)</label>
       <label class="small onrow" style="gap:6px"><input type="checkbox" id="onSpec"> Solo observar (crear la sala sin jugar: veo a todos y la bitácora)</label>
@@ -217,7 +218,6 @@ img.idc{width:30px;height:45px;object-fit:cover;border-radius:3px;vertical-align
       <div id="onLobby"></div>
       <div class="onrow"><button id="onStart" hidden>Empezar la noche</button><button id="onLeave" hidden>Salir de la sala</button></div>
     </div>
-    <div class="card"><h2>Nueva noche</h2><div id="opts"></div><button id="play">Entrar a la casona</button></div>
     <div class="card"><h2>Personajes</h2><p class="small">Los cinco investigadores y los ocho testigos de la casona (roles de las cartas), con modelo 3D y animaciones. Por ahora los roles se juegan como personajes; sus habilidades de las cartas aún no están en el videojuego.</p><button id="galBtn">Ver modelos y animaciones en 3D</button></div>
     <div class="card"><h2>Cómo se juega</h2>
       <div class="ctl">
@@ -225,17 +225,15 @@ img.idc{width:30px;height:45px;object-fit:cover;border-radius:3px;vertical-align
         <div><b>Ánima</b><br><kbd>WASD</kbd>moverte · <kbd>ratón</kbd>hacia dónde miras (tu cono de visión)<br><kbd>Q</kbd> escalofrío · <kbd>E</kbd> apagar luz · <kbd>F</kbd> portazo · <kbd>C</kbd> mover objeto · <kbd>T</kbd> usar un objeto de la casa (piano, mecedora, grifo…) · <kbd>V</kbd> susurro<br><kbd>R</kbd> habilidad · <kbd>H</kbd> cazar · <kbd>B</kbd> volver a tu cuarto · <kbd>Z</kbd> escalera · <kbd>X</kbd> Espanto (en la huida)<br><b>Espíritu</b> (al morir): <kbd>Espacio</kbd> manifestarte · <kbd>Z</kbd> cambiar de piso</div>
       </div>
       <ul class="rules">
-        <li><b>Las herramientas dependen del lugar.</b> Recoge las 7 del maletín en el Zaguán y <b>déjalas donde pasará el ánima</b>: la Lámpara UV apuntando a una puerta, la Cámara a un cuarto, el EMF, la Grabadora, el Espejo y el Sensor de gases cerca de su camino. El Termómetro se usa en la mano.</li>
-        <li><b>Busca el resto en la casa:</b> té, rosarios, ruda, copal y veladoras están donde tendría sentido encontrarlos (mira la libreta).</li>
-        <li><b>Trampas de la casa:</b> riega <b>ceniza</b> en el piso (si el ánima pasa, deja huellas que la UV revela; si vuela, no la pisa), deja una <b>cruz de palma</b> donde se juntan (no puede empezar a cazar a 4 m) y pon <b>pan de muerto</b> de ofrenda para atraerla adonde la esperan tus herramientas.</li>
-        <li><b>Un objeto maldito por noche</b> (Tarot, Tablilla, Espejo de plata, Mano del mono, Muñeca de la isla, Pentagrama o Radio), siempre en su cuarto. Da información rápida a cambio de cordura y puede desatar una <b>cacería maldita</b>: ignora la cordura y la cruz.</li>
-        <li><b>Encuentra su cuarto</b> por las velas azules o el frío. Fuera de él, el ánima gasta presencia; si se agota, vuelve y queda inmóvil un rato.</li>
-        <li><b>Cacería:</b> empieza según la cordura del grupo (cada ánima tiene su regla). Te alcanza = mueres. Cada segundo que te ve, corre más: <b>rompe su línea de vista</b> y escóndete antes de quedarte sin aliento. Escondido, <b>un aparato encendido en la mano te delata</b> (linterna incluida).</li>
-        <li><b>El Rosario</b> se activa solo si te alcanza (o tú, a 3 m): el ánima queda ciega 5 s. La <b>Ruda</b> en una puerta le impide cruzarla 40 s; el <b>Copal</b> hace humo que no puede atravesar.</li>
-        <li><b>La base:</b> empiezan afuera, junto a la camioneta. El equipo está en la mesa. Las <b>cámaras de video</b> se dejan con G en su tripié apuntando a un cuarto; su imagen sale en las teles de la base. El ánima solo se ve moverse <b>en las cámaras</b>, nunca a simple vista. El ánima no puede salir de la casona.</li>
-        <li><b>Terminar la noche:</b> marca en tu libreta qué ánima crees que es (🎯 tu apuesta) y <b>súbete a la camioneta</b> (E dos veces en la puerta). El resultado se ve afuera, cada quien por su cuenta. Si el alba te agarra adentro empieza la <b>Hora del ánima</b>: 90 s con la salida trabada.</li><li><b>La casona también asusta</b> por su cuenta: pasos, teléfonos, la tele, dobles… No dan evidencias. Las herramientas nunca mienten.</li><li><b>Luces:</b> la instalación aguanta pocos focos a la vez; uno de más y se botan los fusibles.</li>
-        <li><b>La apariencia del ánima es al azar</b> cada noche (mujer de blanco, sombra, niño…) y no dice cuál es: se deduce por lo que hace. Su nombre aparece al nombrarla.</li>
-        <li><b>Sin sustos baratos:</b> usa audífonos. Los pasos, los portazos y el aliento en la nuca son la información.</li>
+        <li><b>1. Encuentra su cuarto.</b> El ánima vive en un solo cuarto toda la noche. Se siente frío (termómetro quieto unos segundos) y ahí se mueven cosas (EMF).</li>
+        <li><b>2. Reúne sus 3 evidencias.</b> El equipo está en la mesa, junto a la camioneta. Cada herramienta busca una evidencia y cada ánima tiene tres. Las herramientas no mienten: si una no marca nada tras un buen rato, táchala en la libreta.</li>
+        <li><b>3. Apuesta y sal.</b> Marca en la libreta (<kbd>Tab</kbd>) qué ánima es y súbete a la camioneta (<kbd>E</kbd> dos veces). Basta con que una persona salga viva con el nombre correcto para liberarla.</li>
+        <li><b>La cordura</b> baja a oscuras y con los sustos. Cuando la del equipo es baja, el ánima caza. El <b>té</b> la recupera.</li>
+        <li><b>La cacería:</b> si te alcanza, mueres. Rompe su línea de vista y escóndete, con la linterna y los aparatos apagados. El <b>rosario</b> la ciega unos segundos y el <b>copal</b> hace un humo que no puede cruzar.</li>
+        <li><b>La luz:</b> la instalación aguanta pocos focos a la vez; uno de más y se botan los fusibles.</li>
+        <li><b>La casona también asusta</b> por su cuenta: pasos, teléfonos, dobles, tu propia voz. Nada de eso es evidencia.</li>
+        <li><b>El alba:</b> si te agarra adentro, la salida se traba 90 segundos y el ánima caza.</li>
+        <li><b>La campaña:</b> cada ánima liberada da 3 llaves para destapiar cuartos. Cada cuarto trae una ayuda, pero también es un lugar más donde puede esconderse la siguiente. Tres noches seguidas sin liberar a nadie y la casona gana.</li>
       </ul>
       <p class="note small">En celular: joystick abajo a la izquierda, botones abajo a la derecha y arrastra en la pantalla para mirar. Prototipo: modelos hechos en código, sin arte final. En línea: hasta 4 personas con voz por cercanía (mantén <kbd>V</kbd> para hablar por radio). Los lugares vacíos los ocupan bots.</p>
     </div>
@@ -366,7 +364,7 @@ const CFG = {
   cursedHunt: 10, ritualDur: 6, ritualBreak: 8, stealthCost: 2.5, mudanzas: 2, apagon: { cost: 6, cd: 60 }, accel: 14, decel: 18,
   // núcleo v2
   rastro: { gain: 1, decay: 0.3, homeMult: 2 }, hunger: { drain: 0.4, hunt: 1.2, home: 1, feed: 1 }, fade: { show: 3, rest: 20 },
-  termo: { settle: 8, noise: 1.5 }, grab: { p: 0.4, r: 8, cd: 6, hear: 3, maxPeople: 2 }, emfP: 0.2, uv: { p: 0.35, min: 30, re: 60, glow: 60 },
+  termo: { settle: 8, noise: 1.5, min: 0.35 }, grab: { p: 0.4, r: 8, cd: 6, hear: 3, maxPeople: 2 }, emfP: 0.2, uv: { p: 0.35, min: 30, re: 60, glow: 60 },
   cam: { p: 0.25, min: 50 }, esp: { p: 0.25, min: 40 }, gasP: 0.5, interf: { r: 6, cd: 20, dur: 8, cost: 4 }, bulb: { flips: 6, win: 30 }, mustHunt: 60, possess: { cd: 100, cost: 8, dur: 16, drain: 1.2 }, anomaly: { cd: 22, cost: 3, max: 14 }, analog: { gap: [150, 230] }, manifest: { cd: 30, cost: 4, dmg: 5, show: 1.6 }, hallu: { cd: 35, cost: 5, dur: 3.2 }, tablillaCost: 15, mirrorDrain: 7.5, mirrorMin: 20, pinCost: 5, candleCost: 12, radio: { cost: 5, r: 10, cd: 8 },
 };
 
@@ -820,7 +818,7 @@ function witnessOf(w, p, R) { return alive(w).filter(i => i.hidden < 0 && sees(i
 // temperatura en un punto: baja con el rastro; bajo cero solo con la evidencia y en el punto frío
 function tempAt(w, f, x, y) {
   const r = roomAt(f, x, y); if (r < 0) return 18; const ras = w.rastro[f][r], c = w.cold[f][r], g = w.g;
-  const dc = c ? Math.hypot(c.x - x, c.y - y) : 9, k = clamp(1.15 - dc / 5, 0.35, 1);
+  const dc = c ? Math.hypot(c.x - x, c.y - y) : 9, k = clamp(1.15 - dc / 5, CFG.termo.min, 1);
   if (g.def.ev.includes('BC') && ras >= 60 && dc <= 2.5) return -0.4 - (ras - 60) * 0.065;
   return Math.max(g.def.ev.includes('BC') ? -0.2 : 1, 18.5 - 0.165 * ras * k);
 }
@@ -1083,7 +1081,7 @@ function startHuida(w, dawn) {
 }
 
 // ---------- Ánima: acciones ----------
-const huntThr = (w, rule) => (rule.thr || 0) - (w.invs.length === 1 ? 10 : 0);
+const huntThr = (w, rule) => (rule.thr || 0) + (CFG.huntThrPlus || 0) - (w.invs.length === 1 ? (CFG.soloThr === undefined ? 10 : CFG.soloThr) : 0);
 function huntRuleOK(w, g) {
   const a = alive(w); if (!a.length) return false; const rule = g.def.hunt, thr = huntThr(w, rule);
   switch (rule.type) {
@@ -1336,7 +1334,7 @@ function botInv(w, b, dt) {
       // revisar grabadora o cámara dejadas, o vigilar desde fuera
       const rev = w.items.find(t => !t.holder && t.kind === 'cam' && t.photo && t.f === b.f && d2(t, b) < 14);
       if (rev && Math.random() < 0.6) ai.goal = Object.assign({ review: rev }, approach(rev));
-      else { const c = ROOM_CENTER[home.f][home.r]; const ring = ROOM_LIST.filter(r => r.f === home.f && !(r.r === home.r) && ROOM_CENTER[r.f][r.r] && d2(ROOM_CENTER[r.f][r.r], c) < 18); ai.goal = Math.random() < 0.35 ? randomIn(home.f, home.r) : ROOM_CENTER[pick(ring).f][pick(ring).r] || randomIn(home.f, home.r); }
+      else { const c = ROOM_CENTER[home.f][home.r]; const ring = ROOM_LIST.filter(r => r.f === home.f && !(r.r === home.r) && ROOM_CENTER[r.f][r.r] && d2(ROOM_CENTER[r.f][r.r], c) < 18); const to = ring.length && Math.random() >= 0.35 ? pick(ring) : null; ai.goal = to ? ROOM_CENTER[to.f][to.r] : randomIn(home.f, home.r); }
     }
     if (ai.goal.review && d2(ai.goal.review, b) < 1.25 && b.f === ai.goal.f) { const it = ai.goal.review; if (b.slots.includes(null) && !it.holder) { b.hand = b.slots.indexOf(null); pickUp(w, b); useItem(w, b); b.face = Math.atan2(ROOM_CENTER[home.f][home.r].y - b.y, ROOM_CENTER[home.f][home.r].x - b.x); dropItem(w, b, b.hand); } ai.goal = null; return; }
     if (botStudy(w, b, home, dt, sp)) return;
@@ -2106,6 +2104,7 @@ ITEMS.cam = { n: 'Cámara de video', tool: 'OB', elec: true, hint: 'Déjala con 
 ITEMS.espejo = Object.assign({}, ITEMS.espejo, { hint: 'Déjalo con G en un cuarto. Si el ánima tiene esta evidencia, tarde o temprano deja una mano marcada en el vaho.' });
 ITEMS.emf = Object.assign({}, ITEMS.emf, { hint: 'Marca 2 a 4 donde el ánima tocó algo (puertas, objetos, luces) durante 20 s. El 5 solo lo dan las ánimas con esta evidencia.' });
 ITEMS.grab = Object.assign({}, ITEMS.grab, { hint: 'Clic: haces una pregunta. Solo contesta a oscuras, con 1 o 2 personas en el cuarto y el ánima cerca.' });
+CFG.ev = { emf: 0.25, emfPulso: 0.3, pulso: [22, 38], voz: 0.33, espejo: 1 / 7 }; // qué tan seguido se deja ver cada evidencia
 CFG.emfP = 0; CFG.cam.p = 0; CFG.esp.p = 0; CFG.uv.p = 0.5; CFG.uv.re = 40;
 const AGE = { nachito: 'niño', chaneque: 'niño', llorona: 'joven', matla: 'joven', xtabay: 'joven', planchada: 'adulta', mulata: 'adulta', cihuateteo: 'joven', bruja: 'vieja', tlahuel: 'vieja', pena: 'adulto', cucuy: 'viejo', guardian: 'viejo', nahual: 'adulto', demonio: 'viejo', chocarrero: 'adulto', malaire: 'viejo', charro: 'adulto', aparecido: 'adulto', yohual: 'viejo', cadejo: 'viejo', uaychivo: 'viejo' };
 // cuánto asusta cada suceso de la casona a quien lo nota
@@ -2140,7 +2139,7 @@ const _ghostEvent = ghostEvent;
 ghostEvent = function (w, g, type, extra) {
   _ghostEvent(w, g, type, extra);
   const lvl = { door: 2, whisper: 2, espejo: 2, portazo: 3, move: 3, switch: 3, chill: 4, manifest: 4, special: 4 }[type] || 3;
-  w.emfSrc.push({ f: g.f, x: g.x, y: g.y, lvl: g.def.ev.includes('LU') && Math.random() < 0.25 ? 5 : lvl, until: w.t + 20 }); if (w.emfSrc.length > 30) w.emfSrc.shift();
+  w.emfSrc.push({ f: g.f, x: g.x, y: g.y, lvl: g.def.ev.includes('LU') && Math.random() < CFG.ev.emf ? 5 : lvl, until: w.t + 20 }); if (w.emfSrc.length > 30) w.emfSrc.shift();
 };
 const _toolTick = toolTick;
 toolTick = function (w, dt) {
@@ -2160,9 +2159,9 @@ toolTick = function (w, dt) {
 const _toolTickP = toolTick;
 toolTick = function (w, dt) {
   _toolTickP(w, dt); const g = w.g; if (!g || g.hunt || g.state !== 'libre' || w.phase !== 'night' || (w.opt && w.opt.lab)) return;
-  if (w.t < (g.pulseAt || 0)) return; g.pulseAt = w.t + rnd(22, 38);
+  if (w.t < (g.pulseAt || 0)) return; g.pulseAt = w.t + rnd(CFG.ev.pulso[0], CFG.ev.pulso[1]);
   if (!(g.f === g.home.f && roomOf(g) === g.home.r)) return;
-  const p = randomIn(g.home.f, g.home.r); w.emfSrc.push({ f: p.f, x: p.x, y: p.y, lvl: g.def.ev.includes('LU') && Math.random() < 0.3 ? 5 : 2 + (Math.random() < 0.5 ? 1 : 0), until: w.t + 20 });
+  const p = randomIn(g.home.f, g.home.r); w.emfSrc.push({ f: p.f, x: p.x, y: p.y, lvl: g.def.ev.includes('LU') && Math.random() < CFG.ev.emfPulso ? 5 : 2 + (Math.random() < 0.5 ? 1 : 0), until: w.t + 20 });
   w.rastro[g.home.f][g.home.r] = Math.min(100, w.rastro[g.home.f][g.home.r] + 6); w.ev('pulso', p);
   if (typeof CSFX !== 'undefined') {} // el sonido lo pone la capa 3D (crujido suave)
 };
@@ -2175,7 +2174,7 @@ askSpirit = function (w, i, it) {
   const dark = r >= 0 && !w.lights[i.f][r], few = alive(w).filter(o => o.f === i.f && roomOf(o) === r).length <= 2, near = g.state === 'libre' && g.f === i.f && d2(g, i) <= 6;
   w.noise(i, 6, 'pregunta'); w.ev('ask', { who: i.id, f: i.f, x: i.x, y: i.y, q: qt }); g.lastAsk = { f: i.f, x: i.x, y: i.y, t: w.t };
   let kind = 'nada', ans = '';
-  if (dark && few && near && g.def.ev.includes('SU') && Math.random() < 0.33) { kind = 'voz'; const d = d2(g, i);
+  if (dark && few && near && g.def.ev.includes('SU') && Math.random() < CFG.ev.voz) { kind = 'voz'; const d = d2(g, i);
     ans = qk === 'donde' ? (d < 2.5 ? 'aquí' : d < 4.5 ? 'cerca' : 'lejos') : qk === 'edad' ? (AGE[g.def.id] || 'viejo') : (canHunt(w, g) || (g.urge || 0) > 0 ? pick(['muerte', 'matar', 'tú']) : pick(['mi casa', 'que te vayas', 'frío'])); }
   else if (near && Math.random() < 0.3 || (w.t < g.interfUntil && d2(g, i) <= CFG.interf.r)) kind = 'estatica';
   it.screen = { kind, until: w.t + 5, cond: { dark, few }, q: qt, ans };
@@ -2210,7 +2209,7 @@ function espejoTick(w, dt) {
   const g = w.g; if (g.state !== 'libre' || w.phase !== 'night') return;
   for (const it of w.items) if (it.kind === 'espejo' && !it.holder && w.t >= (it.markUntil || 0) && it.f === g.f && d2(it, g) < 5) {
     it.diceT = (it.diceT || 0) + dt; if (it.diceT < 8) continue; it.diceT = 0;
-    if (g.def.ev.includes('ES') && Math.random() < 1 / 7) { it.markUntil = Infinity; w.ev('espejo', { f: it.f, x: it.x, y: it.y }); ghostEvent(w, g, 'espejo'); }
+    if (g.def.ev.includes('ES') && Math.random() < CFG.ev.espejo) { it.markUntil = Infinity; w.ev('espejo', { f: it.f, x: it.x, y: it.y }); ghostEvent(w, g, 'espejo'); }
   }
 }
 
@@ -2260,7 +2259,7 @@ casRoll = function (w) {
   w.cas.pend = { k, t: w.t, who, p: ev ? { f: ev.f, x: ev.x, y: ev.y } : null, tries };
 };
 const _rulesTick = rulesTick;
-rulesTick = function (w, dt) { _rulesTick(w, dt); const g = w.g; if (g.f === 0 && g.y >= 38.9) { const c = ROOM_CENTER[g.home.f][g.home.r] || ROOM_CENTER[0][RID[0].sala]; g.f = c.f; g.x = c.x; g.y = c.y; } casonaTick4(w, dt); camTick(w, dt); espejoTick(w, dt); botMonitor(w, dt); };
+rulesTick = function (w, dt) { _rulesTick(w, dt); const g = w.g; if (g.f === 0 && g.y >= 38.9) { const c = ROOM_CENTER[g.home.f][g.home.r]; g.f = g.home.f; g.x = c.x; g.y = c.y; } casonaTick4(w, dt); camTick(w, dt); espejoTick(w, dt); botMonitor(w, dt); };
 // bots: a veces van a ver las teles de la base
 function botMonitor(w, dt) {
   if (w.phase !== 'night') return; const placed = w.items.some(it => it.kind === 'cam' && !it.holder && !it.onTable); if (!placed) return;
@@ -2833,7 +2832,7 @@ const _casDo5z = casDo;
 casDo = function (w, k, v) { if (k === 'zaguan' && alive(w).some(i => isOutside(i) && !i.escaped)) { w.cas.retry = true; w.cas.retryWhy = 'hay alguien afuera de la casona'; return; } return _casDo5z(w, k, v); };
 
 // ================= Campaña (prueba P1 del GDD v2): cuartos tapiados y guarida sorteada con pesos =================
-// opt.camp = { open:[códigos de módulo abiertos], last: código abierto más reciente, prev: código de la guarida anterior (si el ánima se quedó) }
+// opt.camp = { ghost: ánima de esta noche, open:[códigos de módulo abiertos], last: código abierto más reciente, prev: código de la guarida anterior (si el ánima se quedó) }
 const CAMP_INITIAL = ['B08', 'B04', 'B11', 'B13', 'B14', 'B12']; // Comedor, Cocina, Despacho, Portería, Botica (en vez de Despensa seca: solo se entra por la Biblioteca), Zaguán
 const CAMP_MOD = new Map((NDALayout.roomModules || []).map(m => [m.id, m]));
 const campModOf = (f, r) => (ROOMS[f][r] && ROOMS[f][r].code) || null;
@@ -2854,6 +2853,7 @@ const _newWorldCamp = newWorld;
 newWorld = function (opt) {
   ROOM_LIST.splice(0, ROOM_LIST.length, ...CAMP_FULL_RL); HOME_CHOICES.splice(0, HOME_CHOICES.length, ...CAMP_FULL_HC);
   const camp = opt && opt.camp; if (!camp) return _newWorldCamp(opt);
+  if (camp.ghost) opt = Object.assign({}, opt, { ghost: camp.ghost }); // la campaña manda sobre el ánima elegida en el menú
   const open = new Set(camp.open); const keep = r => campRoomOpen(open, r.f, r.r);
   const rl = CAMP_FULL_RL.filter(keep), hc = CAMP_FULL_HC.filter(keep);
   ROOM_LIST.splice(0, ROOM_LIST.length, ...rl); HOME_CHOICES.splice(0, HOME_CHOICES.length, ...hc);
@@ -2879,7 +2879,9 @@ const _rebuildMasksCamp = rebuildMasks;
 rebuildMasks = function (w) { _rebuildMasksCamp(w); campMasks(w); };
 // que ninguna regla ni anomalía abra una puerta tapiada
 const _rulesTickCamp = rulesTick;
-rulesTick = function (w, dt) { _rulesTickCamp(w, dt); if (w.camp) for (const d of w.camp.sealedDoors) { d.closed = true; d.locked = true; } };
+rulesTick = function (w, dt) { _rulesTickCamp(w, dt); if (!w.camp) return; for (const d of w.camp.sealedDoors) { d.closed = true; d.locked = true; }
+  // con la planta alta cerrada nadie sube: en plena cacería el empujón podía dejarlos arriba de la escalera de servicio
+  if (!w.camp.open.has('B07')) for (const e of [w.g, ...w.invs]) if (e.f === 1) { e.f = 0; snapWalkable(w, e); } };
 const _interactCamp = interact;
 interact = function (w, i) {
   if (w.camp && i && !i.bot) { const d = w.camp.sealedDoors.find(d => d.f === i.f && d2(d, i) < 1.6 && angDiff(Math.atan2(d.y - i.y, d.x - i.x), i.face) < 0.8);
@@ -2902,7 +2904,6 @@ function campOffers(openArr, seed) {
   if (!open.has('B07')) sh.push('B07'); return sh;
 }
 const campRoomName = code => { const lr = LAYOUT_ROOMS.get(code); return lr ? ROOMS[lr.f][lr.r].n : code; };
-const campComplement = code => { const m = CAMP_MOD.get(code); const c = m && m.complement; const TXT = { escapeExit: 'segunda salida', upperFloor: 'abre la planta alta', 'lightLimit+1': '+1 al límite de luces' }; return c && c.length ? c.map(k => (ITEMS[k] && ITEMS[k].n) || TXT[k] || k).join(', ') : ''; };
 
 // ================= v1.8: colocar objetos como en Phasmophobia, ruda solo en puertas, kit doble =================
 // colocar en un punto elegido (mantener G): la lógica valida lo que el cliente propone
@@ -2935,6 +2936,83 @@ newWorld = function (opt) { const w = _newWorldUx(opt); const base = w.items.fil
   const all = w.items.filter(it => (TOOLS.includes(it.kind) && it.kind !== 'cam') || it.kind === 'fotocam').filter(it => !it.holder && it.f === 0 && (it.y >= 50 || (it.x === 0 && it.y === 0)));
   all.forEach((it, k) => Object.assign(it, { f: 0, x: 14.4 + (k % 7) * 0.82, y: 55.15 + Math.floor(k / 7) * 0.38, h: 0.78 }));
   return w; };
+
+// ================= v2.0 · Núcleo: las reglas básicas del juego, sin extras =================
+// Lo básico: encontrar la guarida, reunir 3 evidencias, apostar en la libreta y salir vivo.
+// «esencial» (la de siempre) usa solo eso y tres objetos: té, rosario y copal. En la campaña, cada cuarto
+// que se destapa trae un objeto más, así las reglas se aprenden de una en una.
+// «completas» deja el juego como estaba en la v1.8: tragamonedas, dinero, objetivos y todos los objetos.
+const esCore = opt => !!opt && !opt.lab && (!!opt.camp || opt.reglas !== 'completas');
+
+const CORE_EQUIP = { te: [2, 3, 4, 5], rosario: [1, 2, 2, 3], copal: [1, 1, 2, 2] };
+// lo que cada cuarto agrega a la noche cuando está destapado (en la campaña)
+const CAMP_PRIZE = {
+  B02: { te: 1 }, B03: { rosario: 1, cruz: 1 }, B05: { ruda: 1 }, B06: { limpia: 1 }, B09: { pan: 1 }, B10: { foco: 1, focos: 1 },
+  A02: { limpia: 1 }, A04: { vela: 2 }, A06: { te: 1 }, A08: { rosario: 1 }, A09: { limpia: 1 }, A10: { te: 1 }, A11: { ceniza: 2 }, A12: { copal: 1 }, A14: { cruz: 1 }, A15: { te: 1 },
+};
+const campComplement = code => { if (code === 'B07') return 'abre la planta alta';
+  return Object.entries(CAMP_PRIZE[code] || {}).map(([k, n]) => k === 'focos' ? `+${n} foco prendido a la vez` : `+${n} ${ITEMS[k].n}`).join(', '); };
+
+// números que cambian con las reglas esenciales; los de la v1.8 se guardan para «completas»
+const CFG_V18 = { huntFirst: CFG.huntFirst, huntGap: CFG0.huntGap, darkDrain: CFG.darkDrain, hallDrain: CFG.hallDrain, mustHunt: CFG.mustHunt, huntThrPlus: 0, soloThr: 10, force: CFG.force, equip: CFG.equip, ev: CFG.ev, uv: CFG.uv, gasP: CFG.gasP, termo: CFG.termo };
+const CFG_CORE = { huntFirst: 150, huntGap: 75, darkDrain: 0.2, hallDrain: 0.08, mustHunt: 25, huntThrPlus: 10, soloThr: 5, force: { 1: 0.4, 2: 1.2, 3: 2.4, 4: 3.4 }, equip: null,
+  // una evidencia que existe se deja ver más seguido: descartar por no verla es deducir, no apostar
+  ev: { emf: 0.4, emfPulso: 0.5, pulso: [14, 24], voz: 0.5, espejo: 1 / 4 }, uv: Object.assign({}, CFG.uv, { p: 0.75, re: 25 }), gasP: 0.75,
+  // la guarida se siente fría en todo el cuarto y el termómetro se asienta antes: encontrarla abre la noche, no la consume
+  termo: Object.assign({}, CFG.termo, { settle: 5, min: 0.65 }) };
+const CORE_HOME_TRACE = 60; // rastro que ya hay en la guarida cuando llega el equipo
+const ITEM_PLACES_V18 = Object.fromEntries(Object.entries(ITEM_PLACES).map(([k, v]) => [k, v.slice()]));
+
+const _newWorldCore = newWorld;
+newWorld = function (opt) {
+  const core = esCore(opt); Object.assign(CFG, CFG_V18); Object.assign(ITEM_PLACES, ITEM_PLACES_V18); CFG0.huntGap = CFG_V18.huntGap;
+  if (!core) return _newWorldCore(opt);
+  Object.assign(CFG, CFG_CORE); CFG0.huntGap = CFG_CORE.huntGap;
+  const open = opt.camp ? new Set(opt.camp.open) : null, equip = Object.fromEntries(Object.entries(CORE_EQUIP).map(([k, a]) => [k, a.slice()])), prizes = [];
+  if (open) {
+    const isOpen = ([f, id]) => campRoomOpen(open, f, RID[f][id]), anyRoom = CAMP_FULL_HC.filter(h => campRoomOpen(open, h.f, h.r) && SURFACES[h.f][h.r].length).map(h => [h.f, ROOMS[h.f][h.r].id]);
+    // nada se guarda en un cuarto tapiado: si sus lugares están cerrados, va a cualquier cuarto abierto
+    for (const k in ITEM_PLACES) { const p = ITEM_PLACES_V18[k].filter(isOpen); ITEM_PLACES[k] = p.length ? p : shuffle(anyRoom.slice()); }
+    for (const code of opt.camp.open) if (CAMP_PRIZE[code]) prizes.push(code);
+  }
+  CFG.equip = equip;
+  const w = _newWorldCore(Object.assign({}, opt, { mods: {}, cursed: 'none', equip: opt.equip }));
+  w.core = true; w.mods = {}; w.obj = [];
+  w.items = w.items.filter(it => it.kind !== 'fotocam');
+  w.rastro[w.g.home.f][w.g.home.r] = CORE_HOME_TRACE;
+  // el premio de cada cuarto destapado está en ese cuarto
+  for (const code of prizes) for (const [k, n] of Object.entries(CAMP_PRIZE[code])) {
+    if (k === 'focos') { w.lightLimit += n; continue; }
+    for (let j = 0; j < n; j++) w.items.push(newItem(k, corePrizeSpot(w, code)));
+  }
+  if (w.g.bot !== false) w.g.mudanzas = 0; // la guarida es fija toda la noche: lo que dedujiste sigue valiendo
+  return w;
+};
+// un hueco libre sobre un mueble del cuarto; si no hay mueble, en el piso
+function corePrizeSpot(w, code) {
+  const lr = LAYOUT_ROOMS.get(code), taken = p => w.items.some(it => !it.holder && it.f === p.f && Math.hypot(it.x - p.x, it.y - p.y) < 0.3);
+  if (SURFACES[lr.f][lr.r].length) for (let k = 0; k < 30; k++) { const p = onFurniture(lr.f, lr.r); if (!taken(p) && layoutPlacementAllowed(p.f, p.x, p.y, 0.16)) return { f: p.f, x: p.x, y: p.y, h: p.h }; }
+  for (let k = 0; k < 30; k++) { const p = randomIn(lr.f, lr.r); if (!taken(p)) return Object.assign({ h: 0 }, p); }
+  return randomIn(lr.f, lr.r);
+}
+
+// el ánima que juega sola no posee, no interfiere aparatos ni se muda; con una persona al mando conserva sus teclas
+const _gPossessCore = gPossess, _gInterfCore = gInterf, _gMudanzaCore = gMudanza;
+gPossess = (w, g) => (w.core && g.bot ? false : _gPossessCore(w, g));
+gInterf = (w, g) => (w.core && g.bot ? false : _gInterfCore(w, g));
+gMudanza = (w, g) => (w.core && g.bot ? false : _gMudanzaCore(w, g));
+// sin dinero: la noche se gana o se pierde
+const _finishNightCore = finishNight;
+finishNight = function (w) { _finishNightCore(w); if (w.core && w.over) { w.over.pay = {}; w.over.res.forEach(r => { r.pay = 0; r.fotos = 0; }); } };
+
+// ---------- Campaña: tres noches seguidas sin liberar a nadie y la casona gana ----------
+const CAMP_FAILS = 3, CAMP_KEYS_PER = 3;
+function campResult(c, r) { // r = { id, freed, home, t }; cambia y devuelve la campaña
+  c.fails = c.fails || 0; c.homes.push({ night: c.night, ghost: r.id, home: r.home, last: c.last, freed: r.freed, t: r.t, open: c.open.length });
+  if (r.freed) { c.freed.push(r.id); c.keys += CAMP_KEYS_PER; c.fails = 0; c.prev = null; c.active = c.pool.shift() || null; if (!c.active) c.done = true; }
+  else { c.fails++; c.prev = r.home; if (c.fails >= CAMP_FAILS) c.lost = c.done = true; }
+  c.night++; c.offers = c.keys && !c.done ? campOffers(c.open, c.night * 7919 + c.open.length) : null; return c;
+}
 
 // ================= Laboratorio: la casona como cuarto de pruebas =================
 // Cada cuarto tiene puestos con un letrero. Te acercas y pulsas E: el suceso ocurre ahí mismo, a tu lado,
@@ -4738,7 +4816,7 @@ const NDAToolArt=globalThis.NDAToolArt=(()=>{
  const kinds=['termo','uv','grab','cam','emf','espejo','gases'];
  function read(kind,it={},t=0,ctx={}){
   const live=n=>t<(it[n]||0),s={kind,tone:'normal',label:'En espera',digits:'',progress:0};
-  if(kind==='termo'){const st=ctx.termo||it.holder?.termo,v=st&&(st.show??st.v);s.progress=Math.min(1,Math.max(0,(st?.settle||0)/8));s.digits=Number.isFinite(v)?(v<0?'-':'')+Math.abs(v).toFixed(1):'----';s.label=s.progress===1?'Lectura asentada':s.progress>0?'Asentando · quieto':'Sostener quieto';s.tone=st&&s.progress===1&&st.v<0?'positive':Number.isFinite(v)&&v<=3?'doubtful':'normal';}
+  if(kind==='termo'){const st=ctx.termo||it.holder?.termo,v=st&&(st.show??st.v);s.progress=Math.min(1,Math.max(0,(st?.settle||0)/CFG.termo.settle));s.digits=Number.isFinite(v)?(v<0?'-':'')+Math.abs(v).toFixed(1):'----';s.label=s.progress===1?'Lectura asentada':s.progress>0?'Asentando · quieto':'Sostener quieto';s.tone=st&&s.progress===1&&st.v<0?'positive':Number.isFinite(v)&&v<=3?'doubtful':'normal';}
   if(kind==='emf'){s.level=live('emfUntil')?Math.max(1,Math.min(5,it.emfLvl||1)):1;s.digits=String(s.level);s.label='Nivel '+s.level;s.tone=s.level===5?'positive':s.level>1?'doubtful':'normal';}
   if(kind==='grab'){s.wave=it.screen&&t<it.screen.until?it.screen.kind:'nada';s.listening=t<(it.cd||0);s.label=s.wave==='voz'?'Una voz':s.wave==='estatica'?'Estática':s.listening?'Escuchando':'Usar: preguntar';s.tone=s.wave==='voz'?'positive':s.wave==='estatica'?'doubtful':'normal';}
   if(kind==='gases'){s.red=live('redUntil');s.yellow=!s.red&&live('yellowUntil');s.angle=s.red?-1.1:s.yellow?-.35:.8-Math.min(1,Math.max(0,(it.gasAcc||0)/5))*.6;s.tone=s.red?'positive':s.yellow?'doubtful':'normal';s.label=s.red?'Aguja en rojo':s.yellow?'Aguja en amarillo':'Muestreando';}
@@ -4970,7 +5048,7 @@ function musicPlay(on) { ambience(on); return; try { if (!music) { music = new A
 const keys = new Set(), pressed = new Set();
 let mouse = { x: 0, y: 0, has: false }, throwHold = 0, throwing = false;
 const joy = { x: 0, y: 0 };
-let menuOpt = { role: 'inv', nInv: 3, ghost: 'random', night: 600, equip: 'normal', diff: 'normal', cursed: 'none', char: 'ines', tips: 'si', cam: 'hombro', libreta: 'manual', modo: 'libre' };
+let menuOpt = { role: 'inv', nInv: 3, ghost: 'random', night: 600, equip: 'normal', diff: 'normal', cursed: 'none', char: 'ines', tips: 'si', cam: 'hombro', libreta: 'manual', modo: 'campana', reglas: 'esencial' };
 
 // Escultura vectorial: todo mate y de caras planas, sin la textura de grano (GDD §9.3)
 function LambertFlat(o) { o = Object.assign({}, o || {}); if (o.map && o.map === paper) delete o.map; return new THREE.MeshStandardMaterial(Object.assign({ flatShading: true, roughness: 0.95, metalness: 0 }, o)); }
@@ -5291,7 +5369,7 @@ function updateScene(t, dt) {
   // salida y altar
   const xd = w.doors.find(d => d.ext); exitMesh.material.emissive.setHex(xd && xd.locked ? 0x400000 : 0x000000);
   const open = xd && !xd.closed ? 1.4 : 0; exitMesh.leaves.forEach((l, k) => { const tg = (k ? -1 : 1) * open; l.rotation.y += (tg - l.rotation.y) * Math.min(1, dt * 3); });
-  altarGlow.material.opacity = w.phase === 'night' ? 0.18 + Math.sin(t * 3) * 0.08 : 0.08;
+  altarGlow.visible = false; // el altar ya es solo ofrenda: la apuesta va en la libreta
   // marcas de lo que oye el ánima humana
   if (vk === 'ghost') { while (heardMarks.length < 6) { const m = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.55, 24), new THREE.MeshBasicMaterial({ color: 0x9ad0ff, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; scene.add(m); heardMarks.push(m); }
     const hs = g.heard.slice(-6); heardMarks.forEach((m, k) => { const h = hs[k]; m.visible = !!h && t - h.t < 2.5; if (h) { const a = (t - h.t) / 2.5; m.position.set(h.x, h.f * FH + 0.05, h.y); m.scale.setScalar(1 + a * 3); m.material.opacity = 0.8 * (1 - a); } }); }
@@ -5554,7 +5632,7 @@ const kb = (k, btn) => `<kbd>${matchMedia('(pointer: coarse)').matches ? btn : k
 function feedbackEvents() {
   const me = w.opt.role === 'inv' ? w.invs[ME] : null;
   for (const e of w.events) {
-    if (e.type === 'burn' && me && e.f === me.f && Math.hypot(e.x - me.x, e.y - me.y) < 10) tip('burn', `Prender y apagar muchas veces <b>funde el foco</b>. Cámbialo con un <b>foco de repuesto</b> en la mano (${kb('Q', 'Luz')} junto al apagador).`);
+    if (e.type === 'burn' && me && e.f === me.f && Math.hypot(e.x - me.x, e.y - me.y) < 10) tip('burn', `Prender y apagar muchas veces <b>funde el foco</b>. Cámbialo con un <b>foco de repuesto</b>, si encuentras uno (${kb('Q', 'Luz')} junto al apagador).`);
     if (e.type === 'manifest' || e.type === 'fade' || (e.type === 'hunt') || (e.type === 'halluEnd' && me && e.who === me.id) || (e.type === 'dragOut')) glitch(e.type === 'hunt' ? 0.9 : e.type === 'halluEnd' ? 0.6 : 0.45);
     if (e.type === 'toolMsg' && me && e.who === me.id) analogFx.noVoltees = /VOLTEES|DETRÁS/.test(e.text) ? { yaw0: yaw, until: performance.now() + 6000 } : null;
     if (e.type === 'cas' && e.k === 'bucle' && e.who === ME && e.face !== undefined) yaw = e.face; // el cuarto se repite: entras otra vez mirando hacia adentro
@@ -5598,7 +5676,7 @@ function feedbackTick(dt) {
   const h = handItem(me); if (h && ITEMS[h.kind].tool) tip('tool_' + h.kind, `<b>${ITEMS[h.kind].n}</b>: ${TOOL_TIP[h.kind]}`);
   if (h && ITEMS[h.kind].cursed) tip('cursed', `<b>Objeto maldito.</b> ${ITEMS[h.kind].hint} Puede desatar una <b>cacería maldita</b>.`);
   if (w.team.home) tip('home', `Su cuarto es <b>${ROOMS[w.team.home.f][w.team.home.r].n}</b>. Deja ahí tus herramientas y vigila desde la puerta.`);
-  if (pruebas(w) >= 2) tip('altar', `Cuando estés seguro, nómbrala en el <b>altar de la Capilla</b> con ${kb('E', 'Acción')}. Con 3 evidencias marcadas es segura; con menos, arriesgas.`);
+  if (pruebas(w) >= 2) tip('altar', `Cuando estés seguro, <b>márcala como tu apuesta</b> en la libreta (${kb('Tab', 'Libreta')}) y súbete a la <b>camioneta</b>. Con 3 evidencias es segura; con menos, arriesgas.`);
   if (me.alive && me.san < 40) tip('lowsan', `Con la cordura baja el ánima <b>te encuentra aunque no te vea</b> y caza antes. Toma té o haz una limpia; quédate con luz.`);
   if (me.alive && me.hidden >= 0) tip('hidden', `Escondido no te ve, salvo que tengas <b>un aparato encendido en la mano</b>. Apaga la linterna (${kb('F', 'Linterna')}).`);
   if (fb.tipQ.length && performance.now() > fb.tipUntil) { $('#tip').innerHTML = fb.tipQ.shift() + '<button id="tipok">Entendido</button>'; $('#tip').hidden = false; fb.tipUntil = performance.now() + 9000; $('#tipok').onclick = () => { $('#tip').hidden = true; fb.tipUntil = 0; }; }
@@ -5915,14 +5993,16 @@ function setupTouch() {
 
 function menu() {
   const seg = (name, opts, cur) => `<div class="seg" data-name="${name}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  $('#opts').innerHTML = `<label>Modo</label>${seg('modo', [['libre', 'Noche libre'], ['campana', 'Campaña (prueba)']], menuOpt.modo)}${menuOpt.modo === 'campana' ? `<p class="small">${campStatus(campLoad())} · Empiezas con 5 cuartos; cada ánima liberada da 3 llaves para destapiar más.</p>` : ''}<label>Juegas como</label>${seg('role', [['inv', 'Investigador'], ['ghost', 'Ánima'], ['bots', 'Mirar a los bots']], menuOpt.role)}
+  const camp = menuOpt.modo === 'campana', extras = !camp && menuOpt.reglas === 'completas'; if (camp) menuOpt.role = 'inv';
+  $('#opts').innerHTML = `<label>Modo</label>${seg('modo', [['campana', 'Campaña'], ['libre', 'Noche libre']], menuOpt.modo)}${camp ? `<p class="small">${campStatus(campLoad())}</p><p class="small">Libera a ${CAMP_SIZE} ánimas, una por noche. Cada una deja ${CAMP_KEYS_PER} llaves para destapiar cuartos: más casa, más ayuda y más dónde buscar. Si pasan ${CAMP_FAILS} noches seguidas sin liberar a nadie, la casona gana.</p>` : `<label>Juegas como</label>${seg('role', [['inv', 'Investigador'], ['ghost', 'Ánima'], ['bots', 'Mirar a los bots']], menuOpt.role)}
+    <label>Reglas</label>${seg('reglas', [['esencial', 'Esenciales'], ['completas', 'Completas (v1.8)']], menuOpt.reglas)}<p class="small">${menuOpt.reglas === 'completas' ? 'Con tragamonedas, dinero, objetivos, todos los objetos y objetos malditos.' : 'Encuentra su cuarto, reúne 3 evidencias, apuesta y sal vivo. En la casa solo hay té, rosario y copal.'}</p>`}
     ${menuOpt.role === 'inv' ? `<label>Tu personaje</label><div class="seg chars" data-name="char">${NAMES.map(n => `<button data-v="${n[2]}" class="${menuOpt.char === n[2] ? 'on' : ''}" title="${CHARS[n[2]].rol || 'Investigador'}"><img src="${charImg(n[2])}" alt="">${n[0]}<small>${CHARS[n[2]].rol || 'investigador'}</small></button>`).join('')}</div>` : ''}
-    <label class="chk"><input type="checkbox" id="cursedOn" ${menuOpt.cursed !== 'none' ? 'checked' : ''}> Objetos malditos <small>(experimental)</small></label>${menuOpt.cursed !== 'none' ? seg('cursed', [['random', 'Uno al azar'], ...CURSED.map(k => [k, ITEMS[k].n])], menuOpt.cursed) : ''}
+    ${extras ? `<label class="chk"><input type="checkbox" id="cursedOn" ${menuOpt.cursed !== 'none' ? 'checked' : ''}> Objetos malditos <small>(experimental)</small></label>${menuOpt.cursed !== 'none' ? seg('cursed', [['random', 'Uno al azar'], ...CURSED.map(k => [k, ITEMS[k].n])], menuOpt.cursed) : ''}` : ''}
     ${menuOpt.role === 'inv' ? `<label>Cámara</label>${seg('cam', [['hombro', 'Sobre el hombro'], ['fp', 'Primera persona']], menuOpt.cam)}` : ''}
     <label>Investigadores ${menuOpt.role === 'inv' ? '(tú incluido)' : ''}</label>${seg('nInv', [[1, '1 · Duelo'], [2, '2'], [3, '3'], [4, '4']], menuOpt.nInv)}
-    <label>Ánima ${menuOpt.role === 'inv' ? '(al azar es un misterio)' : ''}</label>${seg('ghost', [['random', 'Al azar'], ...GHOSTS.map(G => [G.id, G.n.replace('El Guardián del Entierro', 'Guardián').replace('Espíritu ', '')])], menuOpt.ghost)}
+    ${camp ? '' : `<label>Ánima ${menuOpt.role === 'inv' ? '(al azar es un misterio)' : ''}</label>${seg('ghost', [['random', 'Al azar'], ...GHOSTS.map(G => [G.id, G.n.replace('El Guardián del Entierro', 'Guardián').replace('Espíritu ', '')])], menuOpt.ghost)}
     <label>Duración de la noche</label>${seg('night', [[480, '8 min'], [600, '10 min'], [720, '12 min']], menuOpt.night)}
-    <label>Equipo en la casa</label>${seg('equip', [['escaso', 'Escaso'], ['normal', 'Normal'], ['abundante', 'Abundante']], menuOpt.equip)}
+    <label>Equipo en la casa</label>${seg('equip', [['escaso', 'Escaso'], ['normal', 'Normal'], ['abundante', 'Abundante']], menuOpt.equip)}`}
     ${menuOpt.role !== 'bots' ? `<label>Libreta</label>${seg('libreta', [['manual', 'Tú la llenas'], ['auto', 'Los bots anotan lo que ven']], menuOpt.libreta)}` : ''}
     <label>Dificultad</label>${seg('diff', [['facil', 'Fácil'], ['normal', 'Normal'], ['pesadilla', 'Pesadilla']], menuOpt.diff)}
     <label>Calidad gráfica</label>${seg('quality', [['auto','Automática'], ['low','Ligera'], ['balanced','Equilibrada'], ['high','Alta']], NDAVisualQuality.preference)}
@@ -5969,7 +6049,6 @@ $('#onStart').onclick = () => { if (NET.mode !== 'host') return; if (!audio) ini
 $('#onMic').onclick = async () => { if (!audio) initAudio(); const ok = await VOICE.enable(); $('#onMic').classList.toggle('on', ok); $('#onMic').textContent = ok ? '🎙 Micrófono activo' : '🎙 Activar micrófono'; if (!ok) onStatus(VOICE.err + ' En celular, ábrelo en Chrome o Safari (no dentro de WhatsApp) y revisa el permiso del sitio.', false); };
 // si cambias de personaje dentro de la sala, avísale al anfitrión
 document.addEventListener('click', e => { const b = e.target.closest('.seg[data-name="char"] button'); if (!b) return; setTimeout(() => { if (NET.mode === 'guest' && NET.hostConn && NET.hostConn.open) NET.hostConn.send({ t: 'char', char: menuOpt.char, name: onName() }); if (NET.mode === 'host' && NET.lobby[0]) { NET.lobby[0].char = menuOpt.char; NET.lobby[0].name = onName(); netLobbyChanged(); } }, 0); });
-menu();
 window.__game = { get w() { return w; }, setYaw(v) { yaw = v; }, get scene() { return scene; }, get art(){return houseArtState;},quality:NDAVisualQuality,start, menuOpt, step, get ME() { return ME; }, NET, VOICE };
 
 // ================= Casona v1.1: lo que se ve y se oye de las reglas nuevas =================
@@ -6127,8 +6206,8 @@ journalHTML = function (canName) {
   GHOSTS.forEach(G => { const ok = c.includes(G) && !(w.discardG && w.discardG[G.id]); h += `<div class="cand ${ok ? '' : 'out'} ${gs === G.id ? 'guess' : ''}" data-g="${G.id}"><span>${G.n}${gs === G.id ? ' 🎯' : ''}<button class="gx" title="Tachar o destachar">${w.discardG && w.discardG[G.id] ? '↺' : '✗'}</button><small>${G.ev.map(k => EV[k].n).join(' · ')}</small></span><span class="jdots">${dots(G.id, 'g')}</span></div>`; });
   if (jSel) { const G = GT[jSel]; h = h.replace(`data-g="${jSel}">`, `data-g="${jSel}" class="sel">`); h += `<h3>${G.n}</h3><p><button class="guessbtn" data-guess="${G.id}">🎯 Esta es mi apuesta</button></p><p class="small"><b>${G.passive.n}.</b> ${G.passive.d}</p>`; }
   const obj = (w.obj || []).map(o => `${o.done ? '✅' : '⬜'} ${{ guarida: 'Encontrar su guarida antes del minuto 5', escondido: 'Sobrevivir a una cacería escondido', foto: 'Tomarle una foto al ánima', SU: 'Que la grabadora conteste', BC: 'Medir bajo cero', CE: 'Ver sus huellas con la UV' }[o.k]}`).join('<br>');
-  h += `<h3>Objetivos de la noche <small>$25 cada uno</small></h3><p class="small">${obj}</p>`;
-  h += `<h3>La casa</h3><p class="small">La instalación aguanta <b>${w.lightLimit}</b> focos prendidos a la vez; uno más y se botan los fusibles. Tu cámara instantánea tiene rollo de 6: las fotos del ánima, sus rastros y lo raro de la casona pagan.</p>`;
+  if (!w.core) h += `<h3>Objetivos de la noche <small>$25 cada uno</small></h3><p class="small">${obj}</p>`;
+  h += `<h3>La casa</h3><p class="small">La instalación aguanta <b>${w.lightLimit}</b> focos prendidos a la vez; uno más y se botan los fusibles.${w.core ? '' : ' Tu cámara instantánea tiene rollo de 6: las fotos del ánima, sus rastros y lo raro de la casona pagan.'}</p>`;
   return h;
 };
 $('#journal').addEventListener('click', e => { const b = e.target.closest('[data-guess]'); if (b) { setGuess(b.dataset.guess); $('#journalIn').innerHTML = journalHTML(false); return; } setTimeout(syncJournal, 0); });
@@ -6140,20 +6219,29 @@ hud = function () {
   _hud(); const me = w.invs[ME];
   if (w.phase === 'hora') $('#top').innerHTML = `<span class="hora">5:59 a. m.</span><span><b>¡HORA DEL ÁNIMA!</b> La salida está trabada: aguanten <b>${fmt(Math.max(0, w.hora.until - w.t))}</b></span><span class="huntb">¡CACERÍA!</span>`;
   else if (w.phase === 'amanecer') $('#top').innerHTML = `<span class="hora">6:00 a. m.</span><span>Sale el sol: <b>salgan y súbanse a la camioneta</b></span>`;
-  if (w.opt.role === 'inv' && me) { const gs = myGuess(); const lit = litCount(w); const extra = `<div class="row small">🎯 ${gs ? GT[gs].n : '<em>sin apuesta</em> (libreta)'} · 💡 ${lit}/${w.lightLimit} focos · 📷 ${me.slots.filter(s => s && s.kind === 'fotocam').map(s => s.film).join(', ') || '—'}</div>`; const L = $('#left'); if (L && !L.querySelector('.casx')) L.insertAdjacentHTML('beforeend', `<div class="casx">${extra}</div>`); }
+  if (w.opt.role === 'inv' && me) { const gs = myGuess(); const lit = litCount(w); const extra = `<div class="row small">🎯 ${gs ? GT[gs].n : '<em>sin apuesta</em> (libreta)'} · 💡 ${lit}/${w.lightLimit} focos${w.core ? '' : ` · 📷 ${me.slots.filter(s => s && s.kind === 'fotocam').map(s => s.film).join(', ') || '—'}`}</div>`; const L = $('#left'); if (L && !L.querySelector('.casx')) L.insertAdjacentHTML('beforeend', `<div class="casx">${extra}</div>`); }
 };
 
 // ---------- final: quién salió, quién acertó y cuánto ganó ----------
+// el resultado es del equipo: si alguien salió con el nombre correcto, el ánima quedó liberada aunque tú no hayas salido
+// en la campaña no se dice su nombre si se queda: hay que seguir deduciendo
+const stays = w => !!w.camp && w.over.win !== 'inv';
+function endTitle(w, mine, youWin) {
+  if (w.opt.role === 'ghost') return youWin ? 'Nadie te liberó: ganaste' : 'Te liberaron';
+  if (youWin) return '¡Acertaste y saliste con vida!';
+  if (w.over.win === 'inv') return mine && mine.out ? 'Tu equipo la liberó, aunque tú apostaste por otra' : 'Tu equipo la liberó, aunque tú no saliste';
+  return 'El ánima se queda en la casona';
+}
 showEnd = function () {
   freeMouse(); const o = w.over; $('#modal').hidden = false; const me = w.invs[ME];
   if (!o.res) return; const mine = o.res.find(r => r.id === ME);
   if (!o.paidLocal && mine && w.opt.role === 'inv') { wallet.add(mine.pay || 0); o.paidLocal = true; }
   const youWin = w.opt.role === 'inv' ? !!(mine && mine.out && mine.ok) : o.win === 'ghost';
-  $('#modalIn').innerHTML = `<img class="endart" src="${ASSET}a/${o.win === 'inv' ? 'final_vivos' : 'final_anima'}.webp" alt=""><h2>${w.opt.role === 'bots' ? (o.win === 'inv' ? 'Ganan los investigadores' : 'Gana el ánima') : youWin ? '¡Acertaste y saliste con vida!' : 'Perdiste'}</h2><p class="big">${o.cause}</p>
-    <p>Era <b>${w.g.def.n}</b> (${w.g.def.ev.map(k => EV[k].n).join(', ')}), con voz de ${w.g.voice === 'm' ? 'mujer' : 'hombre'} y su guarida en ${ROOMS[w.g.home.f][w.g.home.r].n}.${w.g.mimic ? ` Esta noche copiaba a ${GT[w.g.mimic].n}.` : ''}</p>
-    <table class="endt"><thead><tr><th>Investigador</th><th>Salió</th><th>Apuesta</th><th>Fotos</th><th>Ganó</th></tr></thead><tbody>${o.res.map(r => `<tr${r.id === ME ? ' class="me"' : ''}><td>${r.name}${r.bot ? ' <small>(bot)</small>' : ''}</td><td>${r.out ? 'Sí' : r.alive ? 'No' : 'Murió'}</td><td>${r.guess ? GT[r.guess].n + (r.ok ? ' ✓' : ' ✗') : '—'}</td><td>$${r.fotos || 0}</td><td><b>$${r.pay}</b></td></tr>`).join('')}</tbody></table>
-    <p class="small">Evidencias reales encontradas: ${o.evid} ($20 c/u) · objetivos: ${o.objDone} de 3 ($25 c/u) · salir con vida $15 · acertar multiplica (×2 con 3 evidencias), fallar o no apostar ×0,5.</p>
-    <p>Tu dinero: <b>$${wallet.get()}</b></p>
+  $('#modalIn').innerHTML = `<img class="endart" src="${ASSET}a/${o.win === 'inv' ? 'final_vivos' : 'final_anima'}.webp" alt=""><h2>${w.opt.role === 'bots' ? (o.win === 'inv' ? 'Ganan los investigadores' : 'Gana el ánima') : endTitle(w, mine, youWin)}</h2><p class="big">${o.cause}</p>
+    ${stays(w) ? '<p>No sabes cuál es: solo que sigue ahí. Mañana la vuelves a buscar.</p>' : `<p>Era <b>${w.g.def.n}</b> (${w.g.def.ev.map(k => EV[k].n).join(', ')}), con voz de ${w.g.voice === 'm' ? 'mujer' : 'hombre'} y su guarida en ${ROOMS[w.g.home.f][w.g.home.r].n}.${w.g.mimic ? ` Esta noche copiaba a ${GT[w.g.mimic].n}.` : ''}</p>`}
+    <table class="endt"><thead><tr><th>Investigador</th><th>Salió</th><th>Apuesta</th>${w.core ? '' : '<th>Fotos</th><th>Ganó</th>'}</tr></thead><tbody>${o.res.map(r => `<tr${r.id === ME ? ' class="me"' : ''}><td>${r.name}${r.bot ? ' <small>(bot)</small>' : ''}</td><td>${r.out ? 'Sí' : r.alive ? 'No' : 'Murió'}</td><td>${r.guess ? GT[r.guess].n + (r.ok ? ' ✓' : ' ✗') : '—'}</td>${w.core ? '' : `<td>$${r.fotos || 0}</td><td><b>$${r.pay}</b></td>`}</tr>`).join('')}</tbody></table>
+    ${w.core ? `<p class="small">Evidencias reales encontradas: ${o.evid} de 3. Basta con que una persona salga viva con el nombre correcto.</p>` : `<p class="small">Evidencias reales encontradas: ${o.evid} ($20 c/u) · objetivos: ${o.objDone} de 3 ($25 c/u) · salir con vida $15 · acertar multiplica (×2 con 3 evidencias), fallar o no apostar ×0,5.</p>
+    <p>Tu dinero: <b>$${wallet.get()}</b></p>`}
     <div class="btns">${NET.mode === 'guest' ? '' : '<button id="again">Jugar otra</button>'}<button id="tomenu" class="ghostbtn">Menú</button></div>`;
   const ag = $('#again'); if (ag) ag.onclick = () => start(); $('#tomenu').onclick = () => toMenu();
 };
@@ -6162,8 +6250,8 @@ showEnd = function () {
 nightRoulette = function () {
   const cnt = {}; w.items.filter(it => !TOOLS.includes(it.kind)).forEach(it => (cnt[it.kind] = (cnt[it.kind] || 0) + 1));
   const rn = rr => `${ROOMS[rr.f][rr.r].n} (${rr.f ? 'planta alta' : 'planta baja'})`; const M = w.mods || {};
-  const el = document.createElement('div'); el.id = 'ruleta'; el.innerHTML = `<div class="rbox"><h3>Esta noche</h3>${M.casa ? `<p>🎰 ${SLOT.casa.find(x => x.id === M.casa).n} · ${SLOT.noche.find(x => x.id === M.noche).n} · ${SLOT.trato.find(x => x.id === M.trato).n}</p>` : ''}<p>🕯 <b>Altar:</b> ${rn(w.altarRoom)} · ⚡ <b>Fusibles:</b> ${rn(w.fuseRoom)} · 💡 aguanta <b>${w.lightLimit}</b> focos</p>
-    <p><b>En la casa hay:</b></p><div class="rgrid">${Object.entries(cnt).map(([k, n]) => `<span>${cardImg(k, 'mci')}${ITEMS[k].n} ×${n}</span>`).join('')}</div><p class="small">Llevas 3 lugares de equipo y la linterna; el equipo está en la mesa de la base. Para terminar, marca tu apuesta en la libreta y <b>súbete a la camioneta</b> antes del alba.</p><button>A la casona</button></div>`;
+  const el = document.createElement('div'); el.id = 'ruleta'; el.innerHTML = `<div class="rbox"><h3>Esta noche</h3>${M.casa ? `<p>🎰 ${SLOT.casa.find(x => x.id === M.casa).n} · ${SLOT.noche.find(x => x.id === M.noche).n} · ${SLOT.trato.find(x => x.id === M.trato).n}</p>` : ''}${campNote(w)}<p>⚡ <b>Fusibles:</b> ${rn(w.fuseRoom)} · 💡 aguanta <b>${w.lightLimit}</b> focos</p>
+    <p><b>En la casa hay:</b></p><div class="rgrid">${Object.entries(cnt).map(([k, n]) => `<span>${cardImg(k, 'mci')}${ITEMS[k].n} ×${n}</span>`).join('')}</div><p class="small">1. Encuentra el cuarto frío: ahí vive. 2. Reúne sus 3 evidencias con el equipo de la mesa. 3. Márcala en la libreta y <b>súbete a la camioneta</b> antes del alba.</p><button>A la casona</button></div>`;
   $('#game').appendChild(el); el.querySelector('button').onclick = () => el.remove(); setTimeout(() => el.remove(), 14000);
 };
 
@@ -6188,7 +6276,8 @@ function showSlot(done) {
   draw();
 }
 const _start = start;
-start = function (netStart) { if (!netStart && NET.mode !== 'guest' && !start.skipSlot && menuOpt.role !== 'bots') { if (!audio) initAudio(); showSlot(() => { start.skipSlot = true; try { _start(); } finally { start.skipSlot = false; } }); return; } if (menuOpt.role === 'bots') menuOpt.mods = {}; _start(netStart); syncJournal(); };
+start = function (netStart) { const extras = menuOpt.reglas === 'completas' && !menuOpt.camp; if (!extras) menuOpt.mods = {};
+  if (extras && !netStart && NET.mode !== 'guest' && !start.skipSlot && menuOpt.role !== 'bots') { if (!audio) initAudio(); showSlot(() => { start.skipSlot = true; try { _start(); } finally { start.skipSlot = false; } }); return; } if (menuOpt.role === 'bots') menuOpt.mods = {}; _start(netStart); syncJournal(); };
 { const box = document.createElement('p'); box.className = 'small'; box.id = 'walletLine'; const opts = $('#opts'); if (opts && opts.parentElement) opts.parentElement.insertBefore(box, $('#play')); const upd = () => { box.innerHTML = `💰 Tu dinero: <b>$${wallet.get()}</b> · al empezar gira la tragamonedas de la noche.`; }; upd(); setInterval(upd, 2000); }
 document.body.insertAdjacentHTML('beforeend', '<div id="recon" hidden><div>Reconectando…</div></div>');
 EMOJI.fotocam = '📷';
@@ -6774,47 +6863,86 @@ window.__onClip = (c, who) => { if (!w || !w.bitacora) return; const P = who ===
 window.__casM = () => casMeshes;
 window.__casa3dpix = () => casa3d.pix;
 
-// ================= Campaña (prueba P1): guardado del anfitrión, siguiente noche y elección de cuartos =================
-const CAMP_KEY = 'nda_campana_p1', CAMP_SIZE = 6, CAMP_KEYS_PER = 3;
+// ================= Campaña: guardado del anfitrión, siguiente noche y elección de cuartos =================
+const CAMP_KEY = 'nda_campana_p1', CAMP_SIZE = 6;
 function campLoad() { try { return JSON.parse(localStorage.getItem(CAMP_KEY) || 'null'); } catch (e) { return null; } }
 function campSave(c) { try { localStorage.setItem(CAMP_KEY, JSON.stringify(c)); } catch (e) {} }
 function campNew() {
   const pool = shuffle(GHOSTS.filter(G => G.id !== 'charro').map(G => G.id)).slice(0, CAMP_SIZE);
-  const c = { v: 1, size: CAMP_SIZE, pool: pool.slice(1), active: pool[0], freed: [], night: 1, keys: 0, open: CAMP_INITIAL.slice(), last: null, prev: null, homes: [], done: false, offers: null };
+  const c = { v: 1, size: CAMP_SIZE, pool: pool.slice(1), active: pool[0], freed: [], night: 1, keys: 0, fails: 0, open: CAMP_INITIAL.slice(), last: null, prev: null, homes: [], done: false, offers: null };
   campSave(c); return c;
 }
-function campStatus(c) { if (!c) return 'Sin campaña guardada.'; if (c.done) return `Campaña terminada: ${c.freed.length}/${c.size} liberadas. Falta la Noche grande (prueba P3).`;
-  return `Noche ${c.night} · liberadas ${c.freed.length}/${c.size} · ${c.open.length} cuartos abiertos${c.keys ? ` · ${c.keys} llave${c.keys > 1 ? 's' : ''} sin usar` : ''}`; }
-// arrancar la noche: la campaña fija el ánima y los cuartos abiertos
+const campLeft = c => CAMP_FAILS - (c.fails || 0);
+function campStatus(c) {
+  if (!c) return 'Campaña nueva: empiezas con 5 cuartos abiertos.';
+  if (c.lost) return `La casona ganó en la noche ${c.night - 1}, con ${c.freed.length} de ${c.size} liberadas. Al entrar empieza otra campaña.`;
+  if (c.done) return `Campaña ganada: las ${c.size} ánimas están libres. Al entrar empieza otra.`;
+  return `Noche ${c.night} · liberadas ${c.freed.length} de ${c.size} · ${c.open.length - 1} cuartos abiertos${c.keys ? ` · ${c.keys} llave${c.keys > 1 ? 's' : ''} sin usar` : ''}${c.fails ? ` · ${campLeft(c) === 1 ? 'última oportunidad' : `${campLeft(c)} intentos`}` : ''}`;
+}
+// lo que dice la campaña en la tarjeta de «Esta noche»
+function campNote(w) {
+  if (!w.camp) return ''; const c = NET.mode === 'guest' ? null : campLoad(), prizes = [...w.camp.open].filter(k => CAMP_PRIZE[k]);
+  return `${c ? `<p><b>${campStatus(c)}</b></p>` : ''}${prizes.length ? `<p class="small">En los cuartos que destapaste: ${prizes.map(k => `${campRoomName(k)} (${campComplement(k)})`).join(' · ')}</p>` : ''}`;
+}
+// arrancar la noche: la campaña fija el ánima y los cuartos abiertos (se quedan en menuOpt hasta la siguiente noche)
 const _startCamp = start;
 start = function (netStart) {
-  if (menuOpt.modo !== 'campana' || NET.mode === 'guest' || netStart) return _startCamp(netStart);
-  let c = campLoad(); if (!c || c.done) c = campNew();
-  const g0 = menuOpt.ghost; menuOpt.ghost = c.active; menuOpt.camp = { open: c.open, last: c.last, prev: c.prev };
-  try { _startCamp(netStart); } finally { menuOpt.ghost = g0; delete menuOpt.camp; }
+  const lab = menuOpt.lab || (NET.mode === 'host' && $('#onLab') && $('#onLab').checked);
+  delete menuOpt.camp;
+  if (menuOpt.modo === 'campana' && menuOpt.role === 'inv' && NET.mode !== 'guest' && !lab) {
+    let c = campLoad(); if (!c || c.done) c = campNew();
+    menuOpt.camp = { ghost: c.active, open: c.open.slice(), last: c.last, prev: c.prev };
+  }
+  _startCamp(netStart);
+  if (menuOpt.camp && w && w.camp) { const n = campLoad().notes; if (n) { n.c.forEach(k => (w.conf[k] = { by: 'tú', t: 0, how: 'de anoche' })); n.d.forEach(k => (w.discard[k] = true)); w.discardG = Object.fromEntries(n.g.map(k => [k, true])); } }
 };
 // al terminar: liberada o se queda; llaves y cuartos
 const _showEndCamp = showEnd;
 showEnd = function () {
   _showEndCamp(); if (!w || !w.opt.camp) return; const box = document.createElement('div'); box.className = 'campbox';
-  if (NET.mode === 'guest') { box.innerHTML = '<p>Campaña: el anfitrión elige los cuartos.</p>'; $('#modalIn').appendChild(box); return; }
+  const table = $('#modalIn .endt'); if (table) table.before(box); else $('#modalIn').appendChild(box);
+  if (NET.mode === 'guest') { box.innerHTML = '<p>Campaña: el anfitrión elige qué cuartos destapar.</p>'; return; }
   let c = campLoad(); if (!c) return;
-  if (!w._campDone) { w._campDone = true; const freed = w.over && w.over.win === 'inv'; const id = w.g.def.id;
-    c.homes.push({ night: c.night, ghost: id, home: w.camp.homeCode, last: c.last, freed: !!freed, t: Math.round(w.t), open: c.open.length });
-    if (freed) { c.freed.push(id); c.keys += CAMP_KEYS_PER; c.prev = null; c.active = c.pool.shift() || null; if (!c.active) c.done = true; }
-    else c.prev = w.camp.homeCode; // se queda y se muda
-    c.night++; c.offers = c.keys ? campOffers(c.open, c.night * 7919 + c.open.length) : null; campSave(c);
-    box.dataset.res = freed ? 'ok' : 'no'; }
-  const render = () => { c = campLoad();
-    const last = c.homes[c.homes.length - 1] || {};
-    let h = `<h3>Campaña</h3><p>${last.freed ? `<b>${GT[last.ghost].n}</b> quedó liberada.` : `<b>${GT[last.ghost] ? GT[last.ghost].n : 'El ánima'}</b> se queda en la casona y mañana estará en otro cuarto.`} ${campStatus(c)}</p>`;
-    if (c.keys && c.offers && c.offers.length) h += `<p>Usa una llave para destapiar un cuarto (${c.keys} disponible${c.keys > 1 ? 's' : ''}):</p><div class="btns">` + c.offers.map(code => `<button data-camp-room="${code}">${campRoomName(code)}${campComplement(code) ? `<small> · ${campComplement(code)}</small>` : ''}</button>`).join('') + '</div>';
-    if (c.done) h += '<p>Las 6 ánimas están libres. La Noche grande con el Charro Negro llega en la prueba P3.</p>';
-    h += `<p class="small"><button class="ghostbtn" data-camp-new>Empezar campaña nueva</button></p>`; box.innerHTML = h;
-    const again = $('#again'); if (again) again.textContent = c.done ? 'Nueva campaña' : 'Siguiente noche'; };
-  box.addEventListener('click', e => { const b = e.target.closest('[data-camp-room]'); if (b) { const cc = campLoad(); if (cc.keys > 0 && !cc.open.includes(b.dataset.campRoom)) { cc.open.push(b.dataset.campRoom); cc.last = b.dataset.campRoom; cc.keys--; cc.offers = cc.keys ? campOffers(cc.open, cc.night * 7919 + cc.open.length) : null; campSave(cc); } render(); return; }
+  if (!w._campDone) { w._campDone = true; const freed = w.over.win === 'inv'; campResult(c, { id: w.g.def.id, freed, home: w.camp.homeCode, t: Math.round(w.t) });
+    // si el ánima se queda, la libreta también: tus marcas pasan a mañana, con las apuestas falladas ya tachadas
+    const j = myJournal(); c.notes = freed ? null : { c: j.c, d: j.d, g: [...new Set([...j.g, ...w.over.res.filter(r => r.guess && !r.ok).map(r => r.guess)])] }; campSave(c); }
+  const render = () => { c = campLoad(); const last = c.homes[c.homes.length - 1]; let h;
+    if (!last) h = `<h3>Campaña nueva</h3><p>${campStatus(c)}</p>`;
+    else if (c.lost) h = `<h3>La casona ganó</h3><p>${CAMP_FAILS} noches seguidas sin liberar a nadie. Liberaron ${c.freed.length} de ${c.size} en ${c.night - 1} noches.</p>`;
+    else if (c.done) h = `<h3>¡Campaña ganada!</h3><p>Las ${c.size} ánimas descansan. Lo lograron en ${c.night - 1} noches.</p>`;
+    else h = `<h3>${last.freed ? `${GT[last.ghost].n} descansa` : 'Mañana estará en otro cuarto'}</h3><p>${last.freed ? '' : `Sigue siendo la misma ánima, y tu libreta conserva lo que marcaste. ${campLeft(c) === 1 ? '<b>Es la última oportunidad.</b> ' : ''}`}${campStatus(c)}</p>`;
+    if (c.keys && c.offers && c.offers.length) h += `<p>Elige qué destapar (${c.keys} llave${c.keys > 1 ? 's' : ''}):</p><div class="camprooms">` + c.offers.map(code => `<button data-camp-room="${code}"><b>${campRoomName(code)}</b><small>${campComplement(code)}</small></button>`).join('') + '</div>';
+    if (last && !c.done) h += '<p class="small"><button class="ghostbtn" data-camp-new>Abandonar y empezar otra campaña</button></p>';
+    box.innerHTML = h; const again = $('#again'); if (again) again.textContent = c.done ? 'Nueva campaña' : `Noche ${c.night}`; };
+  box.addEventListener('click', e => { const b = e.target.closest('[data-camp-room]');
+    if (b) { const cc = campLoad(), code = b.dataset.campRoom; if (cc.keys > 0 && !cc.open.includes(code)) { cc.open.push(code); cc.last = code; cc.keys--; cc.offers = cc.keys ? campOffers(cc.open, cc.night * 7919 + cc.open.length) : null; campSave(cc); } render(); return; }
     if (e.target.closest('[data-camp-new]')) { campNew(); render(); } });
-  $('#modalIn').appendChild(box); render();
+  render();
+};
+{ const st = document.createElement('style'); st.textContent = `
+.campbox{margin:12px 0;padding:12px 14px;border:1px solid var(--gold);border-radius:12px;background:rgba(242,176,78,.07)}
+.campbox h3{margin:0 0 4px;color:var(--gold)}.campbox p{margin:6px 0}
+.camprooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.camprooms button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;background:var(--wine2);color:var(--bone);border:1px solid var(--gold);border-radius:8px;cursor:pointer}
+.camprooms button:hover,.camprooms button:focus-visible{background:var(--gold);color:var(--ink)}.camprooms small{opacity:.85}
+.campbox .ghostbtn{color:var(--bone);border:1px solid rgba(243,230,207,.35);border-radius:6px;padding:4px 12px;cursor:pointer}`; document.head.appendChild(st); }
+
+const _toMenuCamp = toMenu; toMenu = function () { _toMenuCamp(); menu(); }; // el menú muestra cómo va la campaña
+$('#quit').onclick = () => toMenu();
+
+// ---------- tablas clavadas en las puertas tapiadas, por los dos lados ----------
+const _buildHouseBoards = buildHouse;
+buildHouse = function () {
+  _buildHouseBoards(); if (!w.camp) return;
+  const doors = w.camp.sealedDoors.filter(d => d.y < 45), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(), C = new THREE.Color();
+  for (const f of [0, 1]) { const ds = doors.filter(d => d.f === f); if (!ds.length) continue;
+    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), LambertFlat({ color: 0xffffff }), ds.length * 8); let n = 0;
+    ds.forEach((d, k) => { const wide = d.tiles.length + 0.35, turn = d.o === 'V' ? Math.PI / 2 : 0;
+      for (const side of [-1, 1]) [[0.55, 0.10], [1.15, -0.13], [1.72, 0.07], [2.2, -0.05]].forEach(([y, tilt], j) => {
+        const off = side * (0.56 + j * 0.012); e.set(0, turn, (k + j) % 2 ? tilt : -tilt, 'YXZ'); q.setFromEuler(e);
+        P.set(d.x + (d.o === 'V' ? off : 0), y, d.y + (d.o === 'V' ? 0 : off)); S.set(wide, 0.2, 0.05); M.compose(P, q, S); mesh.setMatrixAt(n, M);
+        mesh.setColorAt(n++, C.set([0x6b4a2e, 0x7a5636, 0x5c3f28, 0x84603c][(j + k) % 4])); }); });
+    mesh.castShadow = false; mesh.receiveShadow = true; mesh.frustumCulled = false; floorGroups[f].add(mesh); }
 };
 
 // ================= v1.8 · UI/UX: herramientas en la mano, colocar con sombra y aro, zoom a la tele, libreta animada =================
@@ -6881,7 +7009,7 @@ function vmUpdate(t) {
 // el panel de abajo ya no dibuja la pantalla: solo dice qué es y qué hacer (la lectura está en el aparato)
 const _toolReadoutUx = toolReadout;
 toolReadout = function (me) { const it = handItem(me); if (it && me.alive && NDAToolArt.kinds.includes(it.kind) && VM.g && w.opt.role === 'inv') { const s = NDAToolArt.read(it.kind, it, w.t, { termo: me.termo, held: true }); const name = (NDAToolComponents.tools[it.kind] || {}).name || ITEMS[it.kind].n;
-  const tip = { cam: '', espejo: 'Mantén G para dejarlo', gases: 'Mantén G para dejarlo', emf: 'Acércalo a donde pasó algo', termo: 'Quieto 8 s para leer', grab: 'Espacio: preguntar (a oscuras)', uv: 'Apunta a puertas y ceniza' }[it.kind] || '';
+  const tip = { cam: '', espejo: 'Mantén G para dejarlo', gases: 'Mantén G para dejarlo', emf: 'Acércalo a donde pasó algo', termo: `Quieto ${CFG.termo.settle} s para leer`, grab: 'Espacio: preguntar (a oscuras)', uv: 'Apunta a puertas y ceniza' }[it.kind] || '';
   return `<div class="dev vmnote"><b>${name}</b><small>${s.message || s.label}${tip ? ' · ' + tip : ''}</small></div>`; } return _toolReadoutUx(me); };
 
 // ---------- colocar como en Phasmophobia: mantener G, sombra del objeto y aro del área de efecto ----------
@@ -6935,6 +7063,7 @@ const _updateSceneUx = updateScene;
 updateScene = function (t, dt) { _updateSceneUx(t, dt); try { plUpdate(); vmUpdate(t); const me = uiMe();
   if (!PL.on) { if (TZ.on) uiHint('<kbd>E</kbd> o moverte: alejarte de la tele'); else if (me && me.alive && tzNear(me) >= 0 && $('#modal').hidden) uiHint('<kbd>E</kbd> acercarte a la tele'); else uiHint(''); } } catch (err) { console.warn(err); } };
 window.__ui = { VM, PL, TZ, get yaw() { return yaw; } };
+menu(); // al final: el menú usa la campaña y los ajustes de todas las capas
 
 document.getElementById('loading').remove();
 </script>

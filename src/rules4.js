@@ -12,6 +12,7 @@ ITEMS.cam = { n: 'Cámara de video', tool: 'OB', elec: true, hint: 'Déjala con 
 ITEMS.espejo = Object.assign({}, ITEMS.espejo, { hint: 'Déjalo con G en un cuarto. Si el ánima tiene esta evidencia, tarde o temprano deja una mano marcada en el vaho.' });
 ITEMS.emf = Object.assign({}, ITEMS.emf, { hint: 'Marca 2 a 4 donde el ánima tocó algo (puertas, objetos, luces) durante 20 s. El 5 solo lo dan las ánimas con esta evidencia.' });
 ITEMS.grab = Object.assign({}, ITEMS.grab, { hint: 'Clic: haces una pregunta. Solo contesta a oscuras, con 1 o 2 personas en el cuarto y el ánima cerca.' });
+CFG.ev = { emf: 0.25, emfPulso: 0.3, pulso: [22, 38], voz: 0.33, espejo: 1 / 7 }; // qué tan seguido se deja ver cada evidencia
 CFG.emfP = 0; CFG.cam.p = 0; CFG.esp.p = 0; CFG.uv.p = 0.5; CFG.uv.re = 40;
 const AGE = { nachito: 'niño', chaneque: 'niño', llorona: 'joven', matla: 'joven', xtabay: 'joven', planchada: 'adulta', mulata: 'adulta', cihuateteo: 'joven', bruja: 'vieja', tlahuel: 'vieja', pena: 'adulto', cucuy: 'viejo', guardian: 'viejo', nahual: 'adulto', demonio: 'viejo', chocarrero: 'adulto', malaire: 'viejo', charro: 'adulto', aparecido: 'adulto', yohual: 'viejo', cadejo: 'viejo', uaychivo: 'viejo' };
 // cuánto asusta cada suceso de la casona a quien lo nota
@@ -46,7 +47,7 @@ const _ghostEvent = ghostEvent;
 ghostEvent = function (w, g, type, extra) {
   _ghostEvent(w, g, type, extra);
   const lvl = { door: 2, whisper: 2, espejo: 2, portazo: 3, move: 3, switch: 3, chill: 4, manifest: 4, special: 4 }[type] || 3;
-  w.emfSrc.push({ f: g.f, x: g.x, y: g.y, lvl: g.def.ev.includes('LU') && Math.random() < 0.25 ? 5 : lvl, until: w.t + 20 }); if (w.emfSrc.length > 30) w.emfSrc.shift();
+  w.emfSrc.push({ f: g.f, x: g.x, y: g.y, lvl: g.def.ev.includes('LU') && Math.random() < CFG.ev.emf ? 5 : lvl, until: w.t + 20 }); if (w.emfSrc.length > 30) w.emfSrc.shift();
 };
 const _toolTick = toolTick;
 toolTick = function (w, dt) {
@@ -66,9 +67,9 @@ toolTick = function (w, dt) {
 const _toolTickP = toolTick;
 toolTick = function (w, dt) {
   _toolTickP(w, dt); const g = w.g; if (!g || g.hunt || g.state !== 'libre' || w.phase !== 'night' || (w.opt && w.opt.lab)) return;
-  if (w.t < (g.pulseAt || 0)) return; g.pulseAt = w.t + rnd(22, 38);
+  if (w.t < (g.pulseAt || 0)) return; g.pulseAt = w.t + rnd(CFG.ev.pulso[0], CFG.ev.pulso[1]);
   if (!(g.f === g.home.f && roomOf(g) === g.home.r)) return;
-  const p = randomIn(g.home.f, g.home.r); w.emfSrc.push({ f: p.f, x: p.x, y: p.y, lvl: g.def.ev.includes('LU') && Math.random() < 0.3 ? 5 : 2 + (Math.random() < 0.5 ? 1 : 0), until: w.t + 20 });
+  const p = randomIn(g.home.f, g.home.r); w.emfSrc.push({ f: p.f, x: p.x, y: p.y, lvl: g.def.ev.includes('LU') && Math.random() < CFG.ev.emfPulso ? 5 : 2 + (Math.random() < 0.5 ? 1 : 0), until: w.t + 20 });
   w.rastro[g.home.f][g.home.r] = Math.min(100, w.rastro[g.home.f][g.home.r] + 6); w.ev('pulso', p);
   if (typeof CSFX !== 'undefined') {} // el sonido lo pone la capa 3D (crujido suave)
 };
@@ -81,7 +82,7 @@ askSpirit = function (w, i, it) {
   const dark = r >= 0 && !w.lights[i.f][r], few = alive(w).filter(o => o.f === i.f && roomOf(o) === r).length <= 2, near = g.state === 'libre' && g.f === i.f && d2(g, i) <= 6;
   w.noise(i, 6, 'pregunta'); w.ev('ask', { who: i.id, f: i.f, x: i.x, y: i.y, q: qt }); g.lastAsk = { f: i.f, x: i.x, y: i.y, t: w.t };
   let kind = 'nada', ans = '';
-  if (dark && few && near && g.def.ev.includes('SU') && Math.random() < 0.33) { kind = 'voz'; const d = d2(g, i);
+  if (dark && few && near && g.def.ev.includes('SU') && Math.random() < CFG.ev.voz) { kind = 'voz'; const d = d2(g, i);
     ans = qk === 'donde' ? (d < 2.5 ? 'aquí' : d < 4.5 ? 'cerca' : 'lejos') : qk === 'edad' ? (AGE[g.def.id] || 'viejo') : (canHunt(w, g) || (g.urge || 0) > 0 ? pick(['muerte', 'matar', 'tú']) : pick(['mi casa', 'que te vayas', 'frío'])); }
   else if (near && Math.random() < 0.3 || (w.t < g.interfUntil && d2(g, i) <= CFG.interf.r)) kind = 'estatica';
   it.screen = { kind, until: w.t + 5, cond: { dark, few }, q: qt, ans };
@@ -116,7 +117,7 @@ function espejoTick(w, dt) {
   const g = w.g; if (g.state !== 'libre' || w.phase !== 'night') return;
   for (const it of w.items) if (it.kind === 'espejo' && !it.holder && w.t >= (it.markUntil || 0) && it.f === g.f && d2(it, g) < 5) {
     it.diceT = (it.diceT || 0) + dt; if (it.diceT < 8) continue; it.diceT = 0;
-    if (g.def.ev.includes('ES') && Math.random() < 1 / 7) { it.markUntil = Infinity; w.ev('espejo', { f: it.f, x: it.x, y: it.y }); ghostEvent(w, g, 'espejo'); }
+    if (g.def.ev.includes('ES') && Math.random() < CFG.ev.espejo) { it.markUntil = Infinity; w.ev('espejo', { f: it.f, x: it.x, y: it.y }); ghostEvent(w, g, 'espejo'); }
   }
 }
 
@@ -166,7 +167,7 @@ casRoll = function (w) {
   w.cas.pend = { k, t: w.t, who, p: ev ? { f: ev.f, x: ev.x, y: ev.y } : null, tries };
 };
 const _rulesTick = rulesTick;
-rulesTick = function (w, dt) { _rulesTick(w, dt); const g = w.g; if (g.f === 0 && g.y >= 38.9) { const c = ROOM_CENTER[g.home.f][g.home.r] || ROOM_CENTER[0][RID[0].sala]; g.f = c.f; g.x = c.x; g.y = c.y; } casonaTick4(w, dt); camTick(w, dt); espejoTick(w, dt); botMonitor(w, dt); };
+rulesTick = function (w, dt) { _rulesTick(w, dt); const g = w.g; if (g.f === 0 && g.y >= 38.9) { const c = ROOM_CENTER[g.home.f][g.home.r]; g.f = g.home.f; g.x = c.x; g.y = c.y; } casonaTick4(w, dt); camTick(w, dt); espejoTick(w, dt); botMonitor(w, dt); };
 // bots: a veces van a ver las teles de la base
 function botMonitor(w, dt) {
   if (w.phase !== 'night') return; const placed = w.items.some(it => it.kind === 'cam' && !it.holder && !it.onTable); if (!placed) return;
