@@ -12,9 +12,9 @@ const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI;
 
 // ---------- Evidencias y herramientas ----------
 const EV = {
-  BC: { n: 'Bajo cero', tool: 'termo' }, SU: { n: 'Susurros', tool: 'grab' }, ES: { n: 'Marcas en el espejo', tool: 'espejo' },
-  CE: { n: 'Huellas de ceniza', tool: 'uv' }, OB: { n: 'Silueta en cámara', tool: 'cam' }, LU: { n: 'EMF 5', tool: 'emf' },
-  AZ: { n: 'Olor a azufre', tool: 'gases' },
+  BC: { n: 'Bajo cero', tool: 'termo', ve: 'el número baja de 0 °C' }, SU: { n: 'Susurros', tool: 'grab', ve: 'contesta una voz, a oscuras' }, ES: { n: 'Marcas en el espejo', tool: 'espejo', ve: 'el vidrio se empaña con una mano' },
+  CE: { n: 'Huellas de ceniza', tool: 'uv', ve: 'manos y pisadas verdes en una puerta' }, OB: { n: 'Silueta en cámara', tool: 'cam', ve: 'una silueta blanca en la tele de la base' }, LU: { n: 'EMF 5', tool: 'emf', ve: 'pitido fuerte y los 5 focos' },
+  AZ: { n: 'Olor a azufre', tool: 'gases', ve: 'el foco se queda en rojo' },
 };
 const EV_KEYS = Object.keys(EV);
 const ITEMS = {
@@ -59,8 +59,8 @@ const CFG = {
   cursedHunt: 10, ritualDur: 6, ritualBreak: 8, stealthCost: 2.5, mudanzas: 2, apagon: { cost: 6, cd: 60 }, accel: 14, decel: 18,
   // núcleo v2
   rastro: { gain: 1, decay: 0.3, homeMult: 2 }, hunger: { drain: 0.4, hunt: 1.2, home: 1, feed: 1 }, fade: { show: 3, rest: 20 },
-  termo: { settle: 8, noise: 1.5, min: 0.35 }, grab: { p: 0.4, r: 8, cd: 6, hear: 3, maxPeople: 2 }, emfP: 0.2, uv: { p: 0.35, min: 30, re: 60, glow: 60 },
-  cam: { p: 0.25, min: 50 }, esp: { p: 0.25, min: 40 }, gasP: 0.5, interf: { r: 6, cd: 20, dur: 8, cost: 4 }, bulb: { flips: 6, win: 30 }, mustHunt: 60, possess: { cd: 100, cost: 8, dur: 16, drain: 1.2 }, anomaly: { cd: 22, cost: 3, max: 14 }, analog: { gap: [150, 230] }, manifest: { cd: 30, cost: 4, dmg: 5, show: 1.6 }, hallu: { cd: 35, cost: 5, dur: 3.2 }, tablillaCost: 15, mirrorDrain: 7.5, mirrorMin: 20, pinCost: 5, candleCost: 12, radio: { cost: 5, r: 10, cd: 8 },
+  termo: { settle: 8, tau: 1.1, cold: 1, min: 0.35 }, grab: { p: 0.4, r: 8, cd: 6, hear: 3, maxPeople: 2 }, emfP: 0.2, uv: { p: 0.35, min: 30, re: 60, glow: 60, r: 5 }, gas: { r: 3.5, s: 4 },
+  cam: { p: 0.25, min: 50 }, esp: { p: 0.25, min: 40 }, interf: { r: 6, cd: 20, dur: 8, cost: 4 }, bulb: { flips: 6, win: 30 }, mustHunt: 60, possess: { cd: 100, cost: 8, dur: 16, drain: 1.2 }, anomaly: { cd: 22, cost: 3, max: 14 }, analog: { gap: [150, 230] }, manifest: { cd: 30, cost: 4, dmg: 5, show: 1.6 }, hallu: { cd: 35, cost: 5, dur: 3.2 }, tablillaCost: 15, mirrorDrain: 7.5, mirrorMin: 20, pinCost: 5, candleCost: 12, radio: { cost: 5, r: 10, cd: 8 },
 };
 
 /*LAYOUT_RUNTIME*/
@@ -411,7 +411,7 @@ function witnessOf(w, p, R) { return alive(w).filter(i => i.hidden < 0 && sees(i
 function tempAt(w, f, x, y) {
   const r = roomAt(f, x, y); if (r < 0) return 18; const ras = w.rastro[f][r], c = w.cold[f][r], g = w.g;
   const dc = c ? Math.hypot(c.x - x, c.y - y) : 9, k = clamp(1.15 - dc / 5, CFG.termo.min, 1);
-  if (g.def.ev.includes('BC') && ras >= 60 && dc <= 2.5) return -0.4 - (ras - 60) * 0.065;
+  if (g.def.ev.includes('BC') && ras >= (CFG.termo.zero || 60) && dc <= 2.5) return -1.5 - (ras - (CFG.termo.zero || 60)) * 0.05;
   return Math.max(g.def.ev.includes('BC') ? -0.2 : 1, 18.5 - 0.165 * ras * k);
 }
 function selloOK(w) { return w.t >= CFG.selloStart && w.t >= (w.nextSello || 0); }
@@ -454,21 +454,23 @@ function toolTick(w, dt) {
     switch (it.kind) {
       case 'emf': if (w.t >= it.emfUntil) { let lv = 1, dur = 0.5; if (near <= 3) { if (has('LU') && chance(CFG.emfP, dt)) { lv = 5; dur = 3; } else { lv = 2 + ((Math.random() * 2) | 0); dur = 1; } } else if (near <= 6 && Math.random() < 0.15) lv = 2;
         if (interf(p) && lv < 4 && Math.random() < 0.5) { lv = 4; dur = 1.5; } it.emfLvl = lv; it.emfUntil = w.t + dur; if (lv === 5) { w.ev('emf', Object.assign({ lvl: 5 }, p)); observe(w, 'LU', held || witnessOf(w, p, 6), 'EMF 5'); } } break;
-      case 'espejo': if (!it.holder && w.t > it.markUntil && w.t > (it.fogUntil || 0)) { if (has('ES') && ras >= CFG.esp.min && chance(CFG.esp.p, dt, 60)) { it.markUntil = w.t + 30; w.ev('espejo', p); } else if ((ras >= CFG.esp.min || interf(p)) && chance(0.2, dt, 60)) it.fogUntil = w.t + 20; }
+      case 'espejo': if (!it.holder && w.t > it.markUntil && w.t > (it.fogUntil || 0)) { if (has('ES') && ras >= CFG.esp.min && chance(CFG.esp.p, dt, 60)) { it.markUntil = Infinity; w.ev('espejo', p); } else if ((ras >= CFG.esp.min || interf(p)) && chance(CFG.esp.fog === undefined ? 0.2 : CFG.esp.fog, dt, 60)) it.fogUntil = w.t + 20; }
         if (w.t < it.markUntil) observe(w, 'ES', held || witnessOf(w, p, 8), 'una mano en el vaho del espejo'); break;
-      case 'gases': if (near <= 3) it.gasAcc += dt; if (it.gasAcc >= 5) { it.gasAcc = 0; if (has('AZ') && Math.random() < CFG.gasP) { it.redUntil = w.t + 30; w.ev('gases', p); } else it.yellowUntil = w.t + 12; }
+      case 'gases': // es una trampa: cuando el ánima ya pasó, el resultado se queda hasta que lo vuelves a colocar
+        if ((near <= CFG.gas.r || (near < 99 && rr >= 0 && rr === roomOf(g))) && !(w.t < it.redUntil) && !(w.t < (it.yellowUntil || 0)) && (it.gasAcc += dt) >= CFG.gas.s) { if (has('AZ')) it.redUntil = Infinity; else it.yellowUntil = Infinity; w.ev('gases', Object.assign({ rojo: has('AZ') }, p)); }
         if (w.t < it.redUntil) observe(w, 'AZ', held || witnessOf(w, p, 5), 'la aguja en rojo'); break;
       case 'cam': if (!it.holder && !it.photo && ras >= CFG.cam.min && chance(CFG.cam.p, dt, 60)) it.photo = has('OB') ? 'flota' : Math.random() < 0.35 ? 'borrosa' : null;
         if (!it.holder && !it.photo && interf(p) && chance(0.15, dt, 10)) it.photo = 'borrosa'; break;
       case 'termo': if (held) { const h = held, moved = h.tLast ? Math.hypot(h.x - h.tLast.x, h.y - h.tLast.y) > 0.08 || h.tLast.f !== h.f : true; h.tLast = { f: h.f, x: h.x, y: h.y };
           const tg = tempAt(w, h.f, h.x, h.y) + (interf(h) ? (Math.random() - 0.5) * 8 : 0); const st = h.termo || (h.termo = { v: 18, settle: 0 });
-          if (moved) { st.settle = 0; st.v += (18 + (Math.random() - 0.5) * 2 - st.v) * 0.35; } else { st.settle += dt; st.v += (tg - st.v) * Math.min(1, dt / 2.4); }
-          st.show = st.v + (st.settle > 0 ? Math.sin(w.t * 1.7 + h.id) * CFG.termo.noise * Math.max(0.35, 1 - st.settle / 12) : (Math.random() - 0.5) * 3);
-          if (st.settle >= CFG.termo.settle && st.v < 0) observe(w, 'BC', h, `${st.v.toFixed(1)} °C`);
+          // mide siempre, también caminando: el número sigue al lugar donde estás. «settle» solo lo usan los bots para decidir
+          const v0 = st.v; st.settle = moved ? 0 : st.settle + dt; st.v += (tg - st.v) * Math.min(1, dt / CFG.termo.tau);
+          st.dir = (st.dir || 0) * 0.5 + (st.v - v0) / dt * 0.5; st.show = st.v + (Math.random() - 0.5) * 0.2; st.cold = st.v < 0 ? (st.cold || 0) + dt : 0;
+          if (st.cold >= CFG.termo.cold) observe(w, 'BC', h, `${st.v.toFixed(1)} °C`);
           if (h.bot && st.settle >= CFG.termo.settle) { const r = roomOf(h); if (r >= 0 && !isHall(h.f, r)) { if (st.v < 9 && (!w.team.home || w.rastro[h.f][r] > (w.team.home.f === h.f && w.team.home.r === r ? -1 : w.rastro[w.team.home.f][w.team.home.r]))) { if (!w.team.home || w.team.home.f !== h.f || w.team.home.r !== r) w.say(`${h.name}: «Aquí hace mucho frío. Aquí vive».`, 'a'); w.team.home = { f: h.f, r }; } else if (st.v > 13 && w.team.home && w.team.home.f === h.f && w.team.home.r === r) { w.team.home = null; w.say(`${h.name}: «Aquí ya no hace frío… se fue».`, 'a'); } } } }
         break;
       case 'uv': if (held) { const h = held;
-          for (const d of w.doors) { if (d.f !== h.f || d2(d, h) > 4.2 || angDiff(Math.atan2(d.y - h.y, d.x - h.x), h.face) > 0.6) continue;
+          for (const d of w.doors) { if (d.f !== h.f || d2(d, h) > CFG.uv.r || angDiff(Math.atan2(d.y - h.y, d.x - h.x), h.face) > 0.75) continue;
             const rs = [roomAt(d.f, d.x + (d.o === 'V' ? 0.9 : 0), d.y + (d.o === 'V' ? 0 : 0.9)), roomAt(d.f, d.x - (d.o === 'V' ? 0.9 : 0), d.y - (d.o === 'V' ? 0 : 0.9))].filter(r => r >= 0);
             const ras2 = Math.max(0, ...rs.map(r => w.rastro[d.f][r]));
             if (ras2 >= CFG.uv.min && w.t - (d.uvT || -999) >= CFG.uv.re) { d.uvT = w.t; if (has('CE') && Math.random() < CFG.uv.p) d.printsUntil = w.t + CFG.uv.glow; }
@@ -484,8 +486,8 @@ function roomTemp(w, f, r) { const c = w.cold[f][r] || ROOM_CENTER[f][r]; return
 // ---------- Acciones de investigadores ----------
 const handItem = i => i.slots[i.hand];
 function pickUp(w, i) {
-  let best = null, bd = 1.3;
-  for (const it of w.items) if (!it.holder && layoutItemVisible(w,it) && it.f === i.f && d2(it, i) < bd) { bd = d2(it, i); best = it; }
+  let best = i.grabIt || null, bd = 1.3;
+  if (!best) for (const it of w.items) if (!it.holder && layoutItemVisible(w,it) && it.f === i.f && d2(it, i) < bd) { bd = d2(it, i); best = it; }
   if (!best) return false;
   let slot = i.slots[i.hand] ? i.slots.indexOf(null) : i.hand; if (slot < 0) { if (!i.bot) w.say('No tienes ranuras libres.', 'i'); return false; }
   i.slots[slot] = best; best.holder = i; best.lit = false;
@@ -496,6 +498,7 @@ function dropItem(w, i, k) {
   const it = i.slots[k]; if (!it) return false; if (i.alive) w.ev('act', { who: i.id, kind: 'drop' }); i.slots[k] = null; it.holder = null; it.f = i.f;
   it.x = i.x + Math.cos(i.face) * 0.5; it.y = i.y + Math.sin(i.face) * 0.5; if (collidesPt(it)) { it.x = i.x; it.y = i.y; }
   it.dir = i.face; it.h = 0;
+  if (it.kind === 'gases') { it.gasAcc = 0; it.redUntil = it.yellowUntil = 0; } // al colocarlo empieza de cero
   if (it.kind === 'vela') { it.lit = true; it.litUntil = w.t + CFG.vela.dur; }
   if (it.kind === 'ceniza') { scatterAsh(w, it); w.items.splice(w.items.indexOf(it), 1); if (!i.bot) w.say('Riegas la ceniza en el piso.', 'i'); }
   if (it.kind === 'radio' && it.on) it.on = false;
@@ -537,7 +540,7 @@ function useItemRaw(w, i) {
       const black = g.state !== 'despertando' && g.f === i.f && d2(g, i) <= CFG.limpia.sense; consume(w, i);
       w.say(`${i.name} hace una limpia con huevo (${a.length} ${a.length === 1 ? 'persona' : 'personas'}). ` + (black ? 'El huevo sale negro: el ánima está muy cerca.' : 'El huevo sale limpio.'), 'a'); w.ev('limpia', i); return true; }
     case 'tarot': case 'tablilla': case 'espejoplata': case 'mano': case 'muneca': case 'pentagrama': case 'radio': return useCursed(w, i, it);
-    case 'termo': if (!i.bot) w.say('El termómetro mide solo mientras lo sostienes: quédate quieto para que se asiente.', 'i'); return false;
+    case 'termo': if (!i.bot) w.say('El termómetro mide solo: camina y mira cómo cambia.', 'i'); return false;
     case 'grab': return askSpirit(w, i, it);
     case 'cam': it.view = { kind: it.photo || 'nada', until: w.t + 5 }; it.photo = null; /* solo cuenta la silueta vista en la tele de la base */ return true;
     default: if (!i.bot) w.say(ITEMS[it.kind].hint || `${ITEMS[it.kind].n}: déjala (G) donde va a pasar el ánima, o llévala en la mano.`, 'i'); return false;
@@ -1177,7 +1180,7 @@ function step(w, dt, input) {
   // ----- Investigadores -----
   for (const i of w.invs) {
     if (i.escaped) continue;
-    const hin = inOf(i);
+    const hin = inOf(i); if (!i.bot) { i.crouch = !!hin.crouch && i.hidden < 0 && i.alive; i.grabId = hin.grab; }
     if (!i.alive) { if (!i.bot) spiritControl(w, i, hin, dt); continue; }
     const r = roomOf(i);
     const lit = litAt(w, i);
@@ -1213,7 +1216,7 @@ function step(w, dt, input) {
       if (i.hidden >= 0 || !(hin.mx || hin.my)) { const k = Math.max(0, 1 - CFG.decel * dt / Math.max(0.01, Math.hypot(i.vx, i.vy))); i.vx *= k; i.vy *= k; if (i.hidden < 0 && Math.hypot(i.vx, i.vy) > 0.01) tryMove(w, i, i.vx * dt, i.vy * dt); }
       if (i.hidden < 0 && (hin.mx || hin.my)) {
         if (i.reading) i.reading = null;
-        let sp = CFG.walk; const running = hin.sprint && !i.tired && i.stam > 0;
+        let sp = CFG.walk; const running = hin.sprint && !i.crouch && !i.tired && i.stam > 0; if (i.crouch) sp *= CFG.crouch;
         if (running) { sp = CFG.sprint; i.stam = Math.max(0, i.stam - CFG.stamDrain * dt); w.noiseT = (w.noiseT || 0) + dt; if (w.noiseT > 0.4) { w.noiseT = 0; w.noise(i, 5, 'run'); } }
         else i.stam = Math.min(100, i.stam + CFG.stamWalk * dt);
         if (w.t < i.slowUntil) sp *= 0.7;

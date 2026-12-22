@@ -15,12 +15,12 @@ const campComplement = code => { if (code === 'B07') return 'abre la planta alta
   return Object.entries(CAMP_PRIZE[code] || {}).map(([k, n]) => k === 'focos' ? `+${n} foco prendido a la vez` : `+${n} ${ITEMS[k].n}`).join(', '); };
 
 // números que cambian con las reglas esenciales; los de la v1.8 se guardan para «completas»
-const CFG_V18 = { huntFirst: CFG.huntFirst, huntGap: CFG0.huntGap, darkDrain: CFG.darkDrain, hallDrain: CFG.hallDrain, mustHunt: CFG.mustHunt, huntThrPlus: 0, soloThr: 10, force: CFG.force, equip: CFG.equip, ev: CFG.ev, uv: CFG.uv, gasP: CFG.gasP, termo: CFG.termo };
+const CFG_V18 = { huntFirst: CFG.huntFirst, huntGap: CFG0.huntGap, darkDrain: CFG.darkDrain, hallDrain: CFG.hallDrain, mustHunt: CFG.mustHunt, huntThrPlus: 0, soloThr: 10, force: CFG.force, equip: CFG.equip, ev: CFG.ev, uv: CFG.uv, termo: CFG.termo };
 const CFG_CORE = { huntFirst: 150, huntGap: 75, darkDrain: 0.2, hallDrain: 0.08, mustHunt: 25, huntThrPlus: 10, soloThr: 5, force: { 1: 0.4, 2: 1.2, 3: 2.4, 4: 3.4 }, equip: null,
   // una evidencia que existe se deja ver más seguido: descartar por no verla es deducir, no apostar
-  ev: { emf: 0.4, emfPulso: 0.5, pulso: [14, 24], voz: 0.5, espejo: 1 / 4 }, uv: Object.assign({}, CFG.uv, { p: 0.75, re: 25 }), gasP: 0.75,
+  ev: { emf: 0.4, emfPulso: 0.5, pulso: [14, 24], voz: 0.5, espejo: 1 / 3, radio: 3 }, uv: Object.assign({}, CFG.uv, { p: 1, re: 25 }),
   // la guarida se siente fría en todo el cuarto y el termómetro se asienta antes: encontrarla abre la noche, no la consume
-  termo: Object.assign({}, CFG.termo, { settle: 5, min: 0.65 }) };
+  termo: Object.assign({}, CFG.termo, { settle: 5, min: 0.65, zero: 40 }) };
 // en solitario toda cacería va contra la misma persona: empiezan más tarde y dan más respiro
 const CFG_CORE_SOLO = { huntFirst: 200, huntGap: 110, soloThr: 12 };
 const CORE_HOME_TRACE = 60; // rastro que ya hay en la guarida cuando llega el equipo
@@ -54,7 +54,7 @@ newWorld = function (opt) {
 // un hueco libre sobre un mueble del cuarto; si no hay mueble, en el piso
 function corePrizeSpot(w, code) {
   const lr = LAYOUT_ROOMS.get(code), taken = p => w.items.some(it => !it.holder && it.f === p.f && Math.hypot(it.x - p.x, it.y - p.y) < 0.3);
-  if (SURFACES[lr.f][lr.r].length) for (let k = 0; k < 30; k++) { const p = onFurniture(lr.f, lr.r); if (!taken(p) && layoutPlacementAllowed(p.f, p.x, p.y, 0.16)) return { f: p.f, x: p.x, y: p.y, h: p.h }; }
+  if (SURFACES[lr.f][lr.r].length) for (let k = 0; k < 30; k++) { const p = onFurniture(lr.f, lr.r); if (!taken(p) && standDist(p.f, p.x, p.y) <= 0.95 && layoutPlacementAllowed(p.f, p.x, p.y, 0.16)) return { f: p.f, x: p.x, y: p.y, h: p.h }; }
   for (let k = 0; k < 30; k++) { const p = randomIn(lr.f, lr.r); if (!taken(p)) return Object.assign({ h: 0 }, p); }
   return Object.assign({ h: 0 }, randomIn(lr.f, lr.r));
 }

@@ -71,7 +71,7 @@ buildHouse = function () {
   });
   camRig = new THREE.PerspectiveCamera(72, 4 / 3, 0.1, 26);
   // la silueta que solo ven las cámaras
-  camSil = new THREE.Group(); const sm = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false });
+  camSil = new THREE.Group(); const sm = new THREE.MeshBasicMaterial({ color: 0xe8fff0, transparent: true, opacity: 0.9, depthWrite: false });
   { const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.95, 4, 10), sm); body.position.y = 1.0; const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), sm); head.position.y = 1.85; camSil.add(body, head);
     [-1, 1].forEach(sd => { const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.7, 3, 6), sm); arm.position.set(sd * 0.36, 1.15, 0.1); arm.rotation.x = -0.5; camSil.add(arm); }); }
   camSil.visible = false; scene.add(camSil);

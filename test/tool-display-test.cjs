@@ -2,8 +2,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('n
 const root=path.join(__dirname,'..');globalThis.NDAToolComponents=JSON.parse(fs.readFileSync(path.join(root,'src/tools-components.json'),'utf8'));
 const art=new Function(fs.readFileSync(path.join(root,'src/tools-art3d.js'),'utf8')+';return NDAToolArt;')();
 assert.equal(art.read('termo',{},10).digits,'----');
-assert.equal(art.read('termo',{},10,{termo:{v:-3,show:-2.8,settle:4}}).tone,'doubtful');
-assert.equal(art.read('termo',{},10,{termo:{v:-3,show:-2.8,settle:8}}).tone,'positive');
+assert.equal(art.read('termo',{},10,{termo:{v:-3,show:-2.8,cold:.5}}).tone,'doubtful');
+assert.equal(art.read('termo',{},10,{termo:{v:-3,show:-2.8,cold:1}}).tone,'positive');
 assert.equal(art.read('termo',{temp:-20},10).digits,'----'); // Old art-only property must never fabricate a reading.
 assert.equal(art.read('emf',{emfLvl:5,emfUntil:9},10).level,1);
 assert.equal(art.read('grab',{screen:{kind:'voz',until:9}},10).wave,'nada');

@@ -3,16 +3,25 @@ const NDAToolArt=globalThis.NDAToolArt=(()=>{
  const kinds=['termo','uv','grab','cam','emf','espejo','gases'];
  function read(kind,it={},t=0,ctx={}){
   const live=n=>t<(it[n]||0),s={kind,tone:'normal',label:'En espera',digits:'',progress:0};
-  if(kind==='termo'){const st=ctx.termo||it.holder?.termo,v=st&&(st.show??st.v);s.progress=Math.min(1,Math.max(0,(st?.settle||0)/(typeof CFG==='undefined'?8:CFG.termo.settle)));s.digits=Number.isFinite(v)?(v<0?'-':'')+Math.abs(v).toFixed(1):'----';s.label=s.progress===1?'Lectura asentada':s.progress>0?'Asentando · quieto':'Sostener quieto';s.tone=st&&s.progress===1&&st.v<0?'positive':Number.isFinite(v)&&v<=3?'doubtful':'normal';}
-  if(kind==='emf'){s.level=live('emfUntil')?Math.max(1,Math.min(5,it.emfLvl||1)):1;s.digits=String(s.level);s.label='Nivel '+s.level;s.tone=s.level===5?'positive':s.level>1?'doubtful':'normal';}
+  if(kind==='termo'){const st=ctx.termo||it.holder?.termo,v=st&&(st.show??st.v);s.progress=Math.min(1,Math.max(0,(st?.cold||0)/(typeof CFG==='undefined'?1:CFG.termo.cold)));s.digits=Number.isFinite(v)?(v<0?'-':'')+Math.abs(v).toFixed(1):'----';const baja=(st?.dir||0)<-.5,sube=(st?.dir||0)>.5;s.label=!Number.isFinite(v)?'Midiendo':s.progress===1&&st.v<0?'¡Bajo cero!':baja?'Bajando ↓':sube?'Subiendo ↑':v<12?'Hace frío aquí':'Temperatura normal';s.tone=st&&s.progress===1&&st.v<0?'positive':Number.isFinite(v)&&v<=3?'doubtful':'normal';}
+  if(kind==='emf'){s.level=live('emfUntil')?Math.max(1,Math.min(5,it.emfLvl||1)):1;s.digits=String(s.level);s.label=s.level===5?'¡Nivel 5!':s.level>1?'Nivel '+s.level+' · algo pasó aquí':'Sin actividad';s.tone=s.level===5?'positive':s.level>1?'doubtful':'normal';}
   if(kind==='grab'){s.wave=it.screen&&t<it.screen.until?it.screen.kind:'nada';s.listening=t<(it.cd||0);s.label=s.wave==='voz'?'Una voz':s.wave==='estatica'?'Estática':s.listening?'Escuchando':'Usar: preguntar';s.tone=s.wave==='voz'?'positive':s.wave==='estatica'?'doubtful':'normal';}
-  if(kind==='gases'){s.red=live('redUntil');s.yellow=!s.red&&live('yellowUntil');s.angle=s.red?-1.1:s.yellow?-.35:.8-Math.min(1,Math.max(0,(it.gasAcc||0)/5))*.6;s.tone=s.red?'positive':s.yellow?'doubtful':'normal';s.label=s.red?'Aguja en rojo':s.yellow?'Aguja en amarillo':'Muestreando';}
-  if(kind==='espejo'){s.mark=live('markUntil');s.fog=!s.mark&&live('fogUntil');s.tone=s.mark?'positive':s.fog?'doubtful':'normal';s.label=s.mark?'Mano marcada':s.fog?'Vaho':'Superficie limpia';}
-  if(kind==='uv'){s.label='Revisar puertas y ceniza';s.uv=!!ctx.uvVisible;}
+  if(kind==='gases'){s.red=live('redUntil');s.yellow=!s.red&&live('yellowUntil');s.angle=s.red?-1.1:s.yellow?-.35:.8-Math.min(1,Math.max(0,(it.gasAcc||0)/5))*.6;s.tone=s.red?'positive':s.yellow?'doubtful':'normal';s.label=s.red?'Rojo: huele a azufre':s.yellow?'Amarillo: pasó y no hay azufre':'Verde: todavía no pasa';}
+  if(kind==='espejo'){s.mark=live('markUntil');s.fog=!s.mark&&live('fogUntil');s.tone=s.mark?'positive':s.fog?'doubtful':'normal';s.label=s.mark?'¡Una mano en el vaho!':s.fog?'Vaho':'Vidrio limpio';}
+  if(kind==='uv'){s.label='Alumbra las puertas de su cuarto';s.uv=!!ctx.uvVisible;}
   if(kind==='cam'){s.deployed=!ctx.held&&!it.holder&&!it.onTable&&it.dir!==undefined;s.label=s.deployed?'Enviando a la base':'G: colocar el tripié';s.digits=String(Number.isInteger(it.tv)?it.tv+1:1);/* ghostOn is private to the base monitor. */}
   if(it.msg&&t<it.msg.until){s.message=it.msg.text;s.tone='message';}
   return s;
  }
+ // texturas del espejo: plata con brillos en diagonal y vaho con una mano limpia
+ const tex={};
+ function mirrorTex(kind){if(tex[kind])return tex[kind];const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+  if(kind==='plata'){const g=x.createLinearGradient(0,0,256,256);[[0,'#8fa3ae'],[.28,'#dfe9ee'],[.38,'#7f95a1'],[.55,'#5d727e'],[.7,'#c9d6dc'],[.78,'#6d828e'],[1,'#42535d']].forEach(q=>g.addColorStop(...q));x.fillStyle=g;x.fillRect(0,0,256,256);}
+  if(kind==='brillo'){x.lineCap='round';[[40,130,130,40,16,.22],[62,150,150,62,6,.26],[150,226,226,150,9,.12]].forEach(([a,b,d,e,w,o])=>{x.strokeStyle=`rgba(255,255,255,${o})`;x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.lineTo(d,e);x.stroke();});const g=x.createRadialGradient(128,128,80,128,128,132);g.addColorStop(0,'rgba(20,28,34,0)');g.addColorStop(1,'rgba(20,28,34,.75)');x.fillStyle=g;x.fillRect(0,0,256,256);}
+  if(kind==='mano'){x.fillStyle='rgba(222,232,236,.93)';x.fillRect(0,0,256,256);for(let k=0;k<260;k++){x.fillStyle=`rgba(255,255,255,${.10+(k%5)*.05})`;x.fillRect((k*73)%256,(k*131)%256,3,3);}
+   x.globalCompositeOperation='source-over';x.fillStyle='rgba(16,24,32,.95)';const f=(a,b,w,h,r)=>{x.beginPath();x.ellipse(a,b,w,h,r,0,7);x.fill();};f(130,162,38,42,0);f(92,92,11,38,-.22);f(117,76,11.5,44,-.07);f(143,77,11.5,43,.07);f(168,94,10.5,36,.22);f(82,152,11,34,-.95);
+   [[110,196,40],[134,200,54],[152,194,30],[118,118,0]].forEach(([a,b,l])=>l&&x.fillRect(a,b,4,l));}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return tex[kind]=t;}
  function geometry(p){return p.shape==='box'?new THREE.BoxGeometry(...p.size):new THREE.CylinderGeometry(...p.size.slice(0,3),p.size[3],1,false);}
  function create(kind,{editable=false,definition=globalThis.NDAToolComponents?.tools[kind],stateAdapter=null,applyState=null}={}){
   if(!definition)return null;
@@ -21,7 +30,12 @@ const NDAToolArt=globalThis.NDAToolArt=(()=>{
   const mesh=(geo,col,parent)=>{s.geometries.add(geo);const mat=parent.userData.part?.role?material(col).clone():material(col);if(parent.userData.part?.role)s.materials.set('dynamic_'+s.materials.size,mat);const m=new THREE.Mesh(geo,mat);m.castShadow=m.receiveShadow=true;parent.add(m);return m;};
   for(const name of ['body','stand','folded']){const q=new THREE.Group();q.name=name;s.groups[name]=q;g.add(q);}
   for(const p of definition.parts){const parent=s.groups[p.group],node=new THREE.Group();node.name=p.id;node.position.fromArray(p.position);node.rotation.fromArray([...p.rotation,'XYZ']);parent.add(node);s.parts.set(p.id,node);node.userData.part=p;
-   if(p.role==='handprint'){
+   if(p.role==='handprint'&&!editable){ // la mano ocupa casi todo el vidrio: se reconoce desde lejos
+    const m=new THREE.Mesh(new THREE.CircleGeometry(.132,8),new THREE.MeshBasicMaterial({map:mirrorTex('mano'),transparent:true,depthWrite:false}));m.position.z=-.001;m.renderOrder=3;s.geometries.add(m.geometry);s.materials.set('mano',m.material);node.add(m);s.handprint=node;
+   }else if(p.role==='mirror'&&!editable){ // disco plano de cara al frente: la tapa del cilindro giraba la imagen 90°
+    const flat=(tx,z,o)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(p.size[0],8),new THREE.MeshBasicMaterial({map:mirrorTex(tx),...o}));m.rotation.x=-Math.PI/2;m.position.y=p.size[2]/2+z;s.geometries.add(m.geometry);s.materials.set(tx,m.material);node.add(m);return m;};
+    s.glass=flat('plata',0,{});s.sheen=flat('brillo',.002,{transparent:true,depthWrite:false});s.sheen.renderOrder=2;
+   }else if(p.role==='handprint'){
     const palm=mesh(new THREE.BoxGeometry(p.size[0]*.62,p.size[1]*.4,p.size[2]),p.color,node);palm.position.y=-p.size[1]*.08;
     for(let k=0;k<4;k++){const f=mesh(new THREE.BoxGeometry(p.size[0]*.12,p.size[1]*(.38-Math.abs(1.5-k)*.05),p.size[2]),p.color,node);f.position.set((k-1.5)*p.size[0]*.17,p.size[1]*.23,0);}
     const thumb=mesh(new THREE.BoxGeometry(p.size[0]*.13,p.size[1]*.29,p.size[2]),p.color,node);thumb.position.set(-p.size[0]*.35,-.004,0);thumb.rotation.z=-.65;s.handprint=node;
@@ -49,7 +63,7 @@ const NDAToolArt=globalThis.NDAToolArt=(()=>{
   s.leds.forEach((m,k)=>m.material.color.set(k<(state.level||0)?m.parent.userData.part.color:'#202520'));
   if(s.needle)s.needle.rotation.z=s.needle.userData.part.rotation[2]+state.angle;
   if(s.handprint)s.handprint.visible=state.mark;
-  if(s.glass)s.glass.material.color.set(state.mark||state.fog?'#b5c2c1':s.glass.parent.userData.part.color);
+  if(s.glass)s.glass.material.color.set(s.sheen?'#ffffff':state.mark||state.fog?'#b5c2c1':s.glass.parent.userData.part.color);
   if(s.settle)s.settle.scale.x=Math.max(.015,state.progress);
   if(s.rec)s.rec.material.color.set(Math.sin(t*3)>.2?'#b5423e':'#402020');
   s.wave?.forEach((m,k)=>m.scale.y=state.wave==='voz'?1+Math.abs(Math.sin(k*1.3+t*9))*4:state.wave==='estatica'?1+Math.abs(Math.sin(k*7.1+t*27))*1.8:.25);

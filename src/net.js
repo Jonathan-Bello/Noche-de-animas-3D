@@ -169,7 +169,7 @@ function netLocalMove(w, i, inp, dt) {
     const k = Math.max(0, 1 - CFG.decel * dt / Math.max(0.01, Math.hypot(i.vx, i.vy))); i.vx *= k; i.vy *= k; if (Math.hypot(i.vx, i.vy) > 0.01) tryMove(w, i, i.vx * dt, i.vy * dt);
     i.stam = Math.min(100, i.stam + CFG.stamRest * dt);
   } else {
-    let sp = CFG.walk; const running = inp.sprint && !i.tired && i.stam > 0;
+    let sp = CFG.walk; i.crouch = !!inp.crouch; const running = inp.sprint && !i.crouch && !i.tired && i.stam > 0; if (i.crouch) sp *= CFG.crouch;
     if (running) { sp = CFG.sprint; i.stam = Math.max(0, i.stam - CFG.stamDrain * dt); } else i.stam = Math.min(100, i.stam + CFG.stamWalk * dt);
     if (i.stam <= 0) i.tired = true; if (i.tired && i.stam >= CFG.stamMin) i.tired = false;
     if (w.t < (i.slowUntil || 0)) sp *= 0.7;
@@ -198,7 +198,7 @@ function netHostInputs(w, localIdx, localInput) {
     const poseOk = d.pe === i.pe && i.alive && i.hidden < 0 && !i.possessed;
     if (poseOk && typeof d.x === 'number') { i.x = d.x; i.y = d.y; i.vx = d.vx || 0; i.vy = d.vy || 0; i.stam = d.stam; i.tired = !!d.tired; i._ax = d.x; i._ay = d.y; i._af = i.f; } else { i._ax = i.x; i._ay = i.y; i._af = i.f; }
     i.radio = !!d.radio; i.loud = !!d.loud; i.talking = !!d.talk; if (d.guess !== undefined) i.guess = d.guess; if (d.jr) i.journal = d.jr;
-    by[i.id] = { mx: i.alive ? 0 : d.mx || 0, my: i.alive ? 0 : d.my || 0, sprint: !!d.sprint, moving: !!d.moving, face: d.face, press: d.press || new Set(), throwPower: d.tp, place: d.pl || null }; d.pl = null;
+    by[i.id] = { mx: i.alive ? 0 : d.mx || 0, my: i.alive ? 0 : d.my || 0, sprint: !!d.sprint, moving: !!d.moving, face: d.face, press: d.press || new Set(), throwPower: d.tp, place: d.pl || null, crouch: !!d.cr, grab: d.gr }; d.pl = null; d.gr = undefined;
     for (const a of d.acts || []) netAct(w, i, a);
     d.press = new Set(); d.acts = [];
   }
@@ -220,8 +220,8 @@ function netBroadcast(w) {
 }
 function netSendInput(inp, me, acts) {
   const c = NET.hostConn; if (!c || !c.open) return;
-  c.send({ t: 'in', pl: inp.place || undefined, x: me.x, y: me.y, vx: me.vx, vy: me.vy, stam: me.stam, tired: me.tired, face: inp.face, sprint: inp.sprint, moving: !!(inp.mx || inp.my), mx: inp.mx, my: inp.my, tp: inp.throwPower, radio: !!me.radio, loud: !!me.loud, talk: !!me.talking, guess: NET.myGuess, jr: NET.journalOut || null, press: [...NET.pressAcc], acts, pe: NET.localPe });
-  NET.pressAcc.clear(); NET.journalOut = null;
+  c.send({ t: 'in', pl: inp.place || undefined, cr: !!inp.crouch, gr: NET.grabAcc, x: me.x, y: me.y, vx: me.vx, vy: me.vy, stam: me.stam, tired: me.tired, face: inp.face, sprint: inp.sprint, moving: !!(inp.mx || inp.my), mx: inp.mx, my: inp.my, tp: inp.throwPower, radio: !!me.radio, loud: !!me.loud, talk: !!me.talking, guess: NET.myGuess, jr: NET.journalOut || null, press: [...NET.pressAcc], acts, pe: NET.localPe });
+  NET.pressAcc.clear(); NET.grabAcc = undefined; NET.journalOut = null;
 }
 
 // ---------- Voz por cercanía ----------

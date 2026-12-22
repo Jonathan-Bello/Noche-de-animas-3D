@@ -5,24 +5,26 @@ function nearLayoutContainer(w,i){if(i.hidden>=0)return null;return(w.containers
 function layoutItemVisible(w,it){if(it.containerId===undefined)return true;const c=w.containers?.[it.containerId];return!c||c.open||it.f!==c.f||Math.hypot(it.x-it.stowX,it.y-it.stowY)>.35;}
 function layoutBeginSearch(w,i,c){if(!c||c.open)return false;if(!c.until){c.until=w.t+1;c.by=i.id;w.noise({f:c.f,x:c.x,y:c.y},6,'drawer');}return true;}
 function layoutItemRadius(kind){return{rosario:.18,ruda:.14,cruz:.18,pan:.15,tablilla:.37,pentagrama:.35,fotocam:.17,radio:.16,espejoplata:.16}[kind]||.13;}
+// los objetos de la casa salen solo donde se alcanzan: distancia del punto al lugar más cercano donde cabe una persona de pie
+function standDist(f, x, y) { let b = 99; for (let q = (y | 0) - 2; q <= (y | 0) + 2; q++) for (let p = (x | 0) - 2; p <= (x | 0) + 2; p++) if (walkableT(tileAt(f, p, q))) b = Math.min(b, Math.hypot(x - Math.max(p + 0.3, Math.min(p + 0.7, x)), y - Math.max(q + 0.3, Math.min(q + 0.7, y)))); return b; }
 function layoutSurfacePacking(w){
  const taken=[],reserve=(f,x,y,r)=>taken.push({f,x,y,r});w.layoutPackingMisses=[];
  for(const i of NDALayout.decorInstances||[]){const p=decorPosition(i),a=NDALayout.decorAssets[i.asset];const owner=NDALayout.obstacles.find(o=>o.id===i.support);if(!a.mount&&p.h>.7&&a.height>.03&&p.h<owner.height+.3&&p.h+a.height>owner.height-.05)reserve(p.f,p.x,p.y,a.radius+.06);}
  reserve(w.altarSurface.f,w.altarSurface.x,w.altarSurface.y,.55);
  for(const f of[0,1])ROOMS[f].forEach((r,ri)=>{const s=SURFACES[f][ri][0];if(s&&r.home&&!NDALayout.decorInstances?.some(i=>i.room===r.code)&&!((w.devices||[]).some(d=>d.f===f&&d.r===ri)&&SURFACES[f][ri].length<2))reserve(f,s[0]+.25,s[1]+.25,.14);});
- const place=(o,radius=.13)=>{
+ const place=(o,radius=.13,reach=9)=>{
   const original={f:o.f,r:roomAt(o.f,o.x,o.y)},options=[original];
   for(const[f,id]of ITEM_PLACES[o.kind]||[]){const r=RID[f][id];if(!options.some(q=>q.f===f&&q.r===r))options.push({f,r});}
-  for(const option of options){const points=[];for(const[x,y,h]of SURFACES[option.f][option.r]||[])for(const dx of(radius>.25?[.5]:[.16,.5,.84]))for(const dy of(radius>.25?[.5]:[.16,.5,.84]))points.push({f:option.f,x:x+dx,y:y+dy,h});points.sort((a,b)=>Math.hypot(a.x-o.x,a.y-o.y)-Math.hypot(b.x-o.x,b.y-o.y));const point=points.find(p=>layoutPlacementAllowed(p.f,p.x,p.y,radius)&&!taken.some(t=>t.f===p.f&&Math.hypot(t.x-p.x,t.y-p.y)<t.r+radius));if(point){Object.assign(o,point);reserve(point.f,point.x,point.y,radius);return true;}}
+  for(const option of options){const points=[];for(const[x,y,h]of SURFACES[option.f][option.r]||[])for(const dx of(radius>.25?[.5]:[.16,.5,.84]))for(const dy of(radius>.25?[.5]:[.16,.5,.84]))points.push({f:option.f,x:x+dx,y:y+dy,h});points.sort((a,b)=>Math.hypot(a.x-o.x,a.y-o.y)-Math.hypot(b.x-o.x,b.y-o.y));const point=points.find(p=>standDist(p.f,p.x,p.y)<=reach&&layoutPlacementAllowed(p.f,p.x,p.y,radius)&&!taken.some(t=>t.f===p.f&&Math.hypot(t.x-p.x,t.y-p.y)<t.r+radius));if(point){Object.assign(o,point);reserve(point.f,point.x,point.y,radius);return true;}}
   w.layoutPackingMisses.push({kind:o.kind,f:o.f,room:ROOMS[o.f][original.r]?.id});return false;
  };
 
  // Large devices claim their surface first; loose clutter and consumables fill remaining slots.
  for(const d of (w.devices||[]).slice().sort((a,b)=>(b.kind==='tv')-(a.kind==='tv')))place(d,d.kind==='tv'?.47:.28);
- for(const it of w.items)if(!it.holder&&!(it.f===0&&it.y>=40)&&layoutItemRadius(it.kind)>.25)place(it,layoutItemRadius(it.kind));
+ for(const it of w.items)if(!it.holder&&!(it.f===0&&it.y>=40)&&layoutItemRadius(it.kind)>.25)place(it,layoutItemRadius(it.kind),1.05);
  for(const p of PROPS)if(['campanita','libros','radio','maquina','muneca'].includes(p.kind)){const a=LAYOUT_ROOMS.get(NDALayout.rooms.find(r=>r.floor===p.f&&r.key===roomId(p))?.id);if(a&&SURFACES[p.f][a.r]?.length){const s=SURFACES[p.f][a.r][0];p.x=s[0]+.65;p.y=s[1]+.65;p.h=s[2];place(p,.18);}}
  for(const o of w.loose)place(o,['plato','cuadro','jarron','libro'].includes(o.kind)?.16:.10);
- for(const it of w.items)if(!it.holder&&!(it.f===0&&it.y>=40)&&layoutItemRadius(it.kind)<=.25)place(it,layoutItemRadius(it.kind));
+ for(const it of w.items)if(!it.holder&&!(it.f===0&&it.y>=40)&&layoutItemRadius(it.kind)<=.25)place(it,layoutItemRadius(it.kind),.95);
 }
 const _newWorldLayout=newWorld;
 newWorld=function(opt){fieldCache.clear();const w=_newWorldLayout(opt);w.layout=NDALayout.version;
@@ -41,7 +43,7 @@ newWorld=function(opt){fieldCache.clear();const w=_newWorldLayout(opt);w.layout=
  return w;
 };
 const _pickUpLayout=pickUp;
-pickUp=function(w,i){const stored=w.items.filter(it=>!it.holder&&it.f===i.f&&!layoutItemVisible(w,it)&&d2(i,it)<1.6).sort((a,b)=>d2(a,i)-d2(b,i))[0];if(stored&&!w.items.some(it=>!it.holder&&it.f===i.f&&layoutItemVisible(w,it)&&d2(i,it)<1.3)){layoutBeginSearch(w,i,w.containers[stored.containerId]);return false;}const ok=_pickUpLayout(w,i);if(ok)for(const it of i.slots)if(it)delete it.containerId;return ok;};
+pickUp=function(w,i){const stored=w.items.filter(it=>!it.holder&&it.f===i.f&&!layoutItemVisible(w,it)&&d2(i,it)<1.6).sort((a,b)=>d2(a,i)-d2(b,i))[0];if(stored&&!i.grabIt&&!w.items.some(it=>!it.holder&&it.f===i.f&&layoutItemVisible(w,it)&&d2(i,it)<1.3)){layoutBeginSearch(w,i,w.containers[stored.containerId]);return false;}const ok=_pickUpLayout(w,i);if(ok)for(const it of i.slots)if(it)delete it.containerId;return ok;};
 const _interactLayout=interact;
 interact=function(w,i){if(i.hidden>=0||i.f===FUSE.f&&d2(i,FUSE)<1.6&&!w.fuse.every(Boolean)||nearSpot(w,i)>=0)return _interactLayout(w,i);const free=w.items.some(it=>!it.holder&&it.f===i.f&&layoutItemVisible(w,it)&&d2(i,it)<1.3);const c=nearLayoutContainer(w,i);if(c&&!free){layoutBeginSearch(w,i,c);return'cajon';}return _interactLayout(w,i);};
 const _stepLayout=step;

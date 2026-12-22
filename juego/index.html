@@ -110,7 +110,7 @@ img.idc{width:30px;height:45px;object-fit:cover;border-radius:3px;vertical-align
 .galrow.chips img{width:20px;height:20px;border-radius:50%;object-fit:cover;object-position:50% 12%;vertical-align:middle;margin-right:4px}.galnow{color:var(--gold);margin-top:4px}
 #galBtn{background:var(--plum);color:var(--bone);border:1px solid var(--gold);border-radius:10px;padding:8px 16px;font-size:1.05em;margin-top:8px}
 #reticle{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(243,230,207,.7);box-shadow:0 0 0 2px rgba(0,0,0,.35);pointer-events:none;z-index:3}
-#prompt{position:fixed;left:50%;top:calc(50% + 34px);transform:translateX(-50%);font-size:16px;text-shadow:0 2px 4px #000;pointer-events:none;z-index:3;white-space:nowrap}
+#prompt{position:fixed;left:50%;top:calc(50% + 84px);transform:translateX(-50%);font-size:16px;text-shadow:0 2px 4px #000;pointer-events:none;z-index:3;white-space:nowrap}
 #prompt kbd{font-size:.95em}
 #tool{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);background:rgba(18,13,34,.85);border:1px solid rgba(242,176,78,.35);border-radius:10px;padding:5px 12px;font-size:14px;z-index:3;white-space:nowrap}
 #tool .dev{display:flex;align-items:center;gap:8px;white-space:nowrap}
@@ -221,11 +221,11 @@ img.idc{width:30px;height:45px;object-fit:cover;border-radius:3px;vertical-align
     <div class="card"><h2>Personajes</h2><p class="small">Los cinco investigadores y los ocho testigos de la casona (roles de las cartas), con modelo 3D y animaciones. Por ahora los roles se juegan como personajes; sus habilidades de las cartas aún no están en el videojuego.</p><button id="galBtn">Ver modelos y animaciones en 3D</button></div>
     <div class="card"><h2>Cómo se juega</h2>
       <div class="ctl">
-        <div><b>Investigador</b><br><kbd>WASD</kbd>moverte · <kbd>Shift</kbd>correr (gasta aliento)<br><kbd>Clic</kbd>/<kbd>Espacio</kbd> usar lo que tienes en la mano · <kbd>1</kbd>–<kbd>3</kbd> o rueda: ranura<br><kbd>E</kbd> tomar, esconderte, puertas, camioneta · <kbd>G</kbd> dejar en el piso<br>Mantener <kbd>clic derecho</kbd> o <kbd>R</kbd> y soltar: aventar · <kbd>Q</kbd> luz del cuarto · <kbd>F</kbd> linterna · <kbd>Tab</kbd> libreta · <kbd>I</kbd> más información · <kbd>M</kbd> sonido<br><kbd>Ratón</kbd> mirar (clic para fijar el cursor; <kbd>Esc</kbd> lo suelta) · <kbd>←</kbd><kbd>→</kbd> girar</div>
+        <div><b>Investigador</b><br><kbd>WASD</kbd>moverte · <kbd>Shift</kbd>correr (gasta aliento)<br><kbd>Clic</kbd>/<kbd>Espacio</kbd> usar lo que tienes en la mano · <kbd>1</kbd>–<kbd>3</kbd> o rueda: ranura<br>Apunta a un objeto: <kbd>Clic</kbd> o <kbd>E</kbd> lo agarra · <kbd>C</kbd> agacharte y caminar agachado<br><kbd>E</kbd> tomar, esconderte, puertas, camioneta · <kbd>G</kbd> dejar en el piso<br>Mantener <kbd>clic derecho</kbd> o <kbd>R</kbd> y soltar: aventar · <kbd>Q</kbd> luz del cuarto · <kbd>F</kbd> linterna · <kbd>Tab</kbd> libreta · <kbd>I</kbd> más información · <kbd>M</kbd> sonido<br><kbd>Ratón</kbd> mirar (clic para fijar el cursor; <kbd>Esc</kbd> lo suelta) · <kbd>←</kbd><kbd>→</kbd> girar</div>
         <div><b>Ánima</b><br><kbd>WASD</kbd>moverte · <kbd>ratón</kbd>hacia dónde miras (tu cono de visión)<br><kbd>Q</kbd> escalofrío · <kbd>E</kbd> apagar luz · <kbd>F</kbd> portazo · <kbd>C</kbd> mover objeto · <kbd>T</kbd> usar un objeto de la casa (piano, mecedora, grifo…) · <kbd>V</kbd> susurro<br><kbd>R</kbd> habilidad · <kbd>H</kbd> cazar · <kbd>B</kbd> volver a tu cuarto · <kbd>Z</kbd> escalera · <kbd>X</kbd> Espanto (en la huida)<br><b>Espíritu</b> (al morir): <kbd>Espacio</kbd> manifestarte · <kbd>Z</kbd> cambiar de piso</div>
       </div>
       <ul class="rules">
-        <li><b>1. Encuentra su cuarto.</b> El ánima vive en un solo cuarto toda la noche. Se siente frío (termómetro quieto unos segundos) y ahí se mueven cosas (EMF).</li>
+        <li><b>1. Encuentra su cuarto.</b> El ánima vive en un solo cuarto toda la noche. Ahí hace frío (camina con el termómetro) y se mueven cosas (el EMF pita solo).</li>
         <li><b>2. Reúne sus 3 evidencias.</b> El equipo está en la mesa, junto a la camioneta. Cada herramienta busca una evidencia y cada ánima tiene tres. Las herramientas no mienten: si una no marca nada tras un buen rato, táchala en la libreta.</li>
         <li><b>3. Apuesta y sal.</b> Marca en la libreta (<kbd>Tab</kbd>) qué ánima es y súbete a la camioneta (<kbd>E</kbd> dos veces). Basta con que una persona salga viva con el nombre correcto para liberarla.</li>
         <li><b>La cordura</b> baja a oscuras y con los sustos. Cuando la del equipo es baja, el ánima caza. El <b>té</b> la recupera.</li>
@@ -317,9 +317,9 @@ const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI;
 
 // ---------- Evidencias y herramientas ----------
 const EV = {
-  BC: { n: 'Bajo cero', tool: 'termo' }, SU: { n: 'Susurros', tool: 'grab' }, ES: { n: 'Marcas en el espejo', tool: 'espejo' },
-  CE: { n: 'Huellas de ceniza', tool: 'uv' }, OB: { n: 'Silueta en cámara', tool: 'cam' }, LU: { n: 'EMF 5', tool: 'emf' },
-  AZ: { n: 'Olor a azufre', tool: 'gases' },
+  BC: { n: 'Bajo cero', tool: 'termo', ve: 'el número baja de 0 °C' }, SU: { n: 'Susurros', tool: 'grab', ve: 'contesta una voz, a oscuras' }, ES: { n: 'Marcas en el espejo', tool: 'espejo', ve: 'el vidrio se empaña con una mano' },
+  CE: { n: 'Huellas de ceniza', tool: 'uv', ve: 'manos y pisadas verdes en una puerta' }, OB: { n: 'Silueta en cámara', tool: 'cam', ve: 'una silueta blanca en la tele de la base' }, LU: { n: 'EMF 5', tool: 'emf', ve: 'pitido fuerte y los 5 focos' },
+  AZ: { n: 'Olor a azufre', tool: 'gases', ve: 'el foco se queda en rojo' },
 };
 const EV_KEYS = Object.keys(EV);
 const ITEMS = {
@@ -364,8 +364,8 @@ const CFG = {
   cursedHunt: 10, ritualDur: 6, ritualBreak: 8, stealthCost: 2.5, mudanzas: 2, apagon: { cost: 6, cd: 60 }, accel: 14, decel: 18,
   // núcleo v2
   rastro: { gain: 1, decay: 0.3, homeMult: 2 }, hunger: { drain: 0.4, hunt: 1.2, home: 1, feed: 1 }, fade: { show: 3, rest: 20 },
-  termo: { settle: 8, noise: 1.5, min: 0.35 }, grab: { p: 0.4, r: 8, cd: 6, hear: 3, maxPeople: 2 }, emfP: 0.2, uv: { p: 0.35, min: 30, re: 60, glow: 60 },
-  cam: { p: 0.25, min: 50 }, esp: { p: 0.25, min: 40 }, gasP: 0.5, interf: { r: 6, cd: 20, dur: 8, cost: 4 }, bulb: { flips: 6, win: 30 }, mustHunt: 60, possess: { cd: 100, cost: 8, dur: 16, drain: 1.2 }, anomaly: { cd: 22, cost: 3, max: 14 }, analog: { gap: [150, 230] }, manifest: { cd: 30, cost: 4, dmg: 5, show: 1.6 }, hallu: { cd: 35, cost: 5, dur: 3.2 }, tablillaCost: 15, mirrorDrain: 7.5, mirrorMin: 20, pinCost: 5, candleCost: 12, radio: { cost: 5, r: 10, cd: 8 },
+  termo: { settle: 8, tau: 1.1, cold: 1, min: 0.35 }, grab: { p: 0.4, r: 8, cd: 6, hear: 3, maxPeople: 2 }, emfP: 0.2, uv: { p: 0.35, min: 30, re: 60, glow: 60, r: 5 }, gas: { r: 3.5, s: 4 },
+  cam: { p: 0.25, min: 50 }, esp: { p: 0.25, min: 40 }, interf: { r: 6, cd: 20, dur: 8, cost: 4 }, bulb: { flips: 6, win: 30 }, mustHunt: 60, possess: { cd: 100, cost: 8, dur: 16, drain: 1.2 }, anomaly: { cd: 22, cost: 3, max: 14 }, analog: { gap: [150, 230] }, manifest: { cd: 30, cost: 4, dmg: 5, show: 1.6 }, hallu: { cd: 35, cost: 5, dur: 3.2 }, tablillaCost: 15, mirrorDrain: 7.5, mirrorMin: 20, pinCost: 5, candleCost: 12, radio: { cost: 5, r: 10, cd: 8 },
 };
 
 // Casona v11: one registry owns geometry, rooms, interactions and navigation.
@@ -819,7 +819,7 @@ function witnessOf(w, p, R) { return alive(w).filter(i => i.hidden < 0 && sees(i
 function tempAt(w, f, x, y) {
   const r = roomAt(f, x, y); if (r < 0) return 18; const ras = w.rastro[f][r], c = w.cold[f][r], g = w.g;
   const dc = c ? Math.hypot(c.x - x, c.y - y) : 9, k = clamp(1.15 - dc / 5, CFG.termo.min, 1);
-  if (g.def.ev.includes('BC') && ras >= 60 && dc <= 2.5) return -0.4 - (ras - 60) * 0.065;
+  if (g.def.ev.includes('BC') && ras >= (CFG.termo.zero || 60) && dc <= 2.5) return -1.5 - (ras - (CFG.termo.zero || 60)) * 0.05;
   return Math.max(g.def.ev.includes('BC') ? -0.2 : 1, 18.5 - 0.165 * ras * k);
 }
 function selloOK(w) { return w.t >= CFG.selloStart && w.t >= (w.nextSello || 0); }
@@ -862,21 +862,23 @@ function toolTick(w, dt) {
     switch (it.kind) {
       case 'emf': if (w.t >= it.emfUntil) { let lv = 1, dur = 0.5; if (near <= 3) { if (has('LU') && chance(CFG.emfP, dt)) { lv = 5; dur = 3; } else { lv = 2 + ((Math.random() * 2) | 0); dur = 1; } } else if (near <= 6 && Math.random() < 0.15) lv = 2;
         if (interf(p) && lv < 4 && Math.random() < 0.5) { lv = 4; dur = 1.5; } it.emfLvl = lv; it.emfUntil = w.t + dur; if (lv === 5) { w.ev('emf', Object.assign({ lvl: 5 }, p)); observe(w, 'LU', held || witnessOf(w, p, 6), 'EMF 5'); } } break;
-      case 'espejo': if (!it.holder && w.t > it.markUntil && w.t > (it.fogUntil || 0)) { if (has('ES') && ras >= CFG.esp.min && chance(CFG.esp.p, dt, 60)) { it.markUntil = w.t + 30; w.ev('espejo', p); } else if ((ras >= CFG.esp.min || interf(p)) && chance(0.2, dt, 60)) it.fogUntil = w.t + 20; }
+      case 'espejo': if (!it.holder && w.t > it.markUntil && w.t > (it.fogUntil || 0)) { if (has('ES') && ras >= CFG.esp.min && chance(CFG.esp.p, dt, 60)) { it.markUntil = Infinity; w.ev('espejo', p); } else if ((ras >= CFG.esp.min || interf(p)) && chance(CFG.esp.fog === undefined ? 0.2 : CFG.esp.fog, dt, 60)) it.fogUntil = w.t + 20; }
         if (w.t < it.markUntil) observe(w, 'ES', held || witnessOf(w, p, 8), 'una mano en el vaho del espejo'); break;
-      case 'gases': if (near <= 3) it.gasAcc += dt; if (it.gasAcc >= 5) { it.gasAcc = 0; if (has('AZ') && Math.random() < CFG.gasP) { it.redUntil = w.t + 30; w.ev('gases', p); } else it.yellowUntil = w.t + 12; }
+      case 'gases': // es una trampa: cuando el ánima ya pasó, el resultado se queda hasta que lo vuelves a colocar
+        if ((near <= CFG.gas.r || (near < 99 && rr >= 0 && rr === roomOf(g))) && !(w.t < it.redUntil) && !(w.t < (it.yellowUntil || 0)) && (it.gasAcc += dt) >= CFG.gas.s) { if (has('AZ')) it.redUntil = Infinity; else it.yellowUntil = Infinity; w.ev('gases', Object.assign({ rojo: has('AZ') }, p)); }
         if (w.t < it.redUntil) observe(w, 'AZ', held || witnessOf(w, p, 5), 'la aguja en rojo'); break;
       case 'cam': if (!it.holder && !it.photo && ras >= CFG.cam.min && chance(CFG.cam.p, dt, 60)) it.photo = has('OB') ? 'flota' : Math.random() < 0.35 ? 'borrosa' : null;
         if (!it.holder && !it.photo && interf(p) && chance(0.15, dt, 10)) it.photo = 'borrosa'; break;
       case 'termo': if (held) { const h = held, moved = h.tLast ? Math.hypot(h.x - h.tLast.x, h.y - h.tLast.y) > 0.08 || h.tLast.f !== h.f : true; h.tLast = { f: h.f, x: h.x, y: h.y };
           const tg = tempAt(w, h.f, h.x, h.y) + (interf(h) ? (Math.random() - 0.5) * 8 : 0); const st = h.termo || (h.termo = { v: 18, settle: 0 });
-          if (moved) { st.settle = 0; st.v += (18 + (Math.random() - 0.5) * 2 - st.v) * 0.35; } else { st.settle += dt; st.v += (tg - st.v) * Math.min(1, dt / 2.4); }
-          st.show = st.v + (st.settle > 0 ? Math.sin(w.t * 1.7 + h.id) * CFG.termo.noise * Math.max(0.35, 1 - st.settle / 12) : (Math.random() - 0.5) * 3);
-          if (st.settle >= CFG.termo.settle && st.v < 0) observe(w, 'BC', h, `${st.v.toFixed(1)} °C`);
+          // mide siempre, también caminando: el número sigue al lugar donde estás. «settle» solo lo usan los bots para decidir
+          const v0 = st.v; st.settle = moved ? 0 : st.settle + dt; st.v += (tg - st.v) * Math.min(1, dt / CFG.termo.tau);
+          st.dir = (st.dir || 0) * 0.5 + (st.v - v0) / dt * 0.5; st.show = st.v + (Math.random() - 0.5) * 0.2; st.cold = st.v < 0 ? (st.cold || 0) + dt : 0;
+          if (st.cold >= CFG.termo.cold) observe(w, 'BC', h, `${st.v.toFixed(1)} °C`);
           if (h.bot && st.settle >= CFG.termo.settle) { const r = roomOf(h); if (r >= 0 && !isHall(h.f, r)) { if (st.v < 9 && (!w.team.home || w.rastro[h.f][r] > (w.team.home.f === h.f && w.team.home.r === r ? -1 : w.rastro[w.team.home.f][w.team.home.r]))) { if (!w.team.home || w.team.home.f !== h.f || w.team.home.r !== r) w.say(`${h.name}: «Aquí hace mucho frío. Aquí vive».`, 'a'); w.team.home = { f: h.f, r }; } else if (st.v > 13 && w.team.home && w.team.home.f === h.f && w.team.home.r === r) { w.team.home = null; w.say(`${h.name}: «Aquí ya no hace frío… se fue».`, 'a'); } } } }
         break;
       case 'uv': if (held) { const h = held;
-          for (const d of w.doors) { if (d.f !== h.f || d2(d, h) > 4.2 || angDiff(Math.atan2(d.y - h.y, d.x - h.x), h.face) > 0.6) continue;
+          for (const d of w.doors) { if (d.f !== h.f || d2(d, h) > CFG.uv.r || angDiff(Math.atan2(d.y - h.y, d.x - h.x), h.face) > 0.75) continue;
             const rs = [roomAt(d.f, d.x + (d.o === 'V' ? 0.9 : 0), d.y + (d.o === 'V' ? 0 : 0.9)), roomAt(d.f, d.x - (d.o === 'V' ? 0.9 : 0), d.y - (d.o === 'V' ? 0 : 0.9))].filter(r => r >= 0);
             const ras2 = Math.max(0, ...rs.map(r => w.rastro[d.f][r]));
             if (ras2 >= CFG.uv.min && w.t - (d.uvT || -999) >= CFG.uv.re) { d.uvT = w.t; if (has('CE') && Math.random() < CFG.uv.p) d.printsUntil = w.t + CFG.uv.glow; }
@@ -892,8 +894,8 @@ function roomTemp(w, f, r) { const c = w.cold[f][r] || ROOM_CENTER[f][r]; return
 // ---------- Acciones de investigadores ----------
 const handItem = i => i.slots[i.hand];
 function pickUp(w, i) {
-  let best = null, bd = 1.3;
-  for (const it of w.items) if (!it.holder && layoutItemVisible(w,it) && it.f === i.f && d2(it, i) < bd) { bd = d2(it, i); best = it; }
+  let best = i.grabIt || null, bd = 1.3;
+  if (!best) for (const it of w.items) if (!it.holder && layoutItemVisible(w,it) && it.f === i.f && d2(it, i) < bd) { bd = d2(it, i); best = it; }
   if (!best) return false;
   let slot = i.slots[i.hand] ? i.slots.indexOf(null) : i.hand; if (slot < 0) { if (!i.bot) w.say('No tienes ranuras libres.', 'i'); return false; }
   i.slots[slot] = best; best.holder = i; best.lit = false;
@@ -904,6 +906,7 @@ function dropItem(w, i, k) {
   const it = i.slots[k]; if (!it) return false; if (i.alive) w.ev('act', { who: i.id, kind: 'drop' }); i.slots[k] = null; it.holder = null; it.f = i.f;
   it.x = i.x + Math.cos(i.face) * 0.5; it.y = i.y + Math.sin(i.face) * 0.5; if (collidesPt(it)) { it.x = i.x; it.y = i.y; }
   it.dir = i.face; it.h = 0;
+  if (it.kind === 'gases') { it.gasAcc = 0; it.redUntil = it.yellowUntil = 0; } // al colocarlo empieza de cero
   if (it.kind === 'vela') { it.lit = true; it.litUntil = w.t + CFG.vela.dur; }
   if (it.kind === 'ceniza') { scatterAsh(w, it); w.items.splice(w.items.indexOf(it), 1); if (!i.bot) w.say('Riegas la ceniza en el piso.', 'i'); }
   if (it.kind === 'radio' && it.on) it.on = false;
@@ -945,7 +948,7 @@ function useItemRaw(w, i) {
       const black = g.state !== 'despertando' && g.f === i.f && d2(g, i) <= CFG.limpia.sense; consume(w, i);
       w.say(`${i.name} hace una limpia con huevo (${a.length} ${a.length === 1 ? 'persona' : 'personas'}). ` + (black ? 'El huevo sale negro: el ánima está muy cerca.' : 'El huevo sale limpio.'), 'a'); w.ev('limpia', i); return true; }
     case 'tarot': case 'tablilla': case 'espejoplata': case 'mano': case 'muneca': case 'pentagrama': case 'radio': return useCursed(w, i, it);
-    case 'termo': if (!i.bot) w.say('El termómetro mide solo mientras lo sostienes: quédate quieto para que se asiente.', 'i'); return false;
+    case 'termo': if (!i.bot) w.say('El termómetro mide solo: camina y mira cómo cambia.', 'i'); return false;
     case 'grab': return askSpirit(w, i, it);
     case 'cam': it.view = { kind: it.photo || 'nada', until: w.t + 5 }; it.photo = null; /* solo cuenta la silueta vista en la tele de la base */ return true;
     default: if (!i.bot) w.say(ITEMS[it.kind].hint || `${ITEMS[it.kind].n}: déjala (G) donde va a pasar el ánima, o llévala en la mano.`, 'i'); return false;
@@ -1585,7 +1588,7 @@ function step(w, dt, input) {
   // ----- Investigadores -----
   for (const i of w.invs) {
     if (i.escaped) continue;
-    const hin = inOf(i);
+    const hin = inOf(i); if (!i.bot) { i.crouch = !!hin.crouch && i.hidden < 0 && i.alive; i.grabId = hin.grab; }
     if (!i.alive) { if (!i.bot) spiritControl(w, i, hin, dt); continue; }
     const r = roomOf(i);
     const lit = litAt(w, i);
@@ -1621,7 +1624,7 @@ function step(w, dt, input) {
       if (i.hidden >= 0 || !(hin.mx || hin.my)) { const k = Math.max(0, 1 - CFG.decel * dt / Math.max(0.01, Math.hypot(i.vx, i.vy))); i.vx *= k; i.vy *= k; if (i.hidden < 0 && Math.hypot(i.vx, i.vy) > 0.01) tryMove(w, i, i.vx * dt, i.vy * dt); }
       if (i.hidden < 0 && (hin.mx || hin.my)) {
         if (i.reading) i.reading = null;
-        let sp = CFG.walk; const running = hin.sprint && !i.tired && i.stam > 0;
+        let sp = CFG.walk; const running = hin.sprint && !i.crouch && !i.tired && i.stam > 0; if (i.crouch) sp *= CFG.crouch;
         if (running) { sp = CFG.sprint; i.stam = Math.max(0, i.stam - CFG.stamDrain * dt); w.noiseT = (w.noiseT || 0) + dt; if (w.noiseT > 0.4) { w.noiseT = 0; w.noise(i, 5, 'run'); } }
         else i.stam = Math.min(100, i.stam + CFG.stamWalk * dt);
         if (w.t < i.slowUntil) sp *= 0.7;
@@ -1811,11 +1814,12 @@ function gHuellas(w, g) {    // huellas descalzas que avanzan hacia alguien que 
 function watchedBy(w, p, R) { return alive(w).some(i => i.f === p.f && i.hidden < 0 && sees(i, p, R || 14,w)); }
 function llevarse(w, g, forceKind) {
   const tier = forceKind || (PROF[g.def.id] || {}).lleva; if (!tier) return false;
-  const loose = w.items.filter(it => !it.holder && it.f === g.f && d2(it, g) < 6 && !watchedBy(w, it));
+  const loose = w.items.filter(it => !it.holder && it.f === g.f && d2(it, g) < 6 && !watchedBy(w, it) && !(w.core && TOOLS.includes(it.kind))); // en las reglas esenciales no se lleva la trampa que dejaste puesta
   const it = pick(loose); if (!it) return false;
+  const open = r => !w.camp || campRoomOpen(w.camp.open, r.f, r.r); // nunca tras una puerta tapiada
   let rr; if (tier === 'cerca') { const r = roomAt(it.f, it.x, it.y); rr = { f: it.f, r: r >= 0 ? r : roomOf(g) }; }
-  else if (tier === 'medio') rr = pick(ROOM_LIST.filter(r => r.f === it.f && ROOM_CENTER[r.f][r.r]));
-  else rr = pick(ROOM_LIST.filter(r => r.f !== it.f && ROOM_CENTER[r.f][r.r]));
+  else if (tier === 'medio') rr = pick(ROOM_LIST.filter(r => r.f === it.f && ROOM_CENTER[r.f][r.r] && open(r)));
+  else rr = pick(ROOM_LIST.filter(r => r.f !== it.f && ROOM_CENTER[r.f][r.r] && open(r)));
   if (!rr || rr.r < 0) return false; const p = randomIn(rr.f, rr.r); it.f = p.f; it.x = p.x; it.y = p.y; it.h = 0;
   w.ev('llevado', { f: p.f, x: p.x, y: p.y, tier }); return true;
 }
@@ -2101,11 +2105,11 @@ Object.assign(MALETIN, { f: 0, x: 16.5, y: 54.4 });       // mesa del equipo
 const TV_TABLE = { f: 0, x: 16.5, y: 51.5 };              // mesa con las teles de las cámaras
 const BASE_TVS = [0, 1, 2].map(k => ({ f: 0, x: 14.9 + k * 2, y: 51.45, k }));
 ITEMS.cam = { n: 'Cámara de video', tool: 'OB', elec: true, hint: 'Déjala con G apuntando al cuarto (queda en su tripié). Su imagen se ve en la tele de la base: solo ahí se ve la silueta del ánima moviéndose.' };
-ITEMS.espejo = Object.assign({}, ITEMS.espejo, { hint: 'Déjalo con G en un cuarto. Si el ánima tiene esta evidencia, tarde o temprano deja una mano marcada en el vaho.' });
-ITEMS.emf = Object.assign({}, ITEMS.emf, { hint: 'Marca 2 a 4 donde el ánima tocó algo (puertas, objetos, luces) durante 20 s. El 5 solo lo dan las ánimas con esta evidencia.' });
+ITEMS.espejo = Object.assign({}, ITEMS.espejo, { hint: 'Déjalo con G en su cuarto y regresa a verlo. Si el ánima tiene esta evidencia, el vidrio se empaña con una mano marcada, y se queda.' });
+ITEMS.emf = Object.assign({}, ITEMS.emf, { hint: 'Llévalo encima: pita solo donde el ánima tocó algo hace poco, aunque traigas otra cosa en la mano. El pitido fuerte y seguido es nivel 5, y es la evidencia.' });
 ITEMS.grab = Object.assign({}, ITEMS.grab, { hint: 'Clic: haces una pregunta. Solo contesta a oscuras, con 1 o 2 personas en el cuarto y el ánima cerca.' });
-CFG.ev = { emf: 0.25, emfPulso: 0.3, pulso: [22, 38], voz: 0.33, espejo: 1 / 7 }; // qué tan seguido se deja ver cada evidencia
-CFG.emfP = 0; CFG.cam.p = 0; CFG.esp.p = 0; CFG.uv.p = 0.5; CFG.uv.re = 40;
+CFG.ev = { emf: 0.25, emfPulso: 0.3, pulso: [22, 38], voz: 0.33, espejo: 1 / 7, radio: 3 }; // qué tan seguido se deja ver cada evidencia
+CFG.emfP = 0; CFG.cam.p = 0; CFG.esp.p = 0; CFG.esp.fog = 0; CFG.uv.p = 0.5; CFG.uv.re = 40;
 const AGE = { nachito: 'niño', chaneque: 'niño', llorona: 'joven', matla: 'joven', xtabay: 'joven', planchada: 'adulta', mulata: 'adulta', cihuateteo: 'joven', bruja: 'vieja', tlahuel: 'vieja', pena: 'adulto', cucuy: 'viejo', guardian: 'viejo', nahual: 'adulto', demonio: 'viejo', chocarrero: 'adulto', malaire: 'viejo', charro: 'adulto', aparecido: 'adulto', yohual: 'viejo', cadejo: 'viejo', uaychivo: 'viejo' };
 // cuánto asusta cada suceso de la casona a quien lo nota
 const CAS_SAN = { ambiente: 1, pasos: 2, sombra: 3, sombralag: 2, puerta: 2, serenata: 2, zaguan: 2, foto: 3, cadaver: 4, telefono: 3, tv: 3, tvcam: 4, barras: 2, radio: 3, reconectando: 2, clima: 2, rezando: 4, ofrenda: 3, pasillo: 4, senuelo: 2, doble: 3, eco: 3, estatua: 2, ecoya: 3 };
@@ -2147,8 +2151,8 @@ toolTick = function (w, dt) {
   w.emfSrc = w.emfSrc.filter(s => s.until > w.t);
   for (const it of w.items) {
     const p = itemPos(w, it); if (!p) continue;
-    if (it.kind === 'emf') { let lv = 1; for (const s of w.emfSrc) if (s.f === p.f && d2(s, p) <= 2.2) lv = Math.max(lv, s.lvl);
-      const held = it.holder && it.holder.alive && it.holder.slots[it.holder.hand] === it ? it.holder : null;
+    if (it.kind === 'emf') { let lv = 1; for (const s of w.emfSrc) if (s.f === p.f && d2(s, p) <= CFG.ev.radio) lv = Math.max(lv, s.lvl);
+      const held = it.holder && it.holder.alive ? it.holder : null; // trabaja en cualquier ranura, no solo en la mano
       if (lv === 5 && it.emfLvl !== 5) w.ev('emf', Object.assign({ lvl: 5 }, p)); it.emfLvl = lv; it.emfUntil = w.t + 0.3;
       if (lv === 5) observe(w, 'LU', held || witnessOf(w, p, 6), 'EMF 5'); }
   }
@@ -2207,9 +2211,10 @@ function camTick(w, dt) {
 // ---------- Espejo: como un libro, el ánima tira un dado cerca de él (1 entre 20) ----------
 function espejoTick(w, dt) {
   const g = w.g; if (g.state !== 'libre' || w.phase !== 'night') return;
-  for (const it of w.items) if (it.kind === 'espejo' && !it.holder && w.t >= (it.markUntil || 0) && it.f === g.f && d2(it, g) < 5) {
-    it.diceT = (it.diceT || 0) + dt; if (it.diceT < 8) continue; it.diceT = 0;
-    if (g.def.ev.includes('ES') && Math.random() < CFG.ev.espejo) { it.markUntil = Infinity; w.ev('espejo', { f: it.f, x: it.x, y: it.y }); ghostEvent(w, g, 'espejo'); }
+  for (const it of w.items) if (it.kind === 'espejo' && !it.holder && w.t >= (it.markUntil || 0) && it.f === g.f && (d2(it, g) < 5 || roomAt(it.f, it.x, it.y) === roomOf(g))) {
+    it.diceT = (it.diceT || 0) + dt; if (it.diceT < 8) continue; it.diceT = 0; it.diceN = (it.diceN || 0) + 1;
+    // cada intento fallido hace más probable el siguiente: si existe, tarde o temprano se ve
+    if (g.def.ev.includes('ES') && Math.random() < CFG.ev.espejo * it.diceN) { it.markUntil = Infinity; w.ev('espejo', { f: it.f, x: it.x, y: it.y }); ghostEvent(w, g, 'espejo'); }
   }
 }
 
@@ -2506,24 +2511,26 @@ function nearLayoutContainer(w,i){if(i.hidden>=0)return null;return(w.containers
 function layoutItemVisible(w,it){if(it.containerId===undefined)return true;const c=w.containers?.[it.containerId];return!c||c.open||it.f!==c.f||Math.hypot(it.x-it.stowX,it.y-it.stowY)>.35;}
 function layoutBeginSearch(w,i,c){if(!c||c.open)return false;if(!c.until){c.until=w.t+1;c.by=i.id;w.noise({f:c.f,x:c.x,y:c.y},6,'drawer');}return true;}
 function layoutItemRadius(kind){return{rosario:.18,ruda:.14,cruz:.18,pan:.15,tablilla:.37,pentagrama:.35,fotocam:.17,radio:.16,espejoplata:.16}[kind]||.13;}
+// los objetos de la casa salen solo donde se alcanzan: distancia del punto al lugar más cercano donde cabe una persona de pie
+function standDist(f, x, y) { let b = 99; for (let q = (y | 0) - 2; q <= (y | 0) + 2; q++) for (let p = (x | 0) - 2; p <= (x | 0) + 2; p++) if (walkableT(tileAt(f, p, q))) b = Math.min(b, Math.hypot(x - Math.max(p + 0.3, Math.min(p + 0.7, x)), y - Math.max(q + 0.3, Math.min(q + 0.7, y)))); return b; }
 function layoutSurfacePacking(w){
  const taken=[],reserve=(f,x,y,r)=>taken.push({f,x,y,r});w.layoutPackingMisses=[];
  for(const i of NDALayout.decorInstances||[]){const p=decorPosition(i),a=NDALayout.decorAssets[i.asset];const owner=NDALayout.obstacles.find(o=>o.id===i.support);if(!a.mount&&p.h>.7&&a.height>.03&&p.h<owner.height+.3&&p.h+a.height>owner.height-.05)reserve(p.f,p.x,p.y,a.radius+.06);}
  reserve(w.altarSurface.f,w.altarSurface.x,w.altarSurface.y,.55);
  for(const f of[0,1])ROOMS[f].forEach((r,ri)=>{const s=SURFACES[f][ri][0];if(s&&r.home&&!NDALayout.decorInstances?.some(i=>i.room===r.code)&&!((w.devices||[]).some(d=>d.f===f&&d.r===ri)&&SURFACES[f][ri].length<2))reserve(f,s[0]+.25,s[1]+.25,.14);});
- const place=(o,radius=.13)=>{
+ const place=(o,radius=.13,reach=9)=>{
   const original={f:o.f,r:roomAt(o.f,o.x,o.y)},options=[original];
   for(const[f,id]of ITEM_PLACES[o.kind]||[]){const r=RID[f][id];if(!options.some(q=>q.f===f&&q.r===r))options.push({f,r});}
-  for(const option of options){const points=[];for(const[x,y,h]of SURFACES[option.f][option.r]||[])for(const dx of(radius>.25?[.5]:[.16,.5,.84]))for(const dy of(radius>.25?[.5]:[.16,.5,.84]))points.push({f:option.f,x:x+dx,y:y+dy,h});points.sort((a,b)=>Math.hypot(a.x-o.x,a.y-o.y)-Math.hypot(b.x-o.x,b.y-o.y));const point=points.find(p=>layoutPlacementAllowed(p.f,p.x,p.y,radius)&&!taken.some(t=>t.f===p.f&&Math.hypot(t.x-p.x,t.y-p.y)<t.r+radius));if(point){Object.assign(o,point);reserve(point.f,point.x,point.y,radius);return true;}}
+  for(const option of options){const points=[];for(const[x,y,h]of SURFACES[option.f][option.r]||[])for(const dx of(radius>.25?[.5]:[.16,.5,.84]))for(const dy of(radius>.25?[.5]:[.16,.5,.84]))points.push({f:option.f,x:x+dx,y:y+dy,h});points.sort((a,b)=>Math.hypot(a.x-o.x,a.y-o.y)-Math.hypot(b.x-o.x,b.y-o.y));const point=points.find(p=>standDist(p.f,p.x,p.y)<=reach&&layoutPlacementAllowed(p.f,p.x,p.y,radius)&&!taken.some(t=>t.f===p.f&&Math.hypot(t.x-p.x,t.y-p.y)<t.r+radius));if(point){Object.assign(o,point);reserve(point.f,point.x,point.y,radius);return true;}}
   w.layoutPackingMisses.push({kind:o.kind,f:o.f,room:ROOMS[o.f][original.r]?.id});return false;
  };
 
  // Large devices claim their surface first; loose clutter and consumables fill remaining slots.
  for(const d of (w.devices||[]).slice().sort((a,b)=>(b.kind==='tv')-(a.kind==='tv')))place(d,d.kind==='tv'?.47:.28);
- for(const it of w.items)if(!it.holder&&!(it.f===0&&it.y>=40)&&layoutItemRadius(it.kind)>.25)place(it,layoutItemRadius(it.kind));
+ for(const it of w.items)if(!it.holder&&!(it.f===0&&it.y>=40)&&layoutItemRadius(it.kind)>.25)place(it,layoutItemRadius(it.kind),1.05);
  for(const p of PROPS)if(['campanita','libros','radio','maquina','muneca'].includes(p.kind)){const a=LAYOUT_ROOMS.get(NDALayout.rooms.find(r=>r.floor===p.f&&r.key===roomId(p))?.id);if(a&&SURFACES[p.f][a.r]?.length){const s=SURFACES[p.f][a.r][0];p.x=s[0]+.65;p.y=s[1]+.65;p.h=s[2];place(p,.18);}}
  for(const o of w.loose)place(o,['plato','cuadro','jarron','libro'].includes(o.kind)?.16:.10);
- for(const it of w.items)if(!it.holder&&!(it.f===0&&it.y>=40)&&layoutItemRadius(it.kind)<=.25)place(it,layoutItemRadius(it.kind));
+ for(const it of w.items)if(!it.holder&&!(it.f===0&&it.y>=40)&&layoutItemRadius(it.kind)<=.25)place(it,layoutItemRadius(it.kind),.95);
 }
 const _newWorldLayout=newWorld;
 newWorld=function(opt){fieldCache.clear();const w=_newWorldLayout(opt);w.layout=NDALayout.version;
@@ -2542,7 +2549,7 @@ newWorld=function(opt){fieldCache.clear();const w=_newWorldLayout(opt);w.layout=
  return w;
 };
 const _pickUpLayout=pickUp;
-pickUp=function(w,i){const stored=w.items.filter(it=>!it.holder&&it.f===i.f&&!layoutItemVisible(w,it)&&d2(i,it)<1.6).sort((a,b)=>d2(a,i)-d2(b,i))[0];if(stored&&!w.items.some(it=>!it.holder&&it.f===i.f&&layoutItemVisible(w,it)&&d2(i,it)<1.3)){layoutBeginSearch(w,i,w.containers[stored.containerId]);return false;}const ok=_pickUpLayout(w,i);if(ok)for(const it of i.slots)if(it)delete it.containerId;return ok;};
+pickUp=function(w,i){const stored=w.items.filter(it=>!it.holder&&it.f===i.f&&!layoutItemVisible(w,it)&&d2(i,it)<1.6).sort((a,b)=>d2(a,i)-d2(b,i))[0];if(stored&&!i.grabIt&&!w.items.some(it=>!it.holder&&it.f===i.f&&layoutItemVisible(w,it)&&d2(i,it)<1.3)){layoutBeginSearch(w,i,w.containers[stored.containerId]);return false;}const ok=_pickUpLayout(w,i);if(ok)for(const it of i.slots)if(it)delete it.containerId;return ok;};
 const _interactLayout=interact;
 interact=function(w,i){if(i.hidden>=0||i.f===FUSE.f&&d2(i,FUSE)<1.6&&!w.fuse.every(Boolean)||nearSpot(w,i)>=0)return _interactLayout(w,i);const free=w.items.some(it=>!it.holder&&it.f===i.f&&layoutItemVisible(w,it)&&d2(i,it)<1.3);const c=nearLayoutContainer(w,i);if(c&&!free){layoutBeginSearch(w,i,c);return'cajon';}return _interactLayout(w,i);};
 const _stepLayout=step;
@@ -2956,12 +2963,12 @@ const campComplement = code => { if (code === 'B07') return 'abre la planta alta
   return Object.entries(CAMP_PRIZE[code] || {}).map(([k, n]) => k === 'focos' ? `+${n} foco prendido a la vez` : `+${n} ${ITEMS[k].n}`).join(', '); };
 
 // números que cambian con las reglas esenciales; los de la v1.8 se guardan para «completas»
-const CFG_V18 = { huntFirst: CFG.huntFirst, huntGap: CFG0.huntGap, darkDrain: CFG.darkDrain, hallDrain: CFG.hallDrain, mustHunt: CFG.mustHunt, huntThrPlus: 0, soloThr: 10, force: CFG.force, equip: CFG.equip, ev: CFG.ev, uv: CFG.uv, gasP: CFG.gasP, termo: CFG.termo };
+const CFG_V18 = { huntFirst: CFG.huntFirst, huntGap: CFG0.huntGap, darkDrain: CFG.darkDrain, hallDrain: CFG.hallDrain, mustHunt: CFG.mustHunt, huntThrPlus: 0, soloThr: 10, force: CFG.force, equip: CFG.equip, ev: CFG.ev, uv: CFG.uv, termo: CFG.termo };
 const CFG_CORE = { huntFirst: 150, huntGap: 75, darkDrain: 0.2, hallDrain: 0.08, mustHunt: 25, huntThrPlus: 10, soloThr: 5, force: { 1: 0.4, 2: 1.2, 3: 2.4, 4: 3.4 }, equip: null,
   // una evidencia que existe se deja ver más seguido: descartar por no verla es deducir, no apostar
-  ev: { emf: 0.4, emfPulso: 0.5, pulso: [14, 24], voz: 0.5, espejo: 1 / 4 }, uv: Object.assign({}, CFG.uv, { p: 0.75, re: 25 }), gasP: 0.75,
+  ev: { emf: 0.4, emfPulso: 0.5, pulso: [14, 24], voz: 0.5, espejo: 1 / 3, radio: 3 }, uv: Object.assign({}, CFG.uv, { p: 1, re: 25 }),
   // la guarida se siente fría en todo el cuarto y el termómetro se asienta antes: encontrarla abre la noche, no la consume
-  termo: Object.assign({}, CFG.termo, { settle: 5, min: 0.65 }) };
+  termo: Object.assign({}, CFG.termo, { settle: 5, min: 0.65, zero: 40 }) };
 // en solitario toda cacería va contra la misma persona: empiezan más tarde y dan más respiro
 const CFG_CORE_SOLO = { huntFirst: 200, huntGap: 110, soloThr: 12 };
 const CORE_HOME_TRACE = 60; // rastro que ya hay en la guarida cuando llega el equipo
@@ -2995,7 +3002,7 @@ newWorld = function (opt) {
 // un hueco libre sobre un mueble del cuarto; si no hay mueble, en el piso
 function corePrizeSpot(w, code) {
   const lr = LAYOUT_ROOMS.get(code), taken = p => w.items.some(it => !it.holder && it.f === p.f && Math.hypot(it.x - p.x, it.y - p.y) < 0.3);
-  if (SURFACES[lr.f][lr.r].length) for (let k = 0; k < 30; k++) { const p = onFurniture(lr.f, lr.r); if (!taken(p) && layoutPlacementAllowed(p.f, p.x, p.y, 0.16)) return { f: p.f, x: p.x, y: p.y, h: p.h }; }
+  if (SURFACES[lr.f][lr.r].length) for (let k = 0; k < 30; k++) { const p = onFurniture(lr.f, lr.r); if (!taken(p) && standDist(p.f, p.x, p.y) <= 0.95 && layoutPlacementAllowed(p.f, p.x, p.y, 0.16)) return { f: p.f, x: p.x, y: p.y, h: p.h }; }
   for (let k = 0; k < 30; k++) { const p = randomIn(lr.f, lr.r); if (!taken(p)) return Object.assign({ h: 0 }, p); }
   return Object.assign({ h: 0 }, randomIn(lr.f, lr.r));
 }
@@ -3059,12 +3066,12 @@ const LAB = [
   ['g_huellas', 'Ánima: huellas descalzas', 'Huellas mojadas en el piso.', 'anima'],
   ['g_tecolote', 'Tecolote', 'El canto del tecolote (provisional: ave genérica).', 'anima'],
   ['g_caceria', 'Cacería de prueba (15 s)', 'Focos rojos, latido y pasos del ánima. Aquí no mueres.', 'anima'],
-  ['e_emf', 'Evidencia: EMF 5', 'Toma el EMF de este puesto: marca 5 un rato.', 'evid', 'emf'],
+  ['e_emf', 'Evidencia: EMF 5', 'Toma el EMF de este puesto: pita fuerte en 5 un rato.', 'evid', 'emf'],
   ['e_grab', 'Evidencia: grabadora', 'Toma la grabadora y pregunta (clic) a oscuras: contesta.', 'evid', 'grab'],
-  ['e_termo', 'Evidencia: bajo cero', 'Toma el termómetro y quédate quieto junto al letrero 8 s.', 'evid', 'termo'],
+  ['e_termo', 'Evidencia: bajo cero', 'Toma el termómetro y camina junto al letrero: baja de 0 °C.', 'evid', 'termo'],
   ['e_espejo', 'Evidencia: mano en el espejo', 'Mira el espejo de este puesto de cerca.', 'evid', 'espejo'],
-  ['e_uv', 'Evidencia: ceniza con UV', 'Toma la UV y apunta a la puerta más cercana.', 'evid', 'uv'],
-  ['e_gases', 'Evidencia: azufre', 'El sensor de gases de este puesto marca rojo.', 'evid', 'gases'],
+  ['e_uv', 'Evidencia: ceniza con UV', 'Toma la UV y alumbra la puerta más cercana: manos y pisadas verdes.', 'evid', 'uv'],
+  ['e_gases', 'Evidencia: azufre', 'El sensor de gases de este puesto se pone en rojo.', 'evid', 'gases'],
   ['frases', 'Tus frases grabadas', 'Te dice cuántas frases tuyas tiene la casa y de qué tipo (pregunta, llamado, grito…).', 'voz'],
 ];
 const LAB_BY = Object.fromEntries(LAB.map(l => [l[0], l]));
@@ -3124,7 +3131,7 @@ function labFire(w, i, s) {
   else if (k === 'e_termo') { const r = roomAt(s.f, s.x, s.y); w.rastro[s.f][r] = 100; w.cold[s.f][r] = { f: s.f, x: s.x, y: s.y }; w.labColdUntil = w.t + 60; w.labColdRoom = [s.f, r]; }
   else if (k === 'e_espejo') { const it = w.items.find(t => t.lab === 'e_espejo'); if (it) it.markUntil = Infinity; }
   else if (k === 'e_uv') { const d = w.doors.filter(d => d.f === s.f).sort((a, b) => d2(a, s) - d2(b, s))[0]; if (d) d.printsUntil = w.t + 60; }
-  else if (k === 'e_gases') { const it = w.items.find(t => t.lab === 'e_gases'); if (it) it.redUntil = w.t + 30; }
+  else if (k === 'e_gases') { const it = w.items.find(t => t.lab === 'e_gases'); if (it) { it.redUntil = Infinity; it.yellowUntil = 0; } }
   w.ev('lab', { id: k, who: i.id, ok, why: w.cas.retryWhy || '', f: s.f, x: s.x, y: s.y });
   if (w.bitacora) blog(w, 'casa', `🧪 ${i.name} probó «${L[1]}»: ${ok ? 'funcionó' : 'NO funcionó' + (w.cas.retryWhy ? ' (' + w.cas.retryWhy + ')' : '')}`, s);
   return ok;
@@ -3143,6 +3150,25 @@ step = function (w, dt, input) {
   const g = w.g; if (g.hunt && !g.hunt.lab) g.hunt = null; if (g.hunt && g.hunt.lab && w.t > g.hunt.until) { g.hunt = null; w.ev('huntEnd'); }
   if (w.t > (w.labHold || 0)) Object.assign(g, { f: 1, x: 29.5, y: 19.5, stunUntil: w.t + 1 }); // fuera de vista, sobre el patio
   if (w.labColdUntil && w.t > w.labColdUntil) { const [f, r] = w.labColdRoom; w.rastro[f][r] = 0; w.labColdUntil = 0; }
+};
+
+// ================= v2.1 · Agarrar lo que miras y agacharse =================
+// Una sola regla para todos: el objeto que apuntas se agarra desde GRAB.reach; si no apuntas a nada, el más cercano a menos de GRAB.near.
+// La puntería la calcula quien juega (grabId llega con la tecla) y aquí se comprueba que sí lo alcance.
+const GRAB = { reach: 2.2, near: 1.3 };
+CFG.crouch = 0.55; // velocidad al caminar agachado; no esconde ni cambia lo que oye el ánima
+function grabReach(w, i, it, R) {
+  if (!it || it.holder || it.f !== i.f || !layoutItemVisible(w, it) || d2(it, i) > (R || GRAB.reach)) return false;
+  const n = Math.max(1, Math.ceil(d2(it, i) * 6)); // ni a través de un muro ni de una puerta cerrada
+  for (let k = 1; k < n; k++) { const x = i.x + (it.x - i.x) * k / n, y = i.y + (it.y - i.y) * k / n; if (tileAt(i.f, x, y) === T.WALL || w.doors.some(d => d.f === i.f && d.closed && d.tiles.some(([a, b]) => a === (x | 0) && b === (y | 0)))) return false; }
+  return true;
+}
+const grabAimed = (w, i, id) => { const it = id === undefined || id === null ? null : w.items.find(t => t.id === id); return grabReach(w, i, it) ? it : null; };
+const _interactGrab = interact;
+interact = function (w, i) {
+  const it = i.hidden < 0 && !i.bot ? grabAimed(w, i, i.grabId) : null; i.grabId = null;
+  if (it) { i.grabIt = it; const ok = pickUp(w, i); i.grabIt = null; return ok ? 'tomar' : 'lleno'; }
+  return _interactGrab(w, i);
 };
 
 // ================= En línea: sala con código, anfitrión y voz =================
@@ -3316,7 +3342,7 @@ function netLocalMove(w, i, inp, dt) {
     const k = Math.max(0, 1 - CFG.decel * dt / Math.max(0.01, Math.hypot(i.vx, i.vy))); i.vx *= k; i.vy *= k; if (Math.hypot(i.vx, i.vy) > 0.01) tryMove(w, i, i.vx * dt, i.vy * dt);
     i.stam = Math.min(100, i.stam + CFG.stamRest * dt);
   } else {
-    let sp = CFG.walk; const running = inp.sprint && !i.tired && i.stam > 0;
+    let sp = CFG.walk; i.crouch = !!inp.crouch; const running = inp.sprint && !i.crouch && !i.tired && i.stam > 0; if (i.crouch) sp *= CFG.crouch;
     if (running) { sp = CFG.sprint; i.stam = Math.max(0, i.stam - CFG.stamDrain * dt); } else i.stam = Math.min(100, i.stam + CFG.stamWalk * dt);
     if (i.stam <= 0) i.tired = true; if (i.tired && i.stam >= CFG.stamMin) i.tired = false;
     if (w.t < (i.slowUntil || 0)) sp *= 0.7;
@@ -3345,7 +3371,7 @@ function netHostInputs(w, localIdx, localInput) {
     const poseOk = d.pe === i.pe && i.alive && i.hidden < 0 && !i.possessed;
     if (poseOk && typeof d.x === 'number') { i.x = d.x; i.y = d.y; i.vx = d.vx || 0; i.vy = d.vy || 0; i.stam = d.stam; i.tired = !!d.tired; i._ax = d.x; i._ay = d.y; i._af = i.f; } else { i._ax = i.x; i._ay = i.y; i._af = i.f; }
     i.radio = !!d.radio; i.loud = !!d.loud; i.talking = !!d.talk; if (d.guess !== undefined) i.guess = d.guess; if (d.jr) i.journal = d.jr;
-    by[i.id] = { mx: i.alive ? 0 : d.mx || 0, my: i.alive ? 0 : d.my || 0, sprint: !!d.sprint, moving: !!d.moving, face: d.face, press: d.press || new Set(), throwPower: d.tp, place: d.pl || null }; d.pl = null;
+    by[i.id] = { mx: i.alive ? 0 : d.mx || 0, my: i.alive ? 0 : d.my || 0, sprint: !!d.sprint, moving: !!d.moving, face: d.face, press: d.press || new Set(), throwPower: d.tp, place: d.pl || null, crouch: !!d.cr, grab: d.gr }; d.pl = null; d.gr = undefined;
     for (const a of d.acts || []) netAct(w, i, a);
     d.press = new Set(); d.acts = [];
   }
@@ -3367,8 +3393,8 @@ function netBroadcast(w) {
 }
 function netSendInput(inp, me, acts) {
   const c = NET.hostConn; if (!c || !c.open) return;
-  c.send({ t: 'in', pl: inp.place || undefined, x: me.x, y: me.y, vx: me.vx, vy: me.vy, stam: me.stam, tired: me.tired, face: inp.face, sprint: inp.sprint, moving: !!(inp.mx || inp.my), mx: inp.mx, my: inp.my, tp: inp.throwPower, radio: !!me.radio, loud: !!me.loud, talk: !!me.talking, guess: NET.myGuess, jr: NET.journalOut || null, press: [...NET.pressAcc], acts, pe: NET.localPe });
-  NET.pressAcc.clear(); NET.journalOut = null;
+  c.send({ t: 'in', pl: inp.place || undefined, cr: !!inp.crouch, gr: NET.grabAcc, x: me.x, y: me.y, vx: me.vx, vy: me.vy, stam: me.stam, tired: me.tired, face: inp.face, sprint: inp.sprint, moving: !!(inp.mx || inp.my), mx: inp.mx, my: inp.my, tp: inp.throwPower, radio: !!me.radio, loud: !!me.loud, talk: !!me.talking, guess: NET.myGuess, jr: NET.journalOut || null, press: [...NET.pressAcc], acts, pe: NET.localPe });
+  NET.pressAcc.clear(); NET.grabAcc = undefined; NET.journalOut = null;
 }
 
 // ---------- Voz por cercanía ----------
@@ -3676,8 +3702,8 @@ function animateBaseCharacter(r, st) {
   if (st.lamp && !st.dead) { r.armR.rotation.set(-0.95 + s * A * 0.12, 0.1, -0.12); eR.rotation.x = -0.55; }
   if (st.aim && !st.dead) { r.armL.rotation.set(-0.95 + s * A * 0.1, -0.1, 0.12); eL.rotation.x = -0.55; }
   else if (st.holding && !st.dead) { r.armL.rotation.x = Math.min(r.armL.rotation.x, -0.25); eL.rotation.x = -0.9; }
-  let crouch = st.hidden ? 1 : 0; const pd = (t - r.t.dip) / 0.55; if (pd >= 0 && pd < 1) crouch = Math.max(crouch, Math.sin(pd * Math.PI));
-  if (crouch > 0) { r.hips.position.y = H0 - 0.42 * crouch; r.legL.rotation.x = r.legR.rotation.x = -1.4 * crouch; kL.rotation.x = kR.rotation.x = 2.3 * crouch; r.legL.rotation.z = 0.15 * crouch; r.legR.rotation.z = -0.15 * crouch; r.torso.rotation.x = 0.45 * crouch; r.armL.rotation.x = Math.min(r.armL.rotation.x, -0.9 * crouch); r.head.rotation.x = -0.25 * crouch; }
+  r.crK = (r.crK || 0) + ((st.crouch && !st.dead ? 0.8 : 0) - (r.crK || 0)) * Math.min(1, dt * 9); let crouch = st.hidden ? 1 : r.crK > 0.02 ? r.crK : 0; const legSwing = st.hidden ? 0 : s * A * 0.9; const pd = (t - r.t.dip) / 0.55; if (pd >= 0 && pd < 1) crouch = Math.max(crouch, Math.sin(pd * Math.PI));
+  if (crouch > 0) { r.hips.position.y = H0 - 0.42 * crouch; r.legL.rotation.x = -1.4 * crouch + legSwing; r.legR.rotation.x = -1.4 * crouch - legSwing; kL.rotation.x = kR.rotation.x = 2.3 * crouch; r.legL.rotation.z = 0.15 * crouch; r.legR.rotation.z = -0.15 * crouch; r.torso.rotation.x = 0.45 * crouch; r.armL.rotation.x = Math.min(r.armL.rotation.x, -0.9 * crouch); r.head.rotation.x = -0.25 * crouch; }
   const pu = (t - r.t.use) / 0.7; if (pu >= 0 && pu < 1) { const kk = Math.sin(pu * Math.PI); r.armL.rotation.x = -1.6 * kk + r.armL.rotation.x * (1 - kk); eL.rotation.x = -0.6 * kk + eL.rotation.x * (1 - kk); r.head.rotation.x = -0.2 * kk; }
   const pt = (t - r.t.throw) / 0.5; if (pt >= 0 && pt < 1) { r.armL.rotation.x = pt < 0.35 ? 1.1 * ease(pt / 0.35) : 1.1 - 3.0 * ease((pt - 0.35) / 0.65); eL.rotation.x = pt < 0.35 ? -1.2 : -0.2; r.torso.rotation.y = pt < 0.35 ? 0.3 * (pt / 0.35) : 0.3 - 0.6 * ((pt - 0.35) / 0.65); }
   if (st.tremble > 0 && !st.dead) { r.head.rotation.z = Math.sin(t * 37) * 0.04 * st.tremble; r.torso.rotation.z = Math.sin(t * 29) * 0.015 * st.tremble; r.armR.rotation.z += Math.sin(t * 31) * 0.03 * st.tremble; }
@@ -4814,22 +4840,31 @@ const NDADecorArt=globalThis.NDADecorArt=(()=>{
  return{create,build};
 })();
 
-globalThis.NDAToolComponents={"version":"instrumentos-v17","units":"meters","style":"Facetas planas, aristas rectas, materiales mates y colores sólidos.","tools":{"termo":{"id":"termo","name":"Termómetro","usage":"Sostener quieto unos 8 s.","notes":"El valor es el del portador, no una temperatura inventada del objeto. Lectura fría provisional de 1–3 °C; bajo cero asentado es la prueba.","accent":"#d8cdb5","parts":[{"id":"carcasa_facetada","shape":"cylinder","size":[0.115,0.09,0.3,6],"position":[0,0.19,0],"rotation":[0,0.5235987755982988,0],"color":"#d8cdb5","group":"body"},{"id":"panel_frontal","shape":"box","size":[0.178,0.238,0.018],"position":[0,0.21,0.124],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"tapa_baterias","shape":"box","size":[0.115,0.14,0.014],"position":[0,0.14,-0.083],"rotation":[0,0,0],"color":"#232b30","group":"body"},{"id":"banda_inferior","shape":"box","size":[0.15,0.035,0.17],"position":[0,0.055,0],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"lectura_celsius","shape":"box","size":[0.135,0.065,0.009],"position":[0,0.25,0.139],"rotation":[0,0,0],"color":"#a9c3ad","group":"body","role":"digits"},{"id":"unidad_C","shape":"box","size":[0.018,0.016,0.004],"position":[0.069,0.25,0.144],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"boton_medicion","shape":"box","size":[0.05,0.025,0.018],"position":[0,0.11,0.139],"rotation":[0,0,0],"color":"#315c5b","group":"body"},{"id":"sonda","shape":"cylinder","size":[0.017,0.017,0.1,6],"position":[0,0.388,0],"rotation":[0,0,0],"color":"#232b30","group":"body"},{"id":"punta_sonda","shape":"cylinder","size":[0.021,0.017,0.025,6],"position":[0,0.448,0],"rotation":[0,0,0],"color":"#315c5b","group":"body"},{"id":"progreso_asentado","shape":"box","size":[0.14,0.009,0.008],"position":[0,0.19,0.142],"rotation":[0,0,0],"color":"#315c5b","group":"body","role":"settle"}],"grip":{"position":[0,-0.06,0],"rotation":[0,-2.356194490192345,0],"scale":0.6}},"emf":{"id":"emf","name":"Detector EMF","usage":"Acercarse a un suceso reciente.","notes":"Cinco pilotos. Los niveles 2–4 son actividad; el 4 también puede ser interferencia. Solo 5 cuenta como prueba.","accent":"#315c5b","parts":[{"id":"carcasa_facetada","shape":"cylinder","size":[0.115,0.09,0.3,6],"position":[0,0.19,0],"rotation":[0,0.5235987755982988,0],"color":"#315c5b","group":"body"},{"id":"panel_frontal","shape":"box","size":[0.178,0.238,0.018],"position":[0,0.21,0.124],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"tapa_baterias","shape":"box","size":[0.115,0.14,0.014],"position":[0,0.14,-0.083],"rotation":[0,0,0],"color":"#232b30","group":"body"},{"id":"banda_inferior","shape":"box","size":[0.15,0.035,0.17],"position":[0,0.055,0],"rotation":[0,0,0],"color":"#315c5b","group":"body"},{"id":"cabeza_sensor","shape":"box","size":[0.2,0.06,0.13],"position":[0,0.365,-0.005],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"nivel_numerico","shape":"box","size":[0.08,0.045,0.009],"position":[0,0.2,0.139],"rotation":[0,0,0],"color":"#a9c3ad","group":"body","role":"digits"},{"id":"piloto_1","shape":"box","size":[0.023,0.032,0.014],"position":[-0.064,0.29,0.144],"rotation":[0,0,0],"color":"#557a43","group":"body","role":"emf0"},{"id":"piloto_2","shape":"box","size":[0.023,0.032,0.014],"position":[-0.032,0.29,0.144],"rotation":[0,0,0],"color":"#829542","group":"body","role":"emf1"},{"id":"piloto_3","shape":"box","size":[0.023,0.032,0.014],"position":[0.0,0.29,0.144],"rotation":[0,0,0],"color":"#c49a37","group":"body","role":"emf2"},{"id":"piloto_4","shape":"box","size":[0.023,0.032,0.014],"position":[0.032,0.29,0.144],"rotation":[0,0,0],"color":"#b76d30","group":"body","role":"emf3"},{"id":"piloto_5","shape":"box","size":[0.023,0.032,0.014],"position":[0.064,0.29,0.144],"rotation":[0,0,0],"color":"#ad3b3a","group":"body","role":"emf4"},{"id":"ranura_0","shape":"box","size":[0.07,0.007,0.008],"position":[0,0.105,0.138],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"ranura_1","shape":"box","size":[0.07,0.007,0.008],"position":[0,0.119,0.138],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"ranura_2","shape":"box","size":[0.07,0.007,0.008],"position":[0,0.133,0.138],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"}],"grip":{"position":[0,-0.06,0],"rotation":[0,-2.356194490192345,0],"scale":0.6}},"grab":{"id":"grab","name":"Grabadora","usage":"Usar para preguntar; escuchar a oscuras, con una o dos personas y el ánima cerca.","notes":"La onda diferencia silencio, estática y voz. La estática no cuenta. No identifica al ánima.","accent":"#6b2030","parts":[{"id":"carcasa_facetada","shape":"cylinder","size":[0.115,0.09,0.3,6],"position":[0,0.19,0],"rotation":[0,0.5235987755982988,0],"color":"#6b2030","group":"body"},{"id":"panel_frontal","shape":"box","size":[0.178,0.238,0.018],"position":[0,0.21,0.124],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"tapa_baterias","shape":"box","size":[0.115,0.14,0.014],"position":[0,0.14,-0.083],"rotation":[0,0,0],"color":"#232b30","group":"body"},{"id":"banda_inferior","shape":"box","size":[0.15,0.035,0.17],"position":[0,0.055,0],"rotation":[0,0,0],"color":"#6b2030","group":"body"},{"id":"pantalla_onda","shape":"box","size":[0.145,0.065,0.009],"position":[0,0.265,0.139],"rotation":[0,0,0],"color":"#151e22","group":"body","role":"wave"},{"id":"preguntar","shape":"box","size":[0.045,0.024,0.018],"position":[-0.035,0.18,0.141],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"testigo_grabacion","shape":"box","size":[0.022,0.022,0.012],"position":[0.045,0.18,0.143],"rotation":[0,0,0],"color":"#6b2030","group":"body","role":"record"},{"id":"rejilla_0","shape":"box","size":[0.108,0.007,0.01],"position":[0,0.085,0.138],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"rejilla_1","shape":"box","size":[0.108,0.007,0.01],"position":[0,0.101,0.138],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"rejilla_2","shape":"box","size":[0.108,0.007,0.01],"position":[0,0.117,0.138],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"rejilla_3","shape":"box","size":[0.108,0.007,0.01],"position":[0,0.133,0.138],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"microfono","shape":"cylinder","size":[0.027,0.027,0.095,6],"position":[-0.055,0.385,0],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"antena","shape":"cylinder","size":[0.007,0.007,0.145,4],"position":[0.065,0.41,-0.015],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"}],"grip":{"position":[0,-0.06,0],"rotation":[0,-2.356194490192345,0],"scale":0.6}},"gases":{"id":"gases","name":"Sensor de gases","usage":"Colocar o llevar cerca del recorrido del ánima.","notes":"La aguja responde a la acumulación y los temporizadores reales. Amarillo es dudoso, rojo es prueba.","accent":"#b18a3f","parts":[{"id":"carcasa_facetada","shape":"cylinder","size":[0.115,0.09,0.3,6],"position":[0,0.19,0],"rotation":[0,0.5235987755982988,0],"color":"#b18a3f","group":"body"},{"id":"panel_frontal","shape":"box","size":[0.178,0.238,0.018],"position":[0,0.21,0.124],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"tapa_baterias","shape":"box","size":[0.115,0.14,0.014],"position":[0,0.14,-0.083],"rotation":[0,0,0],"color":"#232b30","group":"body"},{"id":"banda_inferior","shape":"box","size":[0.15,0.035,0.17],"position":[0,0.055,0],"rotation":[0,0,0],"color":"#b18a3f","group":"body"},{"id":"marco_manometro","shape":"cylinder","size":[0.083,0.083,0.017,8],"position":[0,0.255,0.142],"rotation":[1.5707963267948966,0,0],"color":"#232b30","group":"body"},{"id":"fondo_manometro","shape":"cylinder","size":[0.071,0.071,0.008,8],"position":[0,0.255,0.156],"rotation":[1.5707963267948966,0,0],"color":"#d8cdb5","group":"body"},{"id":"zona_0","shape":"box","size":[0.035,0.019,0.006],"position":[-0.04510600773088888,0.2808736944903698,0.163],"rotation":[0,0,1.05],"color":"#557a43","group":"body"},{"id":"zona_1","shape":"box","size":[0.035,0.019,0.006],"position":[0.0,0.307,0.163],"rotation":[0,0,0],"color":"#c49a37","group":"body"},{"id":"zona_2","shape":"box","size":[0.035,0.019,0.006],"position":[0.04510600773088888,0.2808736944903698,0.163],"rotation":[0,0,-1.05],"color":"#ad3b3a","group":"body"},{"id":"aguja","shape":"box","size":[0.008,0.061,0.005],"position":[0,0.255,0.169],"rotation":[0,0,0],"color":"#232b30","group":"body","role":"needle"},{"id":"eje_aguja","shape":"cylinder","size":[0.011,0.011,0.009,6],"position":[0,0.255,0.175],"rotation":[1.5707963267948966,0,0],"color":"#ba8d49","group":"body"},{"id":"entrada_gas","shape":"cylinder","size":[0.025,0.028,0.075,6],"position":[0.055,0.375,0],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"placa","shape":"box","size":[0.08,0.025,0.012],"position":[0,0.12,0.141],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"rejilla_gas_0","shape":"box","size":[0.065,0.006,0.01],"position":[0,0.067,0.139],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"rejilla_gas_1","shape":"box","size":[0.065,0.006,0.01],"position":[0,0.08,0.139],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"rejilla_gas_2","shape":"box","size":[0.065,0.006,0.01],"position":[0,0.093,0.139],"rotation":[0,0,0],"color":"#151e22","group":"body"}],"grip":{"position":[0,-0.06,0],"rotation":[0,-2.356194490192345,0],"scale":0.6}},"uv":{"id":"uv","name":"Lámpara UV","usage":"Apuntar a puertas y ceniza.","notes":"La lámpara no tiene pantalla de evidencias: el resultado se observa sobre las superficies iluminadas.","accent":"#7751ac","parts":[{"id":"mango","shape":"cylinder","size":[0.045,0.055,0.22,6],"position":[0,0.13,0],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"banda_mango","shape":"cylinder","size":[0.058,0.058,0.045,6],"position":[0,0.06,0],"rotation":[0,0,0],"color":"#7751ac","group":"body"},{"id":"cabezal","shape":"cylinder","size":[0.085,0.065,0.12,8],"position":[0,0.285,0],"rotation":[1.5707963267948966,0,0],"color":"#232b30","group":"body"},{"id":"aro_lente","shape":"cylinder","size":[0.079,0.079,0.02,8],"position":[0,0.285,0.069],"rotation":[1.5707963267948966,0,0],"color":"#7751ac","group":"body"},{"id":"lente_UV","shape":"cylinder","size":[0.064,0.064,0.012,8],"position":[0,0.285,0.086],"rotation":[1.5707963267948966,0,0],"color":"#7751ac","group":"body"},{"id":"interruptor","shape":"box","size":[0.028,0.045,0.018],"position":[0,0.18,0.05],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"soporte","shape":"box","size":[0.15,0.025,0.13],"position":[0,0.012,0],"rotation":[0,0,0],"color":"#232b30","group":"stand"}],"grip":{"position":[0,-0.06,0],"rotation":[0,-1.5707963267948966,0],"scale":0.6}},"espejo":{"id":"espejo","name":"Espejo de vaho","usage":"Dejarlo en un cuarto y revisar la superficie.","notes":"El vaho no cuenta; una mano marcada sí. Marco octagonal y soporte al colocarlo.","accent":"#ba8d49","parts":[{"id":"mango","shape":"cylinder","size":[0.024,0.03,0.17,6],"position":[0,0.11,0],"rotation":[0,0,0],"color":"#805937","group":"body"},{"id":"virola","shape":"cylinder","size":[0.036,0.036,0.035,6],"position":[0,0.19,0],"rotation":[0,0,0],"color":"#ba8d49","group":"body"},{"id":"marco_octagonal","shape":"cylinder","size":[0.155,0.155,0.04,8],"position":[0,0.34,0],"rotation":[1.5707963267948966,0,0],"color":"#ba8d49","group":"body"},{"id":"espejo_plano","shape":"cylinder","size":[0.134,0.134,0.014,8],"position":[0,0.34,0.028],"rotation":[1.5707963267948966,0,0],"color":"#78939b","group":"body","role":"mirror"},{"id":"pie","shape":"box","size":[0.18,0.027,0.15],"position":[0,0.014,0],"rotation":[0,0,0],"color":"#805937","group":"stand"},{"id":"puntal","shape":"box","size":[0.035,0.22,0.035],"position":[0,0.115,-0.065],"rotation":[-0.3,0,0],"color":"#805937","group":"stand"},{"id":"marca_mano","shape":"box","size":[0.11,0.16,0.008],"position":[0,0.34,0.041],"rotation":[0,0,0],"color":"#232b30","group":"body","role":"handprint"}],"grip":{"position":[0,-0.06,0],"rotation":[0,-2.356194490192345,0],"scale":0.6}},"cam":{"id":"cam","name":"Cámara de video","usage":"Dejar con G orientada al cuarto y consultar su monitor en la base.","notes":"El visor local es de estado, no muestra la silueta. El tripié desplegado sitúa el objetivo a 132 cm, igual que la cámara virtual real.","accent":"#315c5b","parts":[{"id":"carcasa","shape":"box","size":[0.3,0.18,0.17],"position":[0,0,0],"rotation":[0,0,0],"color":"#232b30","group":"body"},{"id":"hombro","shape":"box","size":[0.22,0.035,0.15],"position":[0,0.106,0],"rotation":[0,0,0],"color":"#315c5b","group":"body"},{"id":"asa_superior","shape":"box","size":[0.15,0.025,0.035],"position":[-0.02,0.155,0],"rotation":[0,0,0],"color":"#232b30","group":"body"},{"id":"asa_union","shape":"box","size":[0.025,0.04,0.035],"position":[-0.075,0.13,0],"rotation":[0,0,0],"color":"#232b30","group":"body"},{"id":"objetivo","shape":"cylinder","size":[0.066,0.073,0.11,8],"position":[0.195,0,0],"rotation":[0,0,1.5707963267948966],"color":"#151e22","group":"body"},{"id":"lente","shape":"cylinder","size":[0.053,0.053,0.012,8],"position":[0.255,0,0],"rotation":[0,0,1.5707963267948966],"color":"#315c5b","group":"body"},{"id":"pantalla_estado","shape":"box","size":[0.14,0.075,0.014],"position":[-0.04,0.005,0.096],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"piloto_REC","shape":"box","size":[0.018,0.018,0.01],"position":[0.087,0.035,0.098],"rotation":[0,0,0],"color":"#6b2030","group":"body","role":"record"},{"id":"numero_canal","shape":"box","size":[0.035,0.029,0.009],"position":[-0.04,0.005,0.107],"rotation":[0,0,0],"color":"#a9c3ad","group":"body","role":"digits"},{"id":"bisagra","shape":"box","size":[0.02,0.07,0.04],"position":[-0.13,0,0.105],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"columna","shape":"cylinder","size":[0.017,0.021,1.06,6],"position":[0,0.64,0],"rotation":[0,0,0],"color":"#232b30","group":"stand"},{"id":"cabeza_tripie","shape":"box","size":[0.12,0.06,0.1],"position":[0,1.2,0],"rotation":[0,0,0],"color":"#315c5b","group":"stand"},{"id":"pata_0","shape":"box","size":[0.025,1.08,0.025],"position":[0.19,0.53,0.0],"rotation":[-0.0,0,0.36],"color":"#232b30","group":"stand"},{"id":"pie_0","shape":"box","size":[0.065,0.025,0.065],"position":[0.38,0.013,0.0],"rotation":[0,0,0],"color":"#151e22","group":"stand"},{"id":"pata_1","shape":"box","size":[0.025,1.08,0.025],"position":[-0.09499998315172889,0.53,0.16454483644639603],"rotation":[-0.31176916379317143,0,-0.17999996807696],"color":"#232b30","group":"stand"},{"id":"pie_1","shape":"box","size":[0.065,0.025,0.065],"position":[-0.18999996630345778,0.013,0.32908967289279206],"rotation":[0,0,0],"color":"#151e22","group":"stand"},{"id":"pata_2","shape":"box","size":[0.025,1.08,0.025],"position":[-0.09500003369653921,0.53,-0.16454480726433277],"rotation":[0.311769108500841,0,-0.1800000638460743],"color":"#232b30","group":"stand"},{"id":"pie_2","shape":"box","size":[0.065,0.025,0.065],"position":[-0.19000006739307843,0.013,-0.32908961452866553],"rotation":[0,0,0],"color":"#151e22","group":"stand"},{"id":"pata_plegada_0","shape":"box","size":[0.018,0.32,0.02],"position":[-0.1,-0.19,-0.055],"rotation":[0,0,0],"color":"#232b30","group":"folded"},{"id":"pata_plegada_1","shape":"box","size":[0.018,0.32,0.02],"position":[-0.07400000000000001,-0.19,-0.055],"rotation":[0,0,0],"color":"#232b30","group":"folded"},{"id":"pata_plegada_2","shape":"box","size":[0.018,0.32,0.02],"position":[-0.04800000000000001,-0.19,-0.055],"rotation":[0,0,0],"color":"#232b30","group":"folded"}],"grip":{"position":[0,-0.06,0],"rotation":[0,-1.5707963267948966,0],"scale":0.6}}}};
+globalThis.NDAToolComponents={"version":"instrumentos-v17","units":"meters","style":"Facetas planas, aristas rectas, materiales mates y colores sólidos.","tools":{"termo":{"id":"termo","name":"Termómetro","usage":"Caminar con él y mirar el número.","notes":"El valor es el del portador, no una temperatura inventada del objeto. De 1 a 3 °C es frío normal de su cuarto; 1 s bajo cero es la prueba.","accent":"#d8cdb5","parts":[{"id":"carcasa_facetada","shape":"cylinder","size":[0.115,0.09,0.3,6],"position":[0,0.19,0],"rotation":[0,0.5235987755982988,0],"color":"#d8cdb5","group":"body"},{"id":"panel_frontal","shape":"box","size":[0.178,0.238,0.018],"position":[0,0.21,0.124],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"tapa_baterias","shape":"box","size":[0.115,0.14,0.014],"position":[0,0.14,-0.083],"rotation":[0,0,0],"color":"#232b30","group":"body"},{"id":"banda_inferior","shape":"box","size":[0.15,0.035,0.17],"position":[0,0.055,0],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"lectura_celsius","shape":"box","size":[0.135,0.065,0.009],"position":[0,0.25,0.139],"rotation":[0,0,0],"color":"#a9c3ad","group":"body","role":"digits"},{"id":"unidad_C","shape":"box","size":[0.018,0.016,0.004],"position":[0.069,0.25,0.144],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"boton_medicion","shape":"box","size":[0.05,0.025,0.018],"position":[0,0.11,0.139],"rotation":[0,0,0],"color":"#315c5b","group":"body"},{"id":"sonda","shape":"cylinder","size":[0.017,0.017,0.1,6],"position":[0,0.388,0],"rotation":[0,0,0],"color":"#232b30","group":"body"},{"id":"punta_sonda","shape":"cylinder","size":[0.021,0.017,0.025,6],"position":[0,0.448,0],"rotation":[0,0,0],"color":"#315c5b","group":"body"},{"id":"progreso_asentado","shape":"box","size":[0.14,0.009,0.008],"position":[0,0.19,0.142],"rotation":[0,0,0],"color":"#315c5b","group":"body","role":"settle"}],"grip":{"position":[0,-0.06,0],"rotation":[0,-2.356194490192345,0],"scale":0.6}},"emf":{"id":"emf","name":"Detector EMF","usage":"Llevarlo encima: pita solo, en cualquier ranura.","notes":"Cinco pilotos. Los niveles 2–4 son actividad; el 4 también puede ser interferencia. Solo 5 cuenta como prueba.","accent":"#315c5b","parts":[{"id":"carcasa_facetada","shape":"cylinder","size":[0.115,0.09,0.3,6],"position":[0,0.19,0],"rotation":[0,0.5235987755982988,0],"color":"#315c5b","group":"body"},{"id":"panel_frontal","shape":"box","size":[0.178,0.238,0.018],"position":[0,0.21,0.124],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"tapa_baterias","shape":"box","size":[0.115,0.14,0.014],"position":[0,0.14,-0.083],"rotation":[0,0,0],"color":"#232b30","group":"body"},{"id":"banda_inferior","shape":"box","size":[0.15,0.035,0.17],"position":[0,0.055,0],"rotation":[0,0,0],"color":"#315c5b","group":"body"},{"id":"cabeza_sensor","shape":"box","size":[0.2,0.06,0.13],"position":[0,0.365,-0.005],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"nivel_numerico","shape":"box","size":[0.08,0.045,0.009],"position":[0,0.2,0.139],"rotation":[0,0,0],"color":"#a9c3ad","group":"body","role":"digits"},{"id":"piloto_1","shape":"box","size":[0.023,0.032,0.014],"position":[-0.064,0.29,0.144],"rotation":[0,0,0],"color":"#557a43","group":"body","role":"emf0"},{"id":"piloto_2","shape":"box","size":[0.023,0.032,0.014],"position":[-0.032,0.29,0.144],"rotation":[0,0,0],"color":"#829542","group":"body","role":"emf1"},{"id":"piloto_3","shape":"box","size":[0.023,0.032,0.014],"position":[0.0,0.29,0.144],"rotation":[0,0,0],"color":"#c49a37","group":"body","role":"emf2"},{"id":"piloto_4","shape":"box","size":[0.023,0.032,0.014],"position":[0.032,0.29,0.144],"rotation":[0,0,0],"color":"#b76d30","group":"body","role":"emf3"},{"id":"piloto_5","shape":"box","size":[0.023,0.032,0.014],"position":[0.064,0.29,0.144],"rotation":[0,0,0],"color":"#ad3b3a","group":"body","role":"emf4"},{"id":"ranura_0","shape":"box","size":[0.07,0.007,0.008],"position":[0,0.105,0.138],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"ranura_1","shape":"box","size":[0.07,0.007,0.008],"position":[0,0.119,0.138],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"ranura_2","shape":"box","size":[0.07,0.007,0.008],"position":[0,0.133,0.138],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"}],"grip":{"position":[0,-0.06,0],"rotation":[0,-2.356194490192345,0],"scale":0.6}},"grab":{"id":"grab","name":"Grabadora","usage":"Usar para preguntar; escuchar a oscuras, con una o dos personas y el ánima cerca.","notes":"La onda diferencia silencio, estática y voz. La estática no cuenta. No identifica al ánima.","accent":"#6b2030","parts":[{"id":"carcasa_facetada","shape":"cylinder","size":[0.115,0.09,0.3,6],"position":[0,0.19,0],"rotation":[0,0.5235987755982988,0],"color":"#6b2030","group":"body"},{"id":"panel_frontal","shape":"box","size":[0.178,0.238,0.018],"position":[0,0.21,0.124],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"tapa_baterias","shape":"box","size":[0.115,0.14,0.014],"position":[0,0.14,-0.083],"rotation":[0,0,0],"color":"#232b30","group":"body"},{"id":"banda_inferior","shape":"box","size":[0.15,0.035,0.17],"position":[0,0.055,0],"rotation":[0,0,0],"color":"#6b2030","group":"body"},{"id":"pantalla_onda","shape":"box","size":[0.145,0.065,0.009],"position":[0,0.265,0.139],"rotation":[0,0,0],"color":"#151e22","group":"body","role":"wave"},{"id":"preguntar","shape":"box","size":[0.045,0.024,0.018],"position":[-0.035,0.18,0.141],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"testigo_grabacion","shape":"box","size":[0.022,0.022,0.012],"position":[0.045,0.18,0.143],"rotation":[0,0,0],"color":"#6b2030","group":"body","role":"record"},{"id":"rejilla_0","shape":"box","size":[0.108,0.007,0.01],"position":[0,0.085,0.138],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"rejilla_1","shape":"box","size":[0.108,0.007,0.01],"position":[0,0.101,0.138],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"rejilla_2","shape":"box","size":[0.108,0.007,0.01],"position":[0,0.117,0.138],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"rejilla_3","shape":"box","size":[0.108,0.007,0.01],"position":[0,0.133,0.138],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"microfono","shape":"cylinder","size":[0.027,0.027,0.095,6],"position":[-0.055,0.385,0],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"antena","shape":"cylinder","size":[0.007,0.007,0.145,4],"position":[0.065,0.41,-0.015],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"}],"grip":{"position":[0,-0.06,0],"rotation":[0,-2.356194490192345,0],"scale":0.6}},"gases":{"id":"gases","name":"Sensor de gases","usage":"Dejarlo en su cuarto y regresar a ver el foco.","notes":"Trampa: verde, no ha pasado; amarillo, pasó y no hay azufre; rojo, es prueba. El color se queda hasta que lo levantas.","accent":"#b18a3f","parts":[{"id":"carcasa_facetada","shape":"cylinder","size":[0.115,0.09,0.3,6],"position":[0,0.19,0],"rotation":[0,0.5235987755982988,0],"color":"#b18a3f","group":"body"},{"id":"panel_frontal","shape":"box","size":[0.178,0.238,0.018],"position":[0,0.21,0.124],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"tapa_baterias","shape":"box","size":[0.115,0.14,0.014],"position":[0,0.14,-0.083],"rotation":[0,0,0],"color":"#232b30","group":"body"},{"id":"banda_inferior","shape":"box","size":[0.15,0.035,0.17],"position":[0,0.055,0],"rotation":[0,0,0],"color":"#b18a3f","group":"body"},{"id":"marco_manometro","shape":"cylinder","size":[0.083,0.083,0.017,8],"position":[0,0.255,0.142],"rotation":[1.5707963267948966,0,0],"color":"#232b30","group":"body"},{"id":"fondo_manometro","shape":"cylinder","size":[0.071,0.071,0.008,8],"position":[0,0.255,0.156],"rotation":[1.5707963267948966,0,0],"color":"#d8cdb5","group":"body"},{"id":"zona_0","shape":"box","size":[0.035,0.019,0.006],"position":[-0.04510600773088888,0.2808736944903698,0.163],"rotation":[0,0,1.05],"color":"#557a43","group":"body"},{"id":"zona_1","shape":"box","size":[0.035,0.019,0.006],"position":[0.0,0.307,0.163],"rotation":[0,0,0],"color":"#c49a37","group":"body"},{"id":"zona_2","shape":"box","size":[0.035,0.019,0.006],"position":[0.04510600773088888,0.2808736944903698,0.163],"rotation":[0,0,-1.05],"color":"#ad3b3a","group":"body"},{"id":"aguja","shape":"box","size":[0.008,0.061,0.005],"position":[0,0.255,0.169],"rotation":[0,0,0],"color":"#232b30","group":"body","role":"needle"},{"id":"eje_aguja","shape":"cylinder","size":[0.011,0.011,0.009,6],"position":[0,0.255,0.175],"rotation":[1.5707963267948966,0,0],"color":"#ba8d49","group":"body"},{"id":"entrada_gas","shape":"cylinder","size":[0.025,0.028,0.075,6],"position":[0.055,0.375,0],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"placa","shape":"box","size":[0.08,0.025,0.012],"position":[0,0.12,0.141],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"rejilla_gas_0","shape":"box","size":[0.065,0.006,0.01],"position":[0,0.067,0.139],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"rejilla_gas_1","shape":"box","size":[0.065,0.006,0.01],"position":[0,0.08,0.139],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"rejilla_gas_2","shape":"box","size":[0.065,0.006,0.01],"position":[0,0.093,0.139],"rotation":[0,0,0],"color":"#151e22","group":"body"}],"grip":{"position":[0,-0.06,0],"rotation":[0,-2.356194490192345,0],"scale":0.6}},"uv":{"id":"uv","name":"Lámpara UV","usage":"Apuntar a puertas y ceniza.","notes":"La lámpara no tiene pantalla de evidencias: el resultado se observa sobre las superficies iluminadas.","accent":"#7751ac","parts":[{"id":"mango","shape":"cylinder","size":[0.045,0.055,0.22,6],"position":[0,0.13,0],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"banda_mango","shape":"cylinder","size":[0.058,0.058,0.045,6],"position":[0,0.06,0],"rotation":[0,0,0],"color":"#7751ac","group":"body"},{"id":"cabezal","shape":"cylinder","size":[0.085,0.065,0.12,8],"position":[0,0.285,0],"rotation":[1.5707963267948966,0,0],"color":"#232b30","group":"body"},{"id":"aro_lente","shape":"cylinder","size":[0.079,0.079,0.02,8],"position":[0,0.285,0.069],"rotation":[1.5707963267948966,0,0],"color":"#7751ac","group":"body"},{"id":"lente_UV","shape":"cylinder","size":[0.064,0.064,0.012,8],"position":[0,0.285,0.086],"rotation":[1.5707963267948966,0,0],"color":"#7751ac","group":"body"},{"id":"interruptor","shape":"box","size":[0.028,0.045,0.018],"position":[0,0.18,0.05],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"soporte","shape":"box","size":[0.15,0.025,0.13],"position":[0,0.012,0],"rotation":[0,0,0],"color":"#232b30","group":"stand"}],"grip":{"position":[0,-0.06,0],"rotation":[0,-1.5707963267948966,0],"scale":0.6}},"espejo":{"id":"espejo","name":"Espejo de vaho","usage":"Dejarlo en un cuarto y revisar la superficie.","notes":"El vaho no cuenta; una mano marcada sí. Marco octagonal y soporte al colocarlo.","accent":"#ba8d49","parts":[{"id":"mango","shape":"cylinder","size":[0.024,0.03,0.17,6],"position":[0,0.11,0],"rotation":[0,0,0],"color":"#805937","group":"body"},{"id":"virola","shape":"cylinder","size":[0.036,0.036,0.035,6],"position":[0,0.19,0],"rotation":[0,0,0],"color":"#ba8d49","group":"body"},{"id":"marco_octagonal","shape":"cylinder","size":[0.155,0.155,0.04,8],"position":[0,0.34,0],"rotation":[1.5707963267948966,0,0],"color":"#ba8d49","group":"body"},{"id":"espejo_plano","shape":"cylinder","size":[0.134,0.134,0.014,8],"position":[0,0.34,0.028],"rotation":[1.5707963267948966,0,0],"color":"#78939b","group":"body","role":"mirror"},{"id":"pie","shape":"box","size":[0.18,0.027,0.15],"position":[0,0.014,0],"rotation":[0,0,0],"color":"#805937","group":"stand"},{"id":"puntal","shape":"box","size":[0.035,0.22,0.035],"position":[0,0.115,-0.065],"rotation":[-0.3,0,0],"color":"#805937","group":"stand"},{"id":"marca_mano","shape":"box","size":[0.11,0.16,0.008],"position":[0,0.34,0.041],"rotation":[0,0,0],"color":"#232b30","group":"body","role":"handprint"}],"grip":{"position":[0,-0.06,0],"rotation":[0,-2.356194490192345,0],"scale":0.6}},"cam":{"id":"cam","name":"Cámara de video","usage":"Dejar con G orientada al cuarto y consultar su monitor en la base.","notes":"El visor local es de estado, no muestra la silueta. El tripié desplegado sitúa el objetivo a 132 cm, igual que la cámara virtual real.","accent":"#315c5b","parts":[{"id":"carcasa","shape":"box","size":[0.3,0.18,0.17],"position":[0,0,0],"rotation":[0,0,0],"color":"#232b30","group":"body"},{"id":"hombro","shape":"box","size":[0.22,0.035,0.15],"position":[0,0.106,0],"rotation":[0,0,0],"color":"#315c5b","group":"body"},{"id":"asa_superior","shape":"box","size":[0.15,0.025,0.035],"position":[-0.02,0.155,0],"rotation":[0,0,0],"color":"#232b30","group":"body"},{"id":"asa_union","shape":"box","size":[0.025,0.04,0.035],"position":[-0.075,0.13,0],"rotation":[0,0,0],"color":"#232b30","group":"body"},{"id":"objetivo","shape":"cylinder","size":[0.066,0.073,0.11,8],"position":[0.195,0,0],"rotation":[0,0,1.5707963267948966],"color":"#151e22","group":"body"},{"id":"lente","shape":"cylinder","size":[0.053,0.053,0.012,8],"position":[0.255,0,0],"rotation":[0,0,1.5707963267948966],"color":"#315c5b","group":"body"},{"id":"pantalla_estado","shape":"box","size":[0.14,0.075,0.014],"position":[-0.04,0.005,0.096],"rotation":[0,0,0],"color":"#151e22","group":"body"},{"id":"piloto_REC","shape":"box","size":[0.018,0.018,0.01],"position":[0.087,0.035,0.098],"rotation":[0,0,0],"color":"#6b2030","group":"body","role":"record"},{"id":"numero_canal","shape":"box","size":[0.035,0.029,0.009],"position":[-0.04,0.005,0.107],"rotation":[0,0,0],"color":"#a9c3ad","group":"body","role":"digits"},{"id":"bisagra","shape":"box","size":[0.02,0.07,0.04],"position":[-0.13,0,0.105],"rotation":[0,0,0],"color":"#d8cdb5","group":"body"},{"id":"columna","shape":"cylinder","size":[0.017,0.021,1.06,6],"position":[0,0.64,0],"rotation":[0,0,0],"color":"#232b30","group":"stand"},{"id":"cabeza_tripie","shape":"box","size":[0.12,0.06,0.1],"position":[0,1.2,0],"rotation":[0,0,0],"color":"#315c5b","group":"stand"},{"id":"pata_0","shape":"box","size":[0.025,1.08,0.025],"position":[0.19,0.53,0.0],"rotation":[-0.0,0,0.36],"color":"#232b30","group":"stand"},{"id":"pie_0","shape":"box","size":[0.065,0.025,0.065],"position":[0.38,0.013,0.0],"rotation":[0,0,0],"color":"#151e22","group":"stand"},{"id":"pata_1","shape":"box","size":[0.025,1.08,0.025],"position":[-0.09499998315172889,0.53,0.16454483644639603],"rotation":[-0.31176916379317143,0,-0.17999996807696],"color":"#232b30","group":"stand"},{"id":"pie_1","shape":"box","size":[0.065,0.025,0.065],"position":[-0.18999996630345778,0.013,0.32908967289279206],"rotation":[0,0,0],"color":"#151e22","group":"stand"},{"id":"pata_2","shape":"box","size":[0.025,1.08,0.025],"position":[-0.09500003369653921,0.53,-0.16454480726433277],"rotation":[0.311769108500841,0,-0.1800000638460743],"color":"#232b30","group":"stand"},{"id":"pie_2","shape":"box","size":[0.065,0.025,0.065],"position":[-0.19000006739307843,0.013,-0.32908961452866553],"rotation":[0,0,0],"color":"#151e22","group":"stand"},{"id":"pata_plegada_0","shape":"box","size":[0.018,0.32,0.02],"position":[-0.1,-0.19,-0.055],"rotation":[0,0,0],"color":"#232b30","group":"folded"},{"id":"pata_plegada_1","shape":"box","size":[0.018,0.32,0.02],"position":[-0.07400000000000001,-0.19,-0.055],"rotation":[0,0,0],"color":"#232b30","group":"folded"},{"id":"pata_plegada_2","shape":"box","size":[0.018,0.32,0.02],"position":[-0.04800000000000001,-0.19,-0.055],"rotation":[0,0,0],"color":"#232b30","group":"folded"}],"grip":{"position":[0,-0.06,0],"rotation":[0,-1.5707963267948966,0],"scale":0.6}}}};
 // Shared state adapter and manifest-driven components: workshop, hand and placed tools.
 const NDAToolArt=globalThis.NDAToolArt=(()=>{
  const kinds=['termo','uv','grab','cam','emf','espejo','gases'];
  function read(kind,it={},t=0,ctx={}){
   const live=n=>t<(it[n]||0),s={kind,tone:'normal',label:'En espera',digits:'',progress:0};
-  if(kind==='termo'){const st=ctx.termo||it.holder?.termo,v=st&&(st.show??st.v);s.progress=Math.min(1,Math.max(0,(st?.settle||0)/(typeof CFG==='undefined'?8:CFG.termo.settle)));s.digits=Number.isFinite(v)?(v<0?'-':'')+Math.abs(v).toFixed(1):'----';s.label=s.progress===1?'Lectura asentada':s.progress>0?'Asentando · quieto':'Sostener quieto';s.tone=st&&s.progress===1&&st.v<0?'positive':Number.isFinite(v)&&v<=3?'doubtful':'normal';}
-  if(kind==='emf'){s.level=live('emfUntil')?Math.max(1,Math.min(5,it.emfLvl||1)):1;s.digits=String(s.level);s.label='Nivel '+s.level;s.tone=s.level===5?'positive':s.level>1?'doubtful':'normal';}
+  if(kind==='termo'){const st=ctx.termo||it.holder?.termo,v=st&&(st.show??st.v);s.progress=Math.min(1,Math.max(0,(st?.cold||0)/(typeof CFG==='undefined'?1:CFG.termo.cold)));s.digits=Number.isFinite(v)?(v<0?'-':'')+Math.abs(v).toFixed(1):'----';const baja=(st?.dir||0)<-.5,sube=(st?.dir||0)>.5;s.label=!Number.isFinite(v)?'Midiendo':s.progress===1&&st.v<0?'¡Bajo cero!':baja?'Bajando ↓':sube?'Subiendo ↑':v<12?'Hace frío aquí':'Temperatura normal';s.tone=st&&s.progress===1&&st.v<0?'positive':Number.isFinite(v)&&v<=3?'doubtful':'normal';}
+  if(kind==='emf'){s.level=live('emfUntil')?Math.max(1,Math.min(5,it.emfLvl||1)):1;s.digits=String(s.level);s.label=s.level===5?'¡Nivel 5!':s.level>1?'Nivel '+s.level+' · algo pasó aquí':'Sin actividad';s.tone=s.level===5?'positive':s.level>1?'doubtful':'normal';}
   if(kind==='grab'){s.wave=it.screen&&t<it.screen.until?it.screen.kind:'nada';s.listening=t<(it.cd||0);s.label=s.wave==='voz'?'Una voz':s.wave==='estatica'?'Estática':s.listening?'Escuchando':'Usar: preguntar';s.tone=s.wave==='voz'?'positive':s.wave==='estatica'?'doubtful':'normal';}
-  if(kind==='gases'){s.red=live('redUntil');s.yellow=!s.red&&live('yellowUntil');s.angle=s.red?-1.1:s.yellow?-.35:.8-Math.min(1,Math.max(0,(it.gasAcc||0)/5))*.6;s.tone=s.red?'positive':s.yellow?'doubtful':'normal';s.label=s.red?'Aguja en rojo':s.yellow?'Aguja en amarillo':'Muestreando';}
-  if(kind==='espejo'){s.mark=live('markUntil');s.fog=!s.mark&&live('fogUntil');s.tone=s.mark?'positive':s.fog?'doubtful':'normal';s.label=s.mark?'Mano marcada':s.fog?'Vaho':'Superficie limpia';}
-  if(kind==='uv'){s.label='Revisar puertas y ceniza';s.uv=!!ctx.uvVisible;}
+  if(kind==='gases'){s.red=live('redUntil');s.yellow=!s.red&&live('yellowUntil');s.angle=s.red?-1.1:s.yellow?-.35:.8-Math.min(1,Math.max(0,(it.gasAcc||0)/5))*.6;s.tone=s.red?'positive':s.yellow?'doubtful':'normal';s.label=s.red?'Rojo: huele a azufre':s.yellow?'Amarillo: pasó y no hay azufre':'Verde: todavía no pasa';}
+  if(kind==='espejo'){s.mark=live('markUntil');s.fog=!s.mark&&live('fogUntil');s.tone=s.mark?'positive':s.fog?'doubtful':'normal';s.label=s.mark?'¡Una mano en el vaho!':s.fog?'Vaho':'Vidrio limpio';}
+  if(kind==='uv'){s.label='Alumbra las puertas de su cuarto';s.uv=!!ctx.uvVisible;}
   if(kind==='cam'){s.deployed=!ctx.held&&!it.holder&&!it.onTable&&it.dir!==undefined;s.label=s.deployed?'Enviando a la base':'G: colocar el tripié';s.digits=String(Number.isInteger(it.tv)?it.tv+1:1);/* ghostOn is private to the base monitor. */}
   if(it.msg&&t<it.msg.until){s.message=it.msg.text;s.tone='message';}
   return s;
  }
+ // texturas del espejo: plata con brillos en diagonal y vaho con una mano limpia
+ const tex={};
+ function mirrorTex(kind){if(tex[kind])return tex[kind];const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+  if(kind==='plata'){const g=x.createLinearGradient(0,0,256,256);[[0,'#8fa3ae'],[.28,'#dfe9ee'],[.38,'#7f95a1'],[.55,'#5d727e'],[.7,'#c9d6dc'],[.78,'#6d828e'],[1,'#42535d']].forEach(q=>g.addColorStop(...q));x.fillStyle=g;x.fillRect(0,0,256,256);}
+  if(kind==='brillo'){x.lineCap='round';[[40,130,130,40,16,.22],[62,150,150,62,6,.26],[150,226,226,150,9,.12]].forEach(([a,b,d,e,w,o])=>{x.strokeStyle=`rgba(255,255,255,${o})`;x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.lineTo(d,e);x.stroke();});const g=x.createRadialGradient(128,128,80,128,128,132);g.addColorStop(0,'rgba(20,28,34,0)');g.addColorStop(1,'rgba(20,28,34,.75)');x.fillStyle=g;x.fillRect(0,0,256,256);}
+  if(kind==='mano'){x.fillStyle='rgba(222,232,236,.93)';x.fillRect(0,0,256,256);for(let k=0;k<260;k++){x.fillStyle=`rgba(255,255,255,${.10+(k%5)*.05})`;x.fillRect((k*73)%256,(k*131)%256,3,3);}
+   x.globalCompositeOperation='source-over';x.fillStyle='rgba(16,24,32,.95)';const f=(a,b,w,h,r)=>{x.beginPath();x.ellipse(a,b,w,h,r,0,7);x.fill();};f(130,162,38,42,0);f(92,92,11,38,-.22);f(117,76,11.5,44,-.07);f(143,77,11.5,43,.07);f(168,94,10.5,36,.22);f(82,152,11,34,-.95);
+   [[110,196,40],[134,200,54],[152,194,30],[118,118,0]].forEach(([a,b,l])=>l&&x.fillRect(a,b,4,l));}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return tex[kind]=t;}
  function geometry(p){return p.shape==='box'?new THREE.BoxGeometry(...p.size):new THREE.CylinderGeometry(...p.size.slice(0,3),p.size[3],1,false);}
  function create(kind,{editable=false,definition=globalThis.NDAToolComponents?.tools[kind],stateAdapter=null,applyState=null}={}){
   if(!definition)return null;
@@ -4838,7 +4873,12 @@ const NDAToolArt=globalThis.NDAToolArt=(()=>{
   const mesh=(geo,col,parent)=>{s.geometries.add(geo);const mat=parent.userData.part?.role?material(col).clone():material(col);if(parent.userData.part?.role)s.materials.set('dynamic_'+s.materials.size,mat);const m=new THREE.Mesh(geo,mat);m.castShadow=m.receiveShadow=true;parent.add(m);return m;};
   for(const name of ['body','stand','folded']){const q=new THREE.Group();q.name=name;s.groups[name]=q;g.add(q);}
   for(const p of definition.parts){const parent=s.groups[p.group],node=new THREE.Group();node.name=p.id;node.position.fromArray(p.position);node.rotation.fromArray([...p.rotation,'XYZ']);parent.add(node);s.parts.set(p.id,node);node.userData.part=p;
-   if(p.role==='handprint'){
+   if(p.role==='handprint'&&!editable){ // la mano ocupa casi todo el vidrio: se reconoce desde lejos
+    const m=new THREE.Mesh(new THREE.CircleGeometry(.132,8),new THREE.MeshBasicMaterial({map:mirrorTex('mano'),transparent:true,depthWrite:false}));m.position.z=-.001;m.renderOrder=3;s.geometries.add(m.geometry);s.materials.set('mano',m.material);node.add(m);s.handprint=node;
+   }else if(p.role==='mirror'&&!editable){ // disco plano de cara al frente: la tapa del cilindro giraba la imagen 90°
+    const flat=(tx,z,o)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(p.size[0],8),new THREE.MeshBasicMaterial({map:mirrorTex(tx),...o}));m.rotation.x=-Math.PI/2;m.position.y=p.size[2]/2+z;s.geometries.add(m.geometry);s.materials.set(tx,m.material);node.add(m);return m;};
+    s.glass=flat('plata',0,{});s.sheen=flat('brillo',.002,{transparent:true,depthWrite:false});s.sheen.renderOrder=2;
+   }else if(p.role==='handprint'){
     const palm=mesh(new THREE.BoxGeometry(p.size[0]*.62,p.size[1]*.4,p.size[2]),p.color,node);palm.position.y=-p.size[1]*.08;
     for(let k=0;k<4;k++){const f=mesh(new THREE.BoxGeometry(p.size[0]*.12,p.size[1]*(.38-Math.abs(1.5-k)*.05),p.size[2]),p.color,node);f.position.set((k-1.5)*p.size[0]*.17,p.size[1]*.23,0);}
     const thumb=mesh(new THREE.BoxGeometry(p.size[0]*.13,p.size[1]*.29,p.size[2]),p.color,node);thumb.position.set(-p.size[0]*.35,-.004,0);thumb.rotation.z=-.65;s.handprint=node;
@@ -4866,7 +4906,7 @@ const NDAToolArt=globalThis.NDAToolArt=(()=>{
   s.leds.forEach((m,k)=>m.material.color.set(k<(state.level||0)?m.parent.userData.part.color:'#202520'));
   if(s.needle)s.needle.rotation.z=s.needle.userData.part.rotation[2]+state.angle;
   if(s.handprint)s.handprint.visible=state.mark;
-  if(s.glass)s.glass.material.color.set(state.mark||state.fog?'#b5c2c1':s.glass.parent.userData.part.color);
+  if(s.glass)s.glass.material.color.set(s.sheen?'#ffffff':state.mark||state.fog?'#b5c2c1':s.glass.parent.userData.part.color);
   if(s.settle)s.settle.scale.x=Math.max(.015,state.progress);
   if(s.rec)s.rec.material.color.set(Math.sin(t*3)>.2?'#b5423e':'#402020');
   s.wave?.forEach((m,k)=>m.scale.y=state.wave==='voz'?1+Math.abs(Math.sin(k*1.3+t*9))*4:state.wave==='estatica'?1+Math.abs(Math.sin(k*7.1+t*27))*1.8:.25);
@@ -5052,7 +5092,7 @@ function musicPlay(on) { ambience(on); return; try { if (!music) { music = new A
 const keys = new Set(), pressed = new Set();
 let mouse = { x: 0, y: 0, has: false }, throwHold = 0, throwing = false;
 const joy = { x: 0, y: 0 };
-let menuOpt = { role: 'inv', nInv: 3, ghost: 'random', night: 600, equip: 'normal', diff: 'normal', cursed: 'none', char: 'ines', tips: 'si', cam: 'hombro', libreta: 'manual', modo: 'campana', reglas: 'esencial' };
+let menuOpt = { role: 'inv', nInv: 3, ghost: 'random', night: 600, equip: 'normal', diff: 'normal', cursed: 'none', char: 'ines', tips: 'si', cam: 'fp', libreta: 'manual', modo: 'campana', reglas: 'esencial' };
 
 // Escultura vectorial: todo mate y de caras planas, sin la textura de grano (GDD §9.3)
 function LambertFlat(o) { o = Object.assign({}, o || {}); if (o.map && o.map === paper) delete o.map; return new THREE.MeshStandardMaterial(Object.assign({ flatShading: true, roughness: 0.95, metalness: 0 }, o)); }
@@ -5283,7 +5323,7 @@ function updateScene(t, dt) {
   // muros recortados entre la cámara y el personaje
   for (const r of wallRuns) { const cut = vk === 'all' && r.f === vf && V && r.y > V.y - 0.5 && r.y - V.y < 9 && r.x1 >= V.x - 9 && r.x0 <= V.x + 9; const s = cut ? 0.22 : 1; r.g.scale.y += (s - r.g.scale.y) * Math.min(1, dt * 8); }
   // puertas
-  for (const dm of doorMeshes) { const d=dm.d;dm.leaves.forEach((leaf,k)=>{const target=d.closed?0:(k?-dm.base:dm.base)*(1-d.anim*.9);leaf.rotation.y+=(target-leaf.rotation.y)*Math.min(1,dt*10);}); dm.glow.visible = t < d.glowUntil; dm.ruda.visible = false; dm.ros.visible = !!d.rosario&&!d.rosarioItem; }
+  for (const dm of doorMeshes) { const d=dm.d;dm.leaves.forEach((leaf,k)=>{const target=d.closed?0:(k?-dm.base:dm.base)*(1-d.anim*.9);leaf.rotation.y+=(target-leaf.rotation.y)*Math.min(1,dt*10);}); dm.glow.visible = false; /* las huellas las dibuja evidencias3d.js, por las dos caras */ dm.ruda.visible = false; dm.ros.visible = !!d.rosario&&!d.rosarioItem; }
   // escondites
   for (const sm of spotMeshes) { const act = w.spotsActive.has(sm.k); sm.lock.visible = !act; sm.slit.visible = !act; const occ = w.invs.some(i => i.alive && i.hidden === sm.k); sm.door.rotation.y = act && !occ ? 0.12 : 0; sm.eyes.visible = w.fx.some(f => f.kind === 'sello_ropero' && Math.hypot(f.x - SPOTS[sm.k].hx, f.y - SPOTS[sm.k].hy) < 0.6 && t - f.t < 6); }
   // velas y focos
@@ -5317,11 +5357,11 @@ function updateScene(t, dt) {
     if (vk === 'ghost' && !isDead) vis = vis && w.g.perceived.has(i);
     if (isDead) vis = (vk === 'spirit' || vk === 'all' || vk === 'ghost') && (i.f === vf || vf === 1);
     m.g.visible = vis; m.g.position.set(i.x, elv(i), i.y); m.g.rotation.y = -i.face + Math.PI / 2;
-    const fpSelf = menuOpt.cam === 'fp' && vk === 'inv' && i === V && i.alive; m.head.visible = m.hair.visible = !fpSelf; m.torso.children[0].visible = !fpSelf;
+    const fpSelf = menuOpt.cam === 'fp' && vk === 'inv' && i === V && i.alive; m.head.visible = m.hair.visible = !fpSelf; m.torso.children[0].visible = !fpSelf; if (fpSelf) m.g.visible = false; // en primera persona el cuerpo propio no tapa el suelo; el espejo sí lo muestra
     const hk0 = i.slots[i.hand] ? i.slots[i.hand].kind : null;
     const ph0 = m.ph;
     if (!!i.possessed !== !!m.noShadow) { m.noShadow = !!i.possessed; m.g.traverse(o => { if (o.isMesh) o.castShadow = !m.noShadow; }); }
-    animateCharacter(m, { x: i.x + i.f * 100, y: i.y, t, dt, hidden: i.hidden >= 0, dead: isDead, manifest: isDead && i.spirit.until > w.t, lamp: !isDead && i.flash && w.t >= i.flashOffUntil, holding: !!hk0, aim: AIM_KINDS.includes(hk0), tremble: isDead ? 0 : clamp01((35 - i.san) / 35) });
+    animateCharacter(m, { x: i.x + i.f * 100, y: i.y, t, dt, hidden: i.hidden >= 0, dead: isDead, manifest: isDead && i.spirit.until > w.t, lamp: !isDead && i.flash && w.t >= i.flashOffUntil, holding: !!hk0, aim: AIM_KINDS.includes(hk0), crouch: i.crouch, tremble: isDead ? 0 : clamp01((35 - i.san) / 35) });
     if (i.alive && !i.escaped && i.hidden < 0 && Math.floor(m.ph / Math.PI) !== Math.floor(ph0 / Math.PI) && m.speed > 0.4) footstep(i, m.speed, i === V);
     const hk = i.slots[i.hand] ? i.slots[i.hand].kind : null; if (hk !== m.handKind) { m.handKind = hk;if(m.handItem?.m?.userData.tool)NDAToolArt.dispose(m.handItem.m,m.handItem.g); m.hand.clear(); if (hk) { const im = makeItemMesh({ kind: hk }); scene.remove(im.g); im.halo.visible = false; im.g.scale.setScalar(0.8); im.g.rotation.y = -Math.PI / 2; im.g.position.y = -0.06;if(im.m.userData.tool){const grip=(im.m.userData.item?NDAItemComponents:NDAToolComponents).tools[hk].grip;im.g.position.fromArray(grip.position);im.g.rotation.fromArray([...grip.rotation,'XYZ']);im.g.scale.setScalar(grip.scale);} m.hand.add(im.g); m.handItem = im; } else m.handItem = null; }
     if(m.handItem&&i.slots[i.hand]){NDAToolArt.update(m.handItem.m,i.slots[i.hand],t,true);if(m.handItem.m.userData.tool&&hk==='cam'&&m.handItem.beam)m.handItem.beam.position.y=m.handItem.m.userData.tool.groups.body.position.y-.3;}
@@ -5385,7 +5425,7 @@ function updateFx(t, vf) {
   w.fx.forEach((f, k) => { const key = f.kind + ':' + f.t + ':' + f.x.toFixed(2); alive_.add(key); let m = fxMeshes.get(key);
     if (!m) { m = new THREE.Group(); const col = FX_COLORS[f.kind] || 0xffffff;
       if (f.kind === 'ceniza') { const d = new THREE.Mesh(new THREE.CircleGeometry(0.7, 8), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.75, depthWrite: false })); d.rotation.x = -Math.PI / 2; d.position.y = 0.025; m.add(d); m.userData.disc = d;
-        const pr = new THREE.Group(); for (let k = 0; k < 6; k++) { const fp = new THREE.Mesh(new THREE.CircleGeometry(0.08, 8), new THREE.MeshBasicMaterial({ color: 0xc080ff, transparent: true, opacity: 0.95 })); fp.rotation.x = -Math.PI / 2; fp.scale.set(0.7, 1.4, 1); fp.position.set(-0.30 + k * 0.104, 0.03, (k % 2) * 0.16 - 0.08); pr.add(fp); } pr.visible = false; m.add(pr); m.userData.prints = pr; }
+        const pr = new THREE.Group(); for (let k = 0; k < 6; k++) { const fp = new THREE.Mesh(new THREE.CircleGeometry(0.11, 8), new THREE.MeshBasicMaterial({ color: 0xb8ff5a, transparent: true, opacity: 0.95, fog: false, toneMapped: false })); fp.rotation.x = -Math.PI / 2; fp.scale.set(0.7, 1.4, 1); fp.position.set(-0.30 + k * 0.104, 0.03, (k % 2) * 0.16 - 0.08); pr.add(fp); } pr.visible = false; m.add(pr); m.userData.prints = pr; }
       else if(f.kind==='ruda'){const ramo=NDAItemArt.create('ruda');NDAItemArt.update(ramo,{},t,false,{hung:true});ramo.position.y=1.2;m.add(ramo);m.userData.inventory=ramo;}
       else if (f.kind === 'copal') { for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.9 + Math.random() * 0.6, 0), LambertFlat({ color: col, transparent: true, opacity: 0.28, depthWrite: false })); s.position.set(Math.random() * 3 - 1.5, 0.7 + Math.random(), Math.random() * 3 - 1.5); m.add(s); } }
       else if (f.kind === 'sello_charcos') { for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.CircleGeometry(0.22 + Math.random() * 0.1, 12), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.7 })); s.rotation.x = -Math.PI / 2; s.position.set(i * 0.5, 0.03, Math.sin(i) * 0.3); m.add(s); } }
@@ -5406,6 +5446,7 @@ function updateFx(t, vf) {
 }
 
 // ---------- Cámara ----------
+const PITCH_MIN = -1.35, PITCH_MAX = 0.75; // casi hasta los pies: lo que está en el suelo se apunta sin buscar el ángulo
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 let yaw = -Math.PI / 2, pitch = -0.12;
 // Cámara de hombro: detrás y a la derecha del personaje; se acerca si un muro estorba
@@ -5416,7 +5457,7 @@ function updateCamera(dt) {
     camPos.lerp(want, Math.min(1, dt * 5)); camLook.lerp(target, Math.min(1, dt * 6)); if (camPos.distanceTo(want) > 20) { camPos.copy(want); camLook.copy(target); }
     camera.position.copy(camPos); camera.lookAt(camLook); return; }
   const fx = Math.cos(yaw), fy = Math.sin(yaw), rx = -fy, ry = fx; const base = elv(V);
-  const head = { x: V.x, y: V.y }, back = vk === 'ghost' ? 3.4 : 2.6, side = 0.62;
+  const head = { x: V.x, y: V.y }, down = vk === 'inv' ? clamp((-pitch - 0.35) / 0.9, 0, 1) : 0, cr = vk === 'inv' ? crouchK : 0, back = (vk === 'ghost' ? 3.4 : 2.6) * (1 - down * 0.62), side = 0.62 - down * 0.2;
   let wx = V.x - fx * back + rx * side, wy = V.y - fy * back + ry * side;
   // colisión con muros en el plano
   const n = 16; let ok = 1;
@@ -5427,12 +5468,12 @@ function updateCamera(dt) {
   if (vk === 'inv' && V.alive && V.hidden >= 0) { const sp = SPOTS[V.hidden], ox = sp.hx - (sp.x + 0.5), oy = sp.hy - (sp.y + 0.5), a0 = Math.atan2(oy, ox);if(camera.userData.hideSpot!==V.hidden){yaw=a0;pitch=0;camera.userData.hideSpot=V.hidden;}const a=a0+clamp(Math.atan2(Math.sin(yaw-a0),Math.cos(yaw-a0)),-.5,.5);
     camera.position.set(sp.x + 0.5 + ox * 0.28, base + (sp.eyeHeight||1.5), sp.y + 0.5 + oy * 0.28); camPos.copy(camera.position); camLook.set(camera.position.x + Math.cos(a) * 4, base + (sp.eyeHeight||1.5)-.1 + Math.sin(pitch) * 2, camera.position.z + Math.sin(a) * 4); camera.lookAt(camLook);
     if (Math.abs(camera.fov - 62) > 0.05) { camera.fov = 62; camera.updateProjectionMatrix(); } return; }
-  if (menuOpt.cam === 'fp' && vk === 'inv' && V.alive) { const ey = base + (V.hidden >= 0 ? 0.9 : 1.58) + bob * 0.6; camera.position.set(V.x + fx * 0.12, ey, V.y + fy * 0.12); camPos.copy(camera.position); camLook.set(V.x + fx * 4 * Math.cos(pitch), ey + Math.sin(pitch) * 4, V.y + fy * 4 * Math.cos(pitch)); camera.lookAt(camLook);
+  if (menuOpt.cam === 'fp' && vk === 'inv' && V.alive) { const ey = base + (V.hidden >= 0 ? 0.9 : 1.58 - cr * 0.75) + bob * 0.6; camera.position.set(V.x + fx * 0.12, ey, V.y + fy * 0.12); camPos.copy(camera.position); camLook.set(V.x + fx * 4 * Math.cos(pitch), ey + Math.sin(pitch) * 4, V.y + fy * 4 * Math.cos(pitch)); camera.lookAt(camLook);
     const fovF = rig && rig.speed > 3.0 ? 74 : 68; if (Math.abs(camera.fov - fovF) > 0.05) { camera.fov += (fovF - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); } return; }
-  const camY = base + Math.min(FH - 0.35, 1.75 - pitch * 1.2) + bob;
+  const camY = base + Math.min(FH - 0.35, 1.75 - Math.max(pitch, -0.6) * 1.2 - cr * 0.7) + bob;
   const fovT = rig && rig.speed > 3.0 ? 56 : 50; if (Math.abs(camera.fov - fovT) > 0.05) { camera.fov += (fovT - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
   const want = new THREE.Vector3(wx, camY, wy);
-  const look = new THREE.Vector3(V.x + fx * 5 + rx * side, base + 1.45 + Math.tan(pitch) * 5, V.y + fy * 5 + ry * side);
+  const far = 5 - down * 4.2, look = new THREE.Vector3(V.x + fx * far + rx * side, (base + 1.45 - cr * 0.6 + Math.tan(Math.max(pitch, -0.95)) * 5) * (1 - down) + (base + 0.05) * down, V.y + fy * far + ry * side);
   if (camPos.lengthSq() === 0 || camPos.distanceTo(want) > 6) { camPos.copy(want); camLook.copy(look); }
   camPos.lerp(want, Math.min(1, dt * 12)); camLook.lerp(look, Math.min(1, dt * 14));
   camera.position.copy(camPos); camera.lookAt(camLook);
@@ -5521,7 +5562,7 @@ function huntAudio(dt) {
 }
 function playEvents() {
   if (!w) return; const V = viewer(), vk = viewKind();
-  const now = performance.now() / 1000;
+  const now = w.t;
   for (const e of w.events) {
     if (e.type === 'act' || e.type === 'pickup') { const r = invMeshes[e.type === 'pickup' ? e.id : e.who]; if (r) { const kd = e.type === 'pickup' ? 'dip' : e.kind === 'drop' ? 'dip' : e.kind; r.t[kd] = now; } }
     if (!audio || audio.muted) continue;
@@ -5595,7 +5636,8 @@ function journalHTML(canName) {
 }
 function primaryAction(i) {
   if (!i.alive || i.escaped) return null; if (i.hidden >= 0) return { k: 'E', txt: 'Salir del escondite', btn: 'Salir' };
-  const ti = (i.y | 0) * W + (i.x | 0);
+  if (grabAim && grabAim.ok && i === w.invs[ME]) return grabPrompt(i, grabAim.it);
+  if (i === w.invs[ME] && tzNear(i) >= 0) return { k: 'E', txt: 'Acercarte a la tele', btn: 'Tele' };
   if (i.f === EXIT.f && Math.hypot(i.x - EXIT.x, i.y - EXIT.y) < 1.8) return { k: 'E', txt: (w.exitAsk && w.exitAsk[i.id] && w.t - w.exitAsk[i.id] < 4 ? 'Otra vez: subirte y terminar' : 'Subirte a la camioneta') + (i.guess ? ` · apuesta: ${GT[i.guess].n}` : ' · ⚠ aún no apuestas (libreta)'), btn: 'Camioneta' };
   if (i.f === 0 && w.cas && w.cas.knock && w.t < w.cas.knock.until && Math.hypot(i.x - ZAG.x, i.y - ZAG.y) < 1.8) return { k: 'E', txt: 'Alguien toca: abrir el zaguán', btn: 'Abrir' };
   if (i.f === FUSE.f && Math.hypot(i.x - FUSE.x, i.y - FUSE.y) < 1.6 && !w.fuse.every(Boolean)) return { k: 'E', txt: 'Subir los fusibles', btn: 'Fusibles' };
@@ -5603,11 +5645,13 @@ function primaryAction(i) {
   const sn = spotNear(w, i); if (sn && sn.why) return { k: '', txt: sn.why === 'candado' ? '🔒 Este ropero tiene candado esta noche: busca otro escondite' : `Ocupado: ${sn.who.name} está escondido aquí`, btn: '—' };
   const storage=nearLayoutContainer(w,i);if(storage&&!w.items.some(it=>!it.holder&&it.f===i.f&&layoutItemVisible(w,it)&&Math.hypot(it.x-i.x,it.y-i.y)<1.3))return{k:'E',txt:storage.until?'Revisando el cajón…':'Revisar cajón (1 s)',btn:storage.until?'Revisando':'Cajón'};
   let best = null, bd = 1.3; for (const x of w.items) if (!x.holder && x.f === i.f && layoutItemVisible(w,x)) { const d = Math.hypot(x.x - i.x, x.y - i.y); if (d < bd) { bd = d; best = x; } }
-  if (best) return { k: 'E', txt: (i.slots.includes(null) || !i.slots[i.hand] ? 'Tomar ' : 'Ranuras llenas: ') + ITEMS[best.kind].n, btn: 'Tomar', item: best };
+  if (best) return grabPrompt(i, best);
   const dr = nearDoor(w, i); if (dr) return { k: 'E', txt: dr.closed ? 'Abrir la puerta' : 'Cerrar la puerta', btn: dr.closed ? 'Abrir' : 'Cerrar' };
   return null;
 }
-const USE_VERB = { termo: 'Quédate quieto para medir', grab: 'Preguntar en voz alta', cam: 'Apuntar (suéltala con G)', foco: 'Cambiar el foco (Q en el apagador)', te: 'Tomar el té', rosario: 'Alzar el rosario', ruda: 'Colgar la ruda en la puerta', copal: 'Encender copal', vela: 'Dejar la veladora', ceniza: 'Regar la ceniza', cruz: 'Dejar la cruz', pan: 'Dejar el pan', limpia: 'Hacer la limpia', tarot: 'Sacar una carta', tablilla: 'Preguntar a la tablilla', espejoplata: 'Mirar en la plata', mano: 'Pedir un deseo', muneca: 'Clavar un alfiler', pentagrama: 'Prender una vela', radio: 'Preguntar por radio' };
+const grabPrompt = (i, it) => { const free = i.slots.includes(null), lee = ['espejo', 'gases', 'emf'].includes(it.kind) && !(it.f === 0 && it.y >= 39) ? NDAToolArt.read(it.kind, it, w.t, {}) : null; // un aparato puesto dice su lectura al mirarlo
+  return { k: 'E', txt: (free ? 'o clic: tomar ' : 'Ranuras llenas (G para dejar algo): ') + ITEMS[it.kind].n + (lee ? ` <b class="lee ${lee.tone}">${lee.label}</b>` : ''), btn: 'Tomar', item: it }; };
+const USE_VERB = { termo: 'Mide solo: camina', grab: 'Preguntar en voz alta', cam: 'Apuntar (suéltala con G)', foco: 'Cambiar el foco (Q en el apagador)', te: 'Tomar el té', rosario: 'Alzar el rosario', ruda: 'Colgar la ruda en la puerta', copal: 'Encender copal', vela: 'Dejar la veladora', ceniza: 'Regar la ceniza', cruz: 'Dejar la cruz', pan: 'Dejar el pan', limpia: 'Hacer la limpia', tarot: 'Sacar una carta', tablilla: 'Preguntar a la tablilla', espejoplata: 'Mirar en la plata', mano: 'Pedir un deseo', muneca: 'Clavar un alfiler', pentagrama: 'Prender una vela', radio: 'Preguntar por radio' };
 const USE_BTN = { termo: 'Medir', grab: 'Preguntar', cam: 'Colocar' , foco: 'Foco', te: 'Beber', rosario: 'Alzar', ruda: 'Colgar', copal: 'Copal', vela: 'Dejar', ceniza: 'Regar', cruz: 'Dejar', pan: 'Dejar', limpia: 'Limpia', tarot: 'Carta', tablilla: 'Preguntar', espejoplata: 'Mirar', mano: 'Desear', muneca: 'Alfiler', pentagrama: 'Vela', radio: 'Radio' };
 function contextHint(i) {
   if (i.escaped) return 'En la camioneta: <kbd>Espacio</kbd> o toca la pantalla para ver a otro compañero';
@@ -5686,14 +5730,14 @@ function feedbackTick(dt) {
   if (fb.tipQ.length && performance.now() > fb.tipUntil) { $('#tip').innerHTML = fb.tipQ.shift() + '<button id="tipok">Entendido</button>'; $('#tip').hidden = false; fb.tipUntil = performance.now() + 9000; $('#tipok').onclick = () => { $('#tip').hidden = true; fb.tipUntil = 0; }; }
   else if (fb.tipUntil && performance.now() > fb.tipUntil) { $('#tip').hidden = true; fb.tipUntil = 0; }
 }
-const TOOL_TIP = { termo: 'sostenlo <b>quieto</b> unos 8 s para que se asiente. Baja más cerca del punto frío; bajo 0 °C es evidencia, de 1 a 3 °C es dudoso.', grab: '<b>pregúntale</b> (Usar) con la luz apagada, a lo más 2 en el cuarto y el ánima cerca. A veces responde; la estática no cuenta.', cam: 'suéltala con <b>G</b> apuntando al cuarto: queda en su tripié. Mira su tele en la base; solo ahí se ve la silueta del ánima.', emf: 'marca 2–4 cerca de un suceso reciente durante 20 s; el <b>5</b> es evidencia. El 4 también puede ser interferencia.', uv: 'alumbra puertas de un cuarto donde el ánima pasa tiempo. Cada puerta se revisa de nuevo tras el intervalo de lectura.', espejo: 'déjalo en su guarida y mira de cerca: vaho solo no cuenta, una mano sí.', gases: 'déjalo donde pasa; la aguja amarilla no cuenta, la roja sí.', foco: 'junto al apagador de un cuarto con el foco fundido, pulsa Q.' };
+const TOOL_TIP = { termo: 'camina con él y mira el número. En su cuarto baja; si pasa de <b>0 °C hacia abajo</b>, es evidencia.', grab: '<b>pregúntale</b> (Usar) con la luz apagada, a lo más 2 en el cuarto y el ánima cerca. A veces responde; la estática no cuenta.', cam: 'suéltala con <b>G</b> apuntando al cuarto: queda en su tripié. Mira su tele en la base; solo ahí se ve la silueta del ánima.', emf: '<b>pita solo</b> donde el ánima tocó algo hace poco, aunque lo lleves guardado. El pitido fuerte y seguido es el <b>5</b>, y es evidencia.', uv: 'alumbra de cerca las <b>puertas de su cuarto</b>. Si tiene esta evidencia, aparecen <b>manos verdes</b> en la madera y <b>pisadas verdes</b> en el piso.', espejo: 'déjalo con <b>G</b> en su cuarto y regresa después. Si el vidrio está <b>empañado con una mano</b>, es evidencia.', gases: 'es una trampa: déjalo con <b>G</b> en su cuarto y regresa. <b>Verde</b>, todavía no pasa. <b>Amarillo</b>, pasó y no hay azufre. <b>Rojo</b>, es evidencia. El color se queda.', foco: 'junto al apagador de un cuarto con el foco fundido, pulsa Q.' };
 // pantalla de cada herramienta: solo la ve quien la sostiene (sin avisos de «evidencia»)
 function toolReadout(me) {
   const it = handItem(me); if (!it || !me.alive) return '';
   const k=it.kind,now=w.t;
   if(NDAToolArt.kinds.includes(k)){
     const state=NDAToolArt.read(k,it,now,{termo:me.termo,held:true}),def=NDAToolComponents.tools[k];
-    const notes={termo:state.label,emf:state.level===5?'Nivel 5':state.level>1?'Actividad · 4 puede ser interferencia':'Acércalo a un suceso',grab:state.label,cam:'G: colocar · imagen en la base',espejo:'G: dejar · vaho solo no cuenta',gases:'G: dejar · observar la aguja',uv:'Apunta a puertas y ceniza'};
+    const notes={termo:state.label,emf:state.label,grab:state.label,cam:'G: colocar · imagen en la base',espejo:'G: dejar en su cuarto',gases:state.label,uv:state.label};
     return `<div class="dev tool-v17 ${k}"><div class="device-meta"><b>${def.name}</b><small>${notes[k]}</small></div><div class="instrument-panel">${NDAToolArt.panel(k,it,now,{termo:me.termo,held:true})}</div></div>`;
   }
   if(NDAItemArt.kinds.includes(k)){
@@ -5717,7 +5761,7 @@ function updateOverlay() {
   $('#noise').hidden = performance.now() > fb.noiseUntil; analogTick2();
   $('#slit').hidden = !(me.alive && me.hidden >= 0); $('#slit').classList.toggle('lit', me.alive && me.hidden >= 0 && elecOnW(w, me));
   // etiqueta sobre el objeto más cercano
-  if (pa && pa.item && camera.position && THREE.Vector3.prototype.project) { const v = new THREE.Vector3(pa.item.x, pa.item.f * FH + 0.45, pa.item.y).project(camera); const el = $('#itemlabel'); el.hidden = v.z > 1; el.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - v.y) / 2 * innerHeight) + 'px'; el.innerHTML = cardImg(pa.item.kind, 'mci') + ITEMS[pa.item.kind].n; } else $('#itemlabel').hidden = true;
+  if (pa && pa.item && !grabAim && camera.position && THREE.Vector3.prototype.project) { const v = new THREE.Vector3(pa.item.x, pa.item.f * FH + (pa.item.h || 0) + 0.34, pa.item.y).project(camera); const el = $('#itemlabel'); el.hidden = v.z > 1; el.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - v.y) / 2 * innerHeight) + 'px'; el.innerHTML = cardImg(pa.item.kind, 'mci') + ITEMS[pa.item.kind].n; } else $('#itemlabel').hidden = true;
   // brújula: altar con 2 pruebas, salida en la huida
   let tg = null, lbl = '';
   if (me.alive && w.phase === 'huida') { tg = EXIT; lbl = 'Salida'; } else if (me.alive && me.guess && w.phase === 'night') { tg = EXIT; lbl = 'Camioneta'; }
@@ -5819,15 +5863,16 @@ addEventListener('keydown', e => {
   if (k === 'tab') { toggleJournal(); return; } if (k === 'i') { infoPinned = !infoPinned; return; } if (k === 'm') { if (audio) audio.muted = !audio.muted; musicPlay(!(audio && audio.muted)); $('#mute').textContent = audio && audio.muted ? '🔇' : '🔊'; return; }
   if (k === 'r' && w && w.opt.role === 'inv') { if (!throwing) { throwing = true; throwHold = 0; } return; }
   if (k === 'v' && w && w.opt.role === 'inv' && NET.mode !== 'off') { if (!e.repeat) radioSet(true); return; }
+  if (k === 'c' && w && w.opt.role === 'inv') { if (!e.repeat) crouchToggle(); return; }
   if (!keys.has(k)) pressed.add(k); keys.add(k);
   if (k === 'v' && w && w.opt.role === 'bots') follow++;
   if ((k === '+' || k === '=') && w && w.opt.role === 'bots') speedMult = Math.min(8, speedMult * 2); if (k === '-' && w && w.opt.role === 'bots') speedMult = Math.max(1, speedMult / 2);
 });
 addEventListener('keyup', e => { let k = e.key.toLowerCase(); k = KEYMAP[k] || k; keys.delete(k); if (k === 'v') radioSet(false); if (k === 'r' && throwing) { throwing = false; pressed.add('throw'); } });
 addEventListener('blur', () => keys.clear());
-addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.has = true; if (running && !$('#game').hidden && $('#modal').hidden && !journalOpen && !uiMenuOpen()) { const locked = document.pointerLockElement === (renderer && renderer.domElement); if (!locked && !matchMedia('(pointer: coarse)').matches) return; const k = locked ? 0.0026 : 0.004; yaw += (e.movementX || 0) * k; pitch = clamp(pitch - (e.movementY || 0) * k * 0.7, -0.7, 0.55); } });
+addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.has = true; if (running && !$('#game').hidden && $('#modal').hidden && !journalOpen && !uiMenuOpen()) { const locked = document.pointerLockElement === (renderer && renderer.domElement); if (!locked && !matchMedia('(pointer: coarse)').matches) return; const k = locked ? 0.0026 : 0.004; yaw += (e.movementX || 0) * k; pitch = clamp(pitch - (e.movementY || 0) * k * 0.7, PITCH_MIN, PITCH_MAX); } });
 addEventListener('wheel', e => { if (running && w && w.opt.role === 'inv') pressed.add(e.deltaY > 0 ? 'wheeldown' : 'wheelup'); }, { passive: true });
-function canvasDown(e) { if (!running || !w || journalOpen || !$('#modal').hidden) return; if (w.opt.role === 'inv' && w.invs[ME] && w.invs[ME].escaped) { specIdx++; return; } if (e.pointerType !== 'touch' && !matchMedia('(pointer: coarse)').matches && document.pointerLockElement !== renderer.domElement) { try { const r = renderer.domElement.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) {} } if (e.button === 0) pressed.add(' '); if (e.button === 2 && w.opt.role === 'inv') { throwing = true; throwHold = 0; } }
+function canvasDown(e) { if (!running || !w || journalOpen || !$('#modal').hidden) return; if (w.opt.role === 'inv' && w.invs[ME] && w.invs[ME].escaped) { specIdx++; return; } if (e.pointerType !== 'touch' && !matchMedia('(pointer: coarse)').matches && document.pointerLockElement !== renderer.domElement) { try { const r = renderer.domElement.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) {} } if (e.button === 0) { const me = w.invs[ME]; pressed.add(w.opt.role === 'inv' && grabAim && grabAim.ok && me && me.slots.includes(null) ? 'e' : ' '); } if (e.button === 2 && w.opt.role === 'inv') { throwing = true; throwHold = 0; } }
 function canvasUp(e) { if (e.button === 2 && throwing) { throwing = false; pressed.add('throw'); } }
 
 // ---------- Bucle ----------
@@ -5844,7 +5889,8 @@ function frame(ts) {
   if (vk === 'all') { mx = 0; my = 0; }
   if (throwing) throwHold += dt;
   const face = yaw;
-  const input = w.opt.role === 'bots' ? null : { mx, my, sprint: keys.has('shift'), press: new Set(pressed), face, throwPower: 2 + Math.min(1, throwHold / 1.0) * 6, place: uiTakePlace() };
+  const input = w.opt.role === 'bots' ? null : { mx, my, sprint: keys.has('shift'), press: new Set(pressed), face, throwPower: 2 + Math.min(1, throwHold / 1.0) * 6, place: uiTakePlace(), crouch: crouching, grab: grabAim && grabAim.ok ? grabAim.it.id : undefined };
+  if (input && input.press.has('e') && NET.mode === 'guest') NET.grabAcc = input.grab;
   if (w.opt.role === 'ghost') w.g.face = face;
   if (input && input.press.has('throw')) throwHold = 0;
   if (['1', '2', '3', '4', 'wheelup', 'wheeldown', 'g', 'e', 'throw', ' '].some(k => pressed.has(k))) showInfo(3);
@@ -5866,7 +5912,8 @@ function frame(ts) {
   if (w.events.some(e => e.type === 'altar' && (e.who === undefined || e.who === ME))) showNaming(false);
   if (w.pendingDawn && $('#modal').hidden && w.opt.role === 'inv') showNaming(true);
   feedbackEvents(); playEvents(); huntAudio(dt); updateListener(); feedbackTick(dt); ambienceTick(dt); updateOverlay(); updatePlacement(ts / 1000);
-  updateScene(ts / 1000, dt); updateCamera(dt);
+  // con el reloj de la partida, no el de la página: con el otro, huellas, marcas y agujas «vencían» antes de dibujarse
+  updateScene(w.t, dt); updateCamera(dt);
   if (shakeAmt > 0) { camera.position.x += (Math.random() - 0.5) * shakeAmt * 0.3; camera.position.y += (Math.random() - 0.5) * shakeAmt * 0.3; shakeAmt = Math.max(0, shakeAmt - dt * 1.5); }
   renderer.render(scene, camera);
   hudT -= dt; if (hudT <= 0) { hudT = 0.12; hud(); }
@@ -5910,7 +5957,7 @@ function start(netStart) {
     netApply(w, netStart, ME); w.events.length = 0;
   } else w = newWorld(Object.assign({}, menuOpt));
   if(scene){const geos=new Set(),mats=new Set(),textures=new Set();for(const tv of baseTVs||[])tv.rt?.dispose();casa3d?.tvRT?.dispose();scene.traverse(o=>{if(o.geometry)geos.add(o.geometry);for(const m of(o.material?(Array.isArray(o.material)?o.material:[o.material]):[])){mats.add(m);for(const value of Object.values(m))if(value?.isTexture)textures.add(value);}o.shadow?.map?.dispose();});geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
-  buildHouse(); camPos.set(0, 0, 0); yaw = -Math.PI / 2; pitch = -0.12; if (w.opt.role !== 'bots') setTimeout(nightRoulette, 300);
+  buildHouse(); camPos.set(0, 0, 0); yaw = -Math.PI / 2; pitch = -0.12; crouching = false; crouchK = 0; grabAim = null; if (w.opt.role !== 'bots') setTimeout(nightRoulette, 300);
   follow = 0; speedMult = menuOpt.role === 'bots' && NET.mode === 'off' ? 2 : 1; keys.clear(); pressed.clear(); journalOpen = false; $('#journal').hidden = true;
   $('#menu').hidden = true; $('#modal').hidden = true; $('#game').hidden = false; setupTouch();
   running = true; last = performance.now(); requestAnimationFrame(frame); musicPlay(true); fb.san = null; fb.tipQ = []; fb.tipUntil = 0; $('#tip').hidden = true;
@@ -5982,11 +6029,11 @@ function toMenu() { if (NET.mode !== 'off' && NET.started) netClose(); running =
 function setupTouch() {
   const touch = matchMedia('(pointer: coarse)').matches; $('#touch').hidden = !touch || menuOpt.role === 'bots'; if (!touch) return;
   const btns = menuOpt.role === 'ghost' ? [['q', 'Escalofrío'], ['e', 'Luz'], ['f', 'Portazo'], ['c', 'Mover'], ['t', 'Objeto'], ['v', 'Voz'], ['n', 'Apagón'], ['m', 'Mudanza'], ['g', 'Interfer.'], ['k', 'Aparecer'], ['j', 'Alucinar'], ['p', 'Poseer'], ['y', 'Anomalía'], ['r', 'Habilidad'], ['h', 'Cazar'], ['b', 'Volver'], ['z', 'Piso'], ['x', 'Espanto']]
-    : [[' ', 'Usar'], ['e', 'Acción'], ['shift', 'Correr'], ['throw', 'Aventar'], ['g', 'Dejar'], ['slot', 'Ranura'], ['q', 'Luz'], ['f', 'Linterna'], ['tab', 'Libreta']];
+    : [[' ', 'Usar'], ['e', 'Acción'], ['shift', 'Correr'], ['throw', 'Aventar'], ['g', 'Dejar'], ['slot', 'Ranura'], ['c', 'Agacharse'], ['q', 'Luz'], ['f', 'Linterna'], ['tab', 'Libreta']];
   $('#tbtns').classList.toggle('ghost', menuOpt.role === 'ghost');
   $('#tbtns').innerHTML = btns.map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('');
   $('#tbtns').querySelectorAll('button').forEach(b => { const k = b.dataset.k;
-    b.onpointerdown = e => { e.preventDefault(); if (k === 'slot') { pressed.add('wheeldown'); showInfo(3); return; } if (k === 'tab') { toggleJournal(); return; } if (k === 'throw') { throwing = true; throwHold = 0; return; } pressed.add(k); keys.add(k); };
+    b.onpointerdown = e => { e.preventDefault(); if (k === 'slot') { pressed.add('wheeldown'); showInfo(3); return; } if (k === 'tab') { toggleJournal(); return; } if (k === 'c' && w && w.opt.role === 'inv') { crouchToggle(); return; } if (k === 'throw') { throwing = true; throwHold = 0; return; } pressed.add(k); keys.add(k); };
     b.onpointerup = b.onpointerleave = () => { keys.delete(k); if (k === 'throw' && throwing) { throwing = false; pressed.add('throw'); } }; });
 }
 { const pad = $('#joy'), knob = $('#knob'); let id = null, ox = 0, oy = 0;
@@ -6002,7 +6049,7 @@ function menu() {
     <label>Reglas</label>${seg('reglas', [['esencial', 'Esenciales'], ['completas', 'Completas (v1.8)']], menuOpt.reglas)}<p class="small">${menuOpt.reglas === 'completas' ? 'Con tragamonedas, dinero, objetivos, todos los objetos y objetos malditos.' : 'Encuentra su cuarto, reúne 3 evidencias, apuesta y sal vivo. En la casa solo hay té, rosario y copal.'}</p>`}
     ${menuOpt.role === 'inv' ? `<label>Tu personaje</label><div class="seg chars" data-name="char">${NAMES.map(n => `<button data-v="${n[2]}" class="${menuOpt.char === n[2] ? 'on' : ''}" title="${CHARS[n[2]].rol || 'Investigador'}"><img src="${charImg(n[2])}" alt="">${n[0]}<small>${CHARS[n[2]].rol || 'investigador'}</small></button>`).join('')}</div>` : ''}
     ${extras ? `<label class="chk"><input type="checkbox" id="cursedOn" ${menuOpt.cursed !== 'none' ? 'checked' : ''}> Objetos malditos <small>(experimental)</small></label>${menuOpt.cursed !== 'none' ? seg('cursed', [['random', 'Uno al azar'], ...CURSED.map(k => [k, ITEMS[k].n])], menuOpt.cursed) : ''}` : ''}
-    ${menuOpt.role === 'inv' ? `<label>Cámara</label>${seg('cam', [['hombro', 'Sobre el hombro'], ['fp', 'Primera persona']], menuOpt.cam)}` : ''}
+    ${menuOpt.role === 'inv' ? `<label>Cámara</label>${seg('cam', [['fp', 'Primera persona'], ['hombro', 'Sobre el hombro']], menuOpt.cam)}` : ''}
     ${menuOpt.role === 'inv' ? `<label>Tu voz</label><div class="seg"><button id="vozBtn" class="${VOICE.on ? 'on' : ''}">${VOICE.on ? '🎙 La casona te escucha' : '🎙 Prestarle tu voz a la casona'}</button></div><p class="small">Repite frases tuyas, deformadas, durante la noche. Jugando solo no salen de tu navegador; en línea las oyen los de tu sala.</p>` : ''}
     <label>Investigadores ${menuOpt.role === 'inv' ? '(tú incluido)' : ''}</label>${seg('nInv', [[1, '1 · Duelo'], [2, '2'], [3, '3'], [4, '4']], menuOpt.nInv)}
     ${camp ? '' : `<label>Ánima ${menuOpt.role === 'inv' ? '(al azar es un misterio)' : ''}</label>${seg('ghost', [['random', 'Al azar'], ...GHOSTS.map(G => [G.id, G.n.replace('El Guardián del Entierro', 'Guardián').replace('Espíritu ', '')])], menuOpt.ghost)}
@@ -6023,7 +6070,7 @@ $('#mute').onclick = () => { if (!audio) return; audio.muted = !audio.muted; $('
 $('#quit').onclick = toMenu; $('#jbtn').onclick = toggleJournal; $('#mini').onclick = () => { infoPinned = !infoPinned; };
 { let lid = null, lx = 0, ly = 0; const st = $('#stage');
   st.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || lid !== null) return; lid = e.pointerId; lx = e.clientX; ly = e.clientY; });
-  st.addEventListener('pointermove', e => { if (e.pointerId !== lid) return; yaw += (e.clientX - lx) * 0.006; pitch = clamp(pitch - (e.clientY - ly) * 0.004, -0.7, 0.55); lx = e.clientX; ly = e.clientY; });
+  st.addEventListener('pointermove', e => { if (e.pointerId !== lid) return; yaw += (e.clientX - lx) * 0.006; pitch = clamp(pitch - (e.clientY - ly) * 0.004, PITCH_MIN, PITCH_MAX); lx = e.clientX; ly = e.clientY; });
   const end = e => { if (e.pointerId === lid) lid = null; }; st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end); }
 $('#simBtn').onclick = () => {
   const per = +$('#simN').value, nInv = +$('#simInv').value; const res = GHOSTS.map(G => ({ G, g: 0, n: 0, time: 0, d: 0, h: 0, causes: {} })); let k = 0; const total = per * res.length; $('#simBtn').disabled = true;
@@ -6054,7 +6101,7 @@ $('#onStart').onclick = () => { if (NET.mode !== 'host') return; if (!audio) ini
 $('#onMic').onclick = async () => { if (!audio) initAudio(); const ok = await VOICE.enable(); $('#onMic').classList.toggle('on', ok); $('#onMic').textContent = ok ? '🎙 Micrófono activo' : '🎙 Activar micrófono'; if (!ok) onStatus(VOICE.err + ' En celular, ábrelo en Chrome o Safari (no dentro de WhatsApp) y revisa el permiso del sitio.', false); };
 // si cambias de personaje dentro de la sala, avísale al anfitrión
 document.addEventListener('click', e => { const b = e.target.closest('.seg[data-name="char"] button'); if (!b) return; setTimeout(() => { if (NET.mode === 'guest' && NET.hostConn && NET.hostConn.open) NET.hostConn.send({ t: 'char', char: menuOpt.char, name: onName() }); if (NET.mode === 'host' && NET.lobby[0]) { NET.lobby[0].char = menuOpt.char; NET.lobby[0].name = onName(); netLobbyChanged(); } }, 0); });
-window.__game = { get w() { return w; }, setYaw(v) { yaw = v; }, get scene() { return scene; }, get art(){return houseArtState;},quality:NDAVisualQuality,start, menuOpt, step, get ME() { return ME; }, NET, VOICE };
+window.__game = { get w() { return w; }, setYaw(v, p) { yaw = v; if (p !== undefined) pitch = clamp(p, PITCH_MIN, PITCH_MAX); }, get scene() { return scene; }, get art(){return houseArtState;},quality:NDAVisualQuality,start, menuOpt, step, get ME() { return ME; }, NET, VOICE };
 
 // ================= Casona v1.1: lo que se ve y se oye de las reglas nuevas =================
 // Sucesos de la casona, voces del ánima por género, fotos, libreta con colores, apuesta y salida,
@@ -6204,7 +6251,7 @@ journalHTML = function (canName) {
   const dots = (k, kind) => others.map(i => { const j = i.journal; const st = (kind === 'ev' ? (j.c.includes(k) ? '✓' : j.d.includes(k) ? '✗' : '') : (j.g.includes(k) ? '✗' : '')); return st ? `<i class="jd" style="background:${i.color}" title="${i.name}">${st}</i>` : ''; }).join('');
   let h = `<h3>Evidencias <small>clic: marcar ✓ → tachar ✗ → borrar · los puntos de color son las marcas de tus compañeros</small></h3>`;
   EV_KEYS.forEach(k => { const st = w.conf[k] ? 'si' : w.discard[k] ? 'no' : 'na';
-    h += `<div class="ev ${st}" data-ev="${k}"><span>${cardImg(EV[k].tool, 'mci')}${EV[k].n}<small>${ITEMS[EV[k].tool].n}</small></span><span class="jdots">${dots(k, 'ev')}</span><b>${st === 'si' ? '✓' : st === 'no' ? '✗' : '?'}</b></div>`; });
+    h += `<div class="ev ${st}" data-ev="${k}"><span>${cardImg(EV[k].tool, 'mci')}${EV[k].n}<small>${ITEMS[EV[k].tool].n}: ${EV[k].ve}</small></span><span class="jdots">${dots(k, 'ev')}</span><b>${st === 'si' ? '✓' : st === 'no' ? '✗' : '?'}</b></div>`; });
   const gs = myGuess();
   h += `<p class="hint">Marcadas: <b>${p}</b>. Nadie te avisa si una lectura es real. ${gs ? `Tu apuesta: <b>${GT[gs].n}</b>.` : 'Elige un ánima y márcala como tu apuesta.'} Para terminar la noche, <b>súbete a la camioneta</b>: el resultado se ve afuera.</p>`;
   h += `<h3>Ánimas posibles (${c.length})</h3>`;
@@ -6360,7 +6407,7 @@ buildHouse = function () {
   });
   camRig = new THREE.PerspectiveCamera(72, 4 / 3, 0.1, 26);
   // la silueta que solo ven las cámaras
-  camSil = new THREE.Group(); const sm = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false });
+  camSil = new THREE.Group(); const sm = new THREE.MeshBasicMaterial({ color: 0xe8fff0, transparent: true, opacity: 0.9, depthWrite: false });
   { const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.95, 4, 10), sm); body.position.y = 1.0; const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), sm); head.position.y = 1.85; camSil.add(body, head);
     [-1, 1].forEach(sd => { const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.7, 3, 6), sm); arm.position.set(sd * 0.36, 1.15, 0.1); arm.rotation.x = -0.5; camSil.add(arm); }); }
   camSil.visible = false; scene.add(camSil);
@@ -7100,6 +7147,70 @@ updateScene = function (t, dt) {
 };
 window.__amb = () => ambi;
 
+// ================= v2.1 · Evidencias que se ven y se oyen: lámpara morada, huellas verdes, EMF que pita, trampa de gas y espejo =================
+// Regla de la casa: si el juego cuenta una evidencia, una persona atenta tiene que poder verla en pantalla.
+const EVC = { uv: 0x7a3bff, huella: 0xb8ff5a, linterna: 0xffe6b8, haz: 0xffdca0 };
+let evDoors = null, evScene = null;
+
+// ---------- huellas: manos en las dos hojas y por las dos caras, y pisadas que cruzan la puerta ----------
+function evPrintTex(kind) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), f = (a, b, w, h, r) => { x.beginPath(); x.ellipse(a, b, w, h, r, 0, 7); x.fill(); }; x.fillStyle = '#fff'; x.shadowColor = '#fff'; x.shadowBlur = 5;
+  if (kind === 'mano') { f(66, 84, 20, 22, 0); f(45, 46, 6, 20, -0.24); f(58, 37, 6.5, 23, -0.07); f(72, 37, 6.5, 23, 0.07); f(86, 47, 6, 19, 0.24); f(39, 78, 6, 18, -0.95); }
+  else { f(64, 92, 15, 20, 0); f(66, 52, 19, 24, 0.05); [[46, 24, 5], [56, 19, 5], [66, 17, 5.5], [77, 19, 6], [88, 27, 8]].forEach(q => f(q[0], q[1], q[2], q[2], 0)); }
+  return new THREE.CanvasTexture(c); }
+function evBuildDoors() {
+  evScene = scene; const mat = k => new THREE.MeshBasicMaterial({ map: evPrintTex(k), color: EVC.huella, transparent: true, opacity: 0, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide });
+  const mano = mat('mano'), pie = mat('pie'), gm = new THREE.PlaneGeometry(0.42, 0.42), gp = new THREE.PlaneGeometry(0.3, 0.3);
+  evDoors = doorMeshes.map(dm => { const M = [mano.clone(), pie.clone()], G = [], put = (par, geo, m, x, y, z, rx, ry, rz, s) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.rotation.set(rx, ry, rz); q.scale.setScalar(s); q.visible = false; q.renderOrder = 4; par.add(q); G.push(q); };
+    dm.leaves.forEach((leaf, k) => { const sx = k ? -1 : 1; for (const z of [0.066, -0.066]) { const ry = z < 0 ? Math.PI : 0; put(leaf, gm, M[0], sx * 0.5, 1.34 - k * 0.12, z, 0, ry, 0.2 * sx, 1); put(leaf, gm, M[0], sx * 0.68, 0.98 + k * 0.1, z, 0, ry, -0.35 * sx, 0.8); } });
+    const root = dm.leaves[0].parent; for (let n = 0; n < 8; n++) put(root, gp, M[1], 1 + (n % 2 ? 0.15 : -0.15), 0.035, -1.9 + n * 0.54, -Math.PI / 2, 0, n % 2 ? -0.12 : 0.12, 1);
+    return { d: dm.d, M, G, op: 0 }; });
+}
+function evUpdateDoors(t, dt) { if (evScene !== scene || !evDoors || evDoors.length !== doorMeshes.length || (evDoors[0] && evDoors[0].d !== doorMeshes[0].d)) evBuildDoors();
+  for (const e of evDoors) { const on = t < (e.d.glowUntil || 0); e.op = Math.max(0, Math.min(1, e.op + (on ? 2.2 : -1.6) * dt)); const vis = e.op > 0.01; if (e.G[0].visible !== vis) e.G.forEach(q => { q.visible = vis; }); if (vis) { e.M[0].opacity = e.op * 0.95; e.M[1].opacity = e.op * 0.8; } } }
+
+// ---------- lámpara ultravioleta: la luz de la mano se vuelve morada, con o sin linterna ----------
+function evUV(V) { const me = V && V.kind === 'inv' && V.alive && V.hidden < 0 ? handItem(V) : null, on = !!me && me.kind === 'uv' && viewKind() === 'inv';
+  flash.color.setHex(on ? EVC.uv : EVC.linterna); if (on) flash.intensity = 60; const b = ambi && ambi.beams && ambi.beams[0]; if (b) { b.m.material.uniforms.uC.value.setHex(on ? EVC.uv : EVC.haz); b.m.material.uniforms.uP.value = on ? 0.3 : 0.17; } return on; }
+
+// ---------- EMF: pita solo, en la mano, guardado o en el piso ----------
+const EV_PIP = { 2: [1.5, 0.75, 0.22], 3: [1.0, 0.95, 0.28], 4: [0.6, 1.15, 0.34], 5: [0.26, 1.7, 0.75] }; // cada cuánto, tono y volumen
+SFX.emf = () => {}; // antes sonaba una sola vez al llegar a 5; ahora el pitido sigue mientras haya lectura
+const evPip = new Map(); let evPips = 0;
+function evEmf(t) { const me = uiMe(), hud = evHud(); let mine = null;
+  for (const it of w.items) { if (it.kind !== 'emf') continue; const lv = t < (it.emfUntil || 0) ? it.emfLvl || 1 : 1, own = !!me && it.holder === me; if (own) mine = lv; const c = EV_PIP[lv]; if (!c) { evPip.delete(it.id); continue; }
+    if (t < (evPip.get(it.id) || 0)) continue; evPip.set(it.id, t + c[0]); evPips++; const p = own ? null : itemPos(w, it); if (!own && !p) continue;
+    if (!S('beep', p, { vol: c[2], rate: c[1] })) tone(900 + lv * 260, lv === 5 ? 0.12 : 0.06, 'square', c[2] * 0.12, p); }
+  const show = mine !== null && me.alive && !journalOpen && $('#modal').hidden && (handItem(me) || {}).kind !== 'emf'; hud.hidden = !show; if (show && hud.dataset.lv !== String(mine)) { hud.dataset.lv = mine; hud.innerHTML = `<b>EMF</b>${[1, 2, 3, 4, 5].map(k => `<i class="${k <= mine ? 'on' + k : ''}"></i>`).join('')}<span>${mine}</span>`; } }
+function evHud() { let e = $('#emfHud'); if (e) return e; const st = document.createElement('style'); st.textContent = '#emfHud{position:fixed;right:14px;top:66px;z-index:4;display:flex;align-items:center;gap:5px;background:rgba(18,13,34,.82);border:1px solid rgba(242,176,78,.35);border-radius:10px;padding:7px 11px;font-size:14px;color:#f3e6cf;pointer-events:none}#emfHud[hidden]{display:none}#emfHud i{width:11px;height:16px;border-radius:2px;background:#2a2733}#emfHud .on1{background:#557a43}#emfHud .on2{background:#9dbb48}#emfHud .on3{background:#e0b13c}#emfHud .on4{background:#e0803a}#emfHud .on5{background:#ff3b3b}#emfHud[data-lv="5"]{border-color:#ff3b3b;box-shadow:0 0 16px rgba(255,59,59,.7)}';
+  document.head.appendChild(st); e = document.createElement('div'); e.id = 'emfHud'; e.hidden = true; ($('#game') || document.body).appendChild(e); return e; }
+
+// ---------- aparatos en el piso: más grandes, con un foco que se ve desde la puerta ----------
+const EV_BIG = { te: 1.45, pan: 1.35, copal: 1.4, vela: 1.35, limpia: 1.7, rosario: 1.9, ruda: 1.8, foco: 2, ceniza: 1.7, cruz: 1.5 }; // chicos de verdad no se distinguían desde la puerta
+let evGlow = null; const evHiss = new Map();
+function evTraps(t) { const V = viewer(); if (!evGlow) evGlow = ambGlowTex();
+  for (const it of w.items) { if (it.holder || (it.f === 0 && it.y >= 39)) continue; if (EV_BIG[it.kind]) { const im = itemMeshes.get(it.id); if (im && im.m && !w.doors.some(d => d.rosarioItem === it)) im.m.scale.setScalar(EV_BIG[it.kind]); continue; } if (!['gases', 'espejo', 'emf', 'termo', 'uv', 'grab'].includes(it.kind)) continue; const im = itemMeshes.get(it.id); if (!im || !im.m.userData.tool) continue; const floor = !(it.h > 0.3); im.m.scale.setScalar(floor ? (it.kind === 'espejo' ? 1.75 : it.kind === 'gases' ? 1.5 : 1.2) : 1);
+    // queda de frente a quien lo dejó (antes quedaba de canto) y el espejo, un poco recargado
+    im.m.rotation.order = 'YXZ'; // pantalla y vidrio te esperan de frente: se acomodan mientras estás lejos o no los ves
+    { const far = V && (im.evA === undefined || Math.hypot(V.x - it.x, V.y - it.y) > 3.2 || Math.abs(Math.atan2(Math.sin(Math.atan2(it.y - V.y, it.x - V.x) - yaw), Math.cos(Math.atan2(it.y - V.y, it.x - V.x) - yaw))) > 1); if (far) im.evA = Math.atan2(V.x - it.x, V.y - it.y);
+      im.m.rotation.set(it.kind === 'espejo' ? (floor ? -0.3 : -0.08) : 0, (im.evA || 0) - im.g.rotation.y, 0); }
+    if (it.kind === 'espejo') { const tl = im.m.userData.tool; if (tl.sheen && !im.back) { const src = tl.sheen.parent, hp = tl.handprint; im.back = new THREE.Group(); im.back.position.copy(src.position); im.back.position.z = -0.026; im.back.rotation.y = Math.PI; const g1 = new THREE.Mesh(tl.glass.geometry, tl.glass.material), g2 = hp && hp.children.length ? hp.children[hp.children.length - 1].clone() : null; im.back.add(g1); if (g2) { g2.position.z = 0.004; im.back.add(g2); im.backHand = g2; } src.parent.add(im.back); }
+      if (im.backHand) im.backHand.visible = tl.handprint.visible; }
+    if (it.kind === 'gases') { if (!im.sig) { im.sig = new THREE.Mesh(new THREE.IcosahedronGeometry(0.045, 0), new THREE.MeshBasicMaterial({ toneMapped: false })); im.sigG = new THREE.Sprite(new THREE.SpriteMaterial({ map: evGlow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); im.g.add(im.sig, im.sigG); }
+      const red = t < (it.redUntil || 0), yel = !red && t < (it.yellowUntil || 0), col = red ? 0xff2a20 : yel ? 0xffb52a : 0x4fd05a, y = (floor ? 1.5 : 1) * 0.45, on = red ? Math.sin(t * 7) > -0.3 : true; im.sig.position.y = im.sigG.position.y = y; im.sig.material.color.setHex(on ? col : 0x901812); im.sigG.material.color.setHex(col); im.sigG.material.opacity = on ? (red ? 0.95 : 0.55) : 0.5; im.sigG.scale.setScalar(red ? 1.5 : 0.7);
+      if (red && V && V.f === it.f && Math.hypot(V.x - it.x, V.y - it.y) < 9 && t > (evHiss.get(it.id) || 0)) { evHiss.set(it.id, t + 5); S('gas', it, { vol: 0.35, dur: 1.2 }); } } } }
+
+// ---------- espejo de mano: refleja lo que hay detrás de ti, derecho y con tu cabeza ----------
+function evMirror(V, rig) { const fx = Math.cos(yaw), fy = Math.sin(yaw), y0 = elv(V) + 1.5, c = VM.rtCam, T0 = VM.mirrorRT.texture; if (!VM.mirrorFlip) { VM.mirrorFlip = true; T0.wrapS = THREE.RepeatWrapping; T0.repeat.x = -1; T0.offset.x = 1; }
+  c.position.set(V.x + fx * 0.75 - fy * 0.12, y0 - 0.02, V.y + fy * 0.75 + fx * 0.12); c.lookAt(V.x, y0 + 0.02 - pitch * 0.3, V.y); c.fov = 56; c.aspect = 1; c.updateProjectionMatrix();
+  // en primera persona la cabeza propia está oculta: el espejo sí la muestra. Un poco más de luz para que la cara no quede negra
+  const hid = rig ? [rig.head, rig.hair, rig.torso && rig.torso.children[0]].filter(o => o && !o.visible) : [], a = ambient.intensity, h = hemi.intensity; hid.forEach(o => { o.visible = true; }); const li = irLight.intensity; irLight.position.set(V.x + fx * 1.1 - fy * 0.5, y0 + 0.35, V.y + fy * 1.1 + fx * 0.5); irLight.intensity = 3.2; const gv = rig && rig.g.visible; if (rig) rig.g.visible = true; ambient.intensity = a * 2.4; hemi.intensity = h * 2.4;
+  const tm = placeMarker && placeMarker.g.visible; if (tm) placeMarker.g.visible = false;
+  renderer.setRenderTarget(VM.mirrorRT); renderer.render(scene, c); renderer.setRenderTarget(null); irLight.intensity = li; ambient.intensity = a; hemi.intensity = h; hid.forEach(o => { o.visible = false; }); if (rig) rig.g.visible = gv; if (tm) placeMarker.g.visible = true; c.fov = 62; c.aspect = 4 / 3; c.updateProjectionMatrix(); }
+
+const _updateSceneEv = updateScene;
+updateScene = function (t, dt) { _updateSceneEv(t, dt); if (!w || !scene) return; evUV(viewer()); evUpdateDoors(t, dt); evEmf(t); evTraps(t); };
+window.__ev = () => ({ pips: evPips, doors: evDoors, uv: flash && flash.color.getHexString() });
+
 // ================= Campaña: guardado del anfitrión, siguiente noche y elección de cuartos =================
 const CAMP_KEY = 'nda_campana_p1', CAMP_SIZE = 6;
 function campLoad() { try { return JSON.parse(localStorage.getItem(CAMP_KEY) || 'null'); } catch (e) { return null; } }
@@ -7227,10 +7338,10 @@ function vmPatch() { if (!renderer || VM.patchedFor === renderer) return; const 
 function vmSet(kind) {
   if (VM.g) { VM.pivot.remove(VM.g); NDAToolArt.dispose(VM.g); VM.g = null; } if (VM.screen) { VM.pivot.remove(VM.screen); VM.screen = null; }
   VM.kind = kind; if (!kind) return; const g = NDAToolArt.create(kind); if (!g) return; VM.g = g;
-  const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), k = 0.13 / Math.max(size.x, size.y, size.z, 0.01);
+  const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), k = (kind === 'espejo' ? 0.24 : 0.13) / Math.max(size.x, size.y, size.z, 0.01);
   g.scale.setScalar(k); g.position.copy(c).multiplyScalar(-k); VM.pivot.add(g); VM.size = size.clone().multiplyScalar(k);
   if (kind === 'cam') { if (!VM.rt) VM.rt = new THREE.WebGLRenderTarget(256, 192); VM.screen = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 0.06), new THREE.MeshBasicMaterial({ map: VM.rt.texture, color: 0xc8ffd0 })); VM.screen.position.set(-VM.size.x / 2 - 0.05, 0.015, 0.01); VM.screen.rotation.y = 0.35; VM.pivot.add(VM.screen); }
-  if (kind === 'espejo') { if (!VM.mirrorRT) VM.mirrorRT = new THREE.WebGLRenderTarget(192, 192); const glass = g.userData.tool.glass; if (glass) { glass.material = glass.material.clone(); glass.material.map = VM.mirrorRT.texture; VM.mirrorRT.texture.wrapS = THREE.RepeatWrapping; VM.mirrorRT.texture.repeat.x = -1; glass.material.needsUpdate = true; } }
+  if (kind === 'espejo') { if (!VM.mirrorRT) VM.mirrorRT = new THREE.WebGLRenderTarget(192, 192); const glass = g.userData.tool.glass; if (glass) { glass.material = glass.material.clone(); glass.material.map = VM.mirrorRT.texture; g.userData.tool.materials.set('reflejo', glass.material); glass.material.needsUpdate = true; } }
 }
 function vmUpdate(t) {
   vmPatch(); const me = uiMe(); const it = me && me.alive && me.hidden < 0 ? handItem(me) : null; const kind = it && NDAToolArt.kinds.includes(it.kind) ? it.kind : null;
@@ -7241,17 +7352,17 @@ function vmUpdate(t) {
   NDAToolArt.update(VM.g, it, w.t, true, { termo: me.termo, uvVisible: me.flash });
   VM.frame++;
   if (kind === 'cam' && VM.rt && VM.frame % 2 === 0) { VM.rtCam.position.copy(camera.position); VM.rtCam.quaternion.copy(camera.quaternion); VM.rtCam.updateMatrixWorld(); renderer.setRenderTarget(VM.rt); renderer.render(scene, VM.rtCam); renderer.setRenderTarget(null); }
-  if (kind === 'espejo' && VM.mirrorRT && VM.frame % 3 === 0) { const fx = Math.cos(yaw), fy = Math.sin(yaw), y0 = elv(V) + 1.45; VM.rtCam.position.set(V.x + fx * 0.9, y0, V.y + fy * 0.9); VM.rtCam.lookAt(V.x, y0 - 0.1, V.y); renderer.setRenderTarget(VM.mirrorRT); renderer.render(scene, VM.rtCam); renderer.setRenderTarget(null); }
+  if (kind === 'espejo' && VM.mirrorRT && VM.frame % 2 === 0) evMirror(V, rig);
 }
 // el panel de abajo ya no dibuja la pantalla: solo dice qué es y qué hacer (la lectura está en el aparato)
 const _toolReadoutUx = toolReadout;
 toolReadout = function (me) { const it = handItem(me); if (it && me.alive && NDAToolArt.kinds.includes(it.kind) && VM.g && w.opt.role === 'inv') { const s = NDAToolArt.read(it.kind, it, w.t, { termo: me.termo, held: true }); const name = (NDAToolComponents.tools[it.kind] || {}).name || ITEMS[it.kind].n;
-  const tip = { cam: '', espejo: 'Mantén G para dejarlo', gases: 'Mantén G para dejarlo', emf: 'Acércalo a donde pasó algo', termo: `Quieto ${CFG.termo.settle} s para leer`, grab: 'Espacio: preguntar (a oscuras)', uv: 'Apunta a puertas y ceniza' }[it.kind] || '';
+  const tip = { cam: '', espejo: 'Mantén G para dejarlo', gases: 'Mantén G para dejarlo', emf: 'Pita solo, en cualquier ranura', termo: 'Camina y mira si baja', grab: 'Espacio: preguntar (a oscuras)', uv: 'También en la ceniza' }[it.kind] || '';
   return `<div class="dev vmnote"><b>${name}</b><small>${s.message || s.label}${tip ? ' · ' + tip : ''}</small></div>`; } return _toolReadoutUx(me); };
 
 // ---------- colocar como en Phasmophobia: mantener G, sombra del objeto y aro del área de efecto ----------
 const PL = { on: false, face: 0, p: null, ok: false, grp: null, ring: null, kind: null, req: null, door: null };
-const PLACE_RING = { cruz: 4, vela: 3, ceniza: 0.8, pan: 1.3, espejo: 5, gases: 3, emf: 2.2, grab: 6, uv: 4.2, radio: 4, muneca: 3, pentagrama: 2, ruda: 0.9, rosario: 0.9, cam: 8 };
+const PLACE_RING = { cruz: 4, vela: 3, ceniza: 0.8, pan: 1.3, espejo: 5, gases: 3.5, emf: 3, grab: 6, uv: 4.2, radio: 4, muneca: 3, pentagrama: 2, ruda: 0.9, rosario: 0.9, cam: 8 };
 function uiTakePlace() { const r = PL.req; PL.req = null; return r; }
 function plStart(me) { const it = handItem(me); PL.on = true; PL.kind = it.kind; PL.face = yaw; PL.grp = new THREE.Group(); scene.add(PL.grp);
   let ghost = NDAToolArt.kinds.includes(it.kind) ? NDAToolArt.create(it.kind) : null;
@@ -7267,7 +7378,7 @@ function plUpdate() { const me = uiMe(); if (!PL.on) return; if (!me || !me.aliv
   const d = clamp(1.6 + pitch * 4, 0.6, 2.4), p = { f: me.f, x: me.x + Math.cos(yaw) * d, y: me.y + Math.sin(yaw) * d };
   if (PL.kind === 'ruda' || PL.kind === 'rosario') { const dr = doorFor(w, me, p); PL.ok = !!dr; if (dr) { p.x = dr.x; p.y = dr.y; } }
   else PL.ok = placeOk(w, me, p);
-  PL.p = p; const h = tileAt(p.f, p.x, p.y) === T.TABLE ? 0.78 : 0; PL.grp.position.set(p.x, elv(p) + h, p.y); PL.ghost.rotation.y = -PL.face + Math.PI / 2;
+  PL.p = p; const h = tileAt(p.f, p.x, p.y) === T.TABLE ? 0.78 : 0; PL.grp.position.set(p.x, elv(p) + h, p.y); PL.ghost.rotation.y = -PL.face + (PL.kind === 'cam' ? 1 : -1) * Math.PI / 2;
   PL.ring.rotation.z = PL.kind === 'cam' ? -PL.face : 0; PL.ring.material.color.set(PL.ok ? 0x6ad07a : 0xd05a4a);
   uiHint(`Suelta <kbd>G</kbd> para ${PL.kind === 'ruda' || PL.kind === 'rosario' ? 'colgarlo en la puerta' : 'dejarlo'} · rueda: girar · el aro es su alcance`); }
 
@@ -7289,7 +7400,7 @@ addEventListener('keydown', e => { if (!running || !w) return; const k = e.key.t
   if (TZ.on && ['w', 'a', 's', 'd', 'e', 'escape', 'arrowup', 'arrowdown'].includes(k)) { tzSet(false); e.stopImmediatePropagation(); e.preventDefault(); return; }
   if (!me || journalOpen) return;
   if (k === 'g' && me.alive && handItem(me) && w.opt.role === 'inv') { e.stopImmediatePropagation(); e.preventDefault(); if (!PL.on && !e.repeat) plStart(me); return; }
-  if (k === 'e' && me.alive && !e.repeat) { const t = tzNear(me); if (t >= 0) { tzSet(true, t); e.stopImmediatePropagation(); e.preventDefault(); } }
+  if (k === 'e' && me.alive && !e.repeat) { const t = grabAim && grabAim.ok ? -1 : tzNear(me); if (t >= 0) { tzSet(true, t); e.stopImmediatePropagation(); e.preventDefault(); } }
 }, true);
 addEventListener('keyup', e => { if (e.key.toLowerCase() === 'g' && PL.on) { e.stopImmediatePropagation(); plEnd(false); } }, true);
 addEventListener('wheel', e => { if (PL.on) { PL.face += e.deltaY > 0 ? 0.3 : -0.3; e.stopImmediatePropagation(); } }, { capture: true, passive: true });
@@ -7301,6 +7412,33 @@ updateScene = function (t, dt) { _updateSceneUx(t, dt); try { plUpdate(); vmUpda
   if (!PL.on) { if (TZ.on) uiHint('<kbd>E</kbd> o moverte: alejarte de la tele'); else if (me && me.alive && tzNear(me) >= 0 && $('#modal').hidden) uiHint('<kbd>E</kbd> acercarte a la tele'); else uiHint(''); } } catch (err) { console.warn(err); } };
 window.__ui = { VM, PL, TZ, get yaw() { return yaw; } };
 menu(); // al final: el menú usa la campaña y los ajustes de todas las capas
+
+// ================= v2.1 · Apuntar para agarrar: qué objeto está bajo la mira, y agacharse =================
+let grabAim = null, crouching = false, crouchK = 0, grabMark = null; const grabV = new THREE.Vector3(), grabD = new THREE.Vector3();
+function crouchToggle() { const me = w && w.invs[ME]; if (!me || !me.alive || me.escaped || me.hidden >= 0) return; crouching = !crouching; }
+const GRAB_TALL = { vela: 0.2, te: 0.12, cam: 0.2, fotocam: 0.12, emf: 0.16, termo: 0.18, grab: 0.12, uv: 0.2, espejo: 0.24, gases: 0.16 };
+function grabScan() {
+  const me = w && w.opt.role === 'inv' ? w.invs[ME] : null; if (!me || !me.alive || me.escaped || me.hidden >= 0 || PL.on || TZ.on || journalOpen) return null;
+  camera.getWorldDirection(grabD); let best = null, bs = 1;
+  for (const it of w.items) { if (it.holder || it.f !== me.f || !layoutItemVisible(w, it)) continue; const pd = Math.hypot(it.x - me.x, it.y - me.y); if (pd > 4) continue;
+    grabV.set(it.x, elv(it) + (it.h || 0) + (GRAB_TALL[it.kind] || 0.08), it.y).sub(camera.position); const along = grabV.dot(grabD); if (along < 0.15) continue;
+    const off = Math.sqrt(Math.max(0, grabV.lengthSq() - along * along)), s = off / (0.17 + along * 0.05); // tolerancia: un poco más grande que el objeto
+    if (s < bs && grabReach(w, me, it, 4)) { bs = s; best = it; } }
+  return best && { it: best, ok: grabReach(w, me, best) };
+}
+// halo y aro sobre lo que se va a agarrar
+function grabShow(t) {
+  if (!grabMark || grabMark.scene !== scene) { const g = new THREE.Group(), halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ambGlowTex(), color: 0xffd68a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false })), ring = new THREE.Mesh(new THREE.RingGeometry(0.17, 0.2, 28), new THREE.MeshBasicMaterial({ color: 0xffd68a, transparent: true, opacity: 0.9, depthWrite: false, fog: false, toneMapped: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.015; g.add(halo, ring); scene.add(g); grabMark = { g, halo, ring, scene }; }
+  const me = w.opt.role === 'inv' ? w.invs[ME] : null, pa = me && !grabAim && !PL.on && !TZ.on ? primaryAction(me) : null, it = grabAim ? grabAim.it : pa && pa.item || null, ok = grabAim ? grabAim.ok : !!it, r = $('#reticle');
+  grabMark.g.visible = !!it; r.classList.toggle('grab', !!it && ok && !!grabAim); r.classList.toggle('far', !!it && !ok);
+  if (it) { const p = 0.5 + 0.5 * Math.sin(t * 5); grabMark.g.position.set(it.x, elv(it) + (it.h || 0), it.y); grabMark.halo.position.y = GRAB_TALL[it.kind] || 0.08; grabMark.halo.scale.setScalar(0.6); grabMark.halo.material.opacity = ok ? 0.14 + p * 0.1 : 0.06; grabMark.ring.material.opacity = ok ? 0.95 : 0.3; grabMark.ring.scale.setScalar(1 + p * 0.08); }
+  const el = $('#itemlabel'); if (grabAim && !grabAim.ok) { grabV.set(it.x, elv(it) + (it.h || 0) + 0.34, it.y).project(camera); el.hidden = grabV.z > 1; el.style.left = (grabV.x + 1) / 2 * innerWidth + 'px'; el.style.top = (1 - grabV.y) / 2 * innerHeight + 'px'; el.innerHTML = ITEMS[it.kind].n + ' · acércate'; }
+}
+{ const st = document.createElement('style'); st.textContent = '#prompt .lee{display:block;text-align:center;font-size:20px;margin-top:4px;color:#cfe8c8}#prompt .lee.doubtful{color:#ffcf6a}#prompt .lee.positive{color:#ff7a62}#reticle{transition:width .08s,height .08s,margin .08s}#reticle.grab{width:20px;height:20px;margin:-10px 0 0 -10px;background:rgba(255,214,138,.22);box-shadow:0 0 0 2px #ffd68a,0 0 10px rgba(255,214,138,.7)}#reticle.far{width:12px;height:12px;margin:-6px 0 0 -6px;background:none;box-shadow:0 0 0 2px rgba(243,230,207,.5)}'; document.head.appendChild(st); }
+const _updateCameraGrab = updateCamera;
+updateCamera = function (dt) { const V = viewer(), me = w && w.opt.role === 'inv' ? w.invs[ME] : null; if (crouching && (!me || !me.alive || me.hidden >= 0 || keys.has('shift'))) crouching = false; // correr te pone de pie
+  crouchK += ((V && V.crouch ? 1 : 0) - crouchK) * Math.min(1, dt * 10); _updateCameraGrab(dt); if (V && V.kind === 'inv' && V.alive && menuOpt.cam === 'fp') flash.intensity *= clamp((1.58 - crouchK * 0.75) / Math.max(0.05, Math.sin(-pitch)) / 3.6, 0.22, 1); /* de cerca la linterna no quema lo que está en el suelo */ camera.updateMatrixWorld(); grabAim = grabScan(); grabShow(performance.now() / 1000); };
+window.__grab = () => ({ aim: grabAim && { kind: grabAim.it.kind, ok: grabAim.ok, id: grabAim.it.id }, crouching, crouchK });
 
 document.getElementById('loading').remove();
 </script>

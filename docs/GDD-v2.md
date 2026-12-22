@@ -50,6 +50,24 @@ El ánima queda libre si al menos una persona sale viva con el nombre correcto.
 | La casona | Asusta por su cuenta, y nada de lo que hace cuenta como evidencia. |
 | Alba | A los 10 minutos la salida se traba 90 segundos y el ánima caza. |
 
+## Las herramientas
+
+Se juega en primera persona. Cada prueba tiene que verse u oírse sin adivinar: si el juego la cuenta, está en pantalla. Ninguna herramienta da una prueba falsa.
+
+| Herramienta | Cómo se ve su prueba | Cuándo sale | Tiempo medido, mediana y 80 % |
+| --- | --- | --- | --- |
+| Termómetro | El número baja de 0 °C | A menos de 2.5 m del punto frío de su cuarto, si el ánima lo ha usado hace poco. Se mide caminando | 16 s y 38 s |
+| EMF | Pitido fuerte y seguido, nivel 5 | A menos de 3 m de donde tocó algo en los últimos 20 s. Cada toque en su cuarto tiene 50 % de ser 5 | 12 s y 35 s |
+| Lámpara UV | Manos verdes en la puerta y pisadas en el piso | Siempre, en las puertas de los cuartos que usa, a menos de 5 m | menos de 1 s |
+| Grabadora | Una voz contesta | 50 % por pregunta, a oscuras, con dos personas o menos en el cuarto y el ánima a 6 m o menos | 11 s y 22 s |
+| Espejo | Vidrio empañado con una mano | Se deja en su cuarto. Un intento por cada 8 s que el ánima pase ahí: 33 %, 67 % y 100 % | 28 s y 50 s |
+| Medidor de gas | Foco rojo que se queda | Se deja en su cuarto. Basta con que el ánima pase 4 s ahí. Amarillo: pasó y no hay azufre | 25 s |
+| Cámara | Silueta clara en la tele de la base | Cuando el ánima se mueve frente a la cámara | 4 s y 19 s |
+
+Los tiempos salen de 126 noches simuladas por herramienta, con ánimas que sí tienen esa prueba y el jugador ya en el cuarto correcto. El simulador imita el uso de una persona, pero no es una persona. En el espejo y el medidor incluyen regresar a revisar cada 25 segundos.
+
+**Agarrar y moverse:** se agarra lo que está en la mira, con clic o E, desde 2.2 metros. Con C se camina agachado, que solo baja la vista: no esconde ni hace más silencioso. Los objetos al azar salen solo sobre muebles, a menos de un metro de donde cabe una persona.
+
 ## La campaña
 
 Una campaña sortea 6 ánimas en secreto. Se gana al liberarlas a todas y se pierde con tres noches seguidas sin liberar a ninguna.
@@ -130,14 +148,14 @@ Estas cifras vienen de bots, no de personas. Sirven para comparar versiones, no 
 
 | Investigadores | Campañas simuladas | Ganadas | Meta |
 | --- | --- | --- | --- |
-| 1 | 120 | 20 % | 30 a 50 % |
-| 2 | 52 | 65 % | 40 a 60 % |
-| 3 | 48 | 90 % | 60 a 75 % |
-| 4 | 24 | 88 % | 60 a 75 % |
+| 1 | 40 | 48 % | 30 a 50 % |
+| 2 | 40 | 85 % | 40 a 60 % |
+| 3 | 40 | 100 % | 60 a 75 % |
+| 4 | 40 | 95 % | 60 a 75 % |
 
-Los bots conservan la libreta de una noche a la siguiente, igual que una persona. Con 3 o 4 investigadores la campaña les resulta fácil y en solitario, difícil. Las metas son una propuesta y no conviene ajustar más hasta jugar con personas.
+Los bots conservan la libreta de una noche a la siguiente, igual que una persona. Estas campañas se midieron después de reparar las herramientas; las noches sueltas de arriba son anteriores. Con 2 o más investigadores la campaña les resulta fácil. Las metas son una propuesta y no conviene ajustar más hasta jugar con personas.
 
-**En solitario** las cacerías empiezan a los 200 segundos en vez de 150, hay 110 segundos entre una y otra en vez de 75, y se empieza con 3 tés, 2 rosarios y 2 copales. Parte de la dificultad es de los bots: en solitario reúnen en promedio 1.3 de las 3 evidencias, y con las tres ganaron 203 de 214 noches.
+**En solitario** las cacerías empiezan a los 200 segundos en vez de 150, hay 110 segundos entre una y otra en vez de 75, y se empieza con 3 tés, 2 rosarios y 2 copales. Parte de la dificultad es de los bots: leen el dato de cada herramienta, no lo que se ve en pantalla.
 
 ## Para después
 
@@ -163,6 +181,6 @@ La siguiente prueba es con personas: 3 jugadores, una campaña y tres preguntas 
 
 ## Preguntas abiertas
 
-- **¿La campaña en solitario debe poder ganarse?** Recomiendo que sí. Si a una persona también le resulta muy difícil, la usaría con 4 ánimas en vez de 6.
+- **¿Con dos o más investigadores la campaña quedó demasiado fácil?** Los bots ganan 85 % o más. Recomiendo no tocarla hasta que la jueguen personas. En solitario ya se decidió que debe poder ganarse.
 - **¿Tres fracasos seguidos es la derrota correcta?** Es fácil de entender, pero un equipo puede alargar la campaña si alterna victorias y fracasos.
-- **¿El juego sigue en el navegador o pasa a Unity?** Recomiendo decidirlo después de la prueba con personas.
+- **¿El juego pasa algún día a Unity?** Por ahora sigue en el navegador para probarlo. Recomiendo decidirlo después de la prueba con personas.

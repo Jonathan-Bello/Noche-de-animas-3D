@@ -6,8 +6,8 @@
     "termo": {
       "id": "termo",
       "name": "Termómetro",
-      "usage": "Sostener quieto unos 8 s.",
-      "notes": "El valor es el del portador, no una temperatura inventada del objeto. Lectura fría provisional de 1–3 °C; bajo cero asentado es la prueba.",
+      "usage": "Caminar con él y mirar el número.",
+      "notes": "El valor es el del portador, no una temperatura inventada del objeto. De 1 a 3 °C es frío normal de su cuarto; 1 s bajo cero es la prueba.",
       "accent": "#d8cdb5",
       "parts": [
         {
@@ -243,7 +243,7 @@
     "emf": {
       "id": "emf",
       "name": "Detector EMF",
-      "usage": "Acercarse a un suceso reciente.",
+      "usage": "Llevarlo encima: pita solo, en cualquier ranura.",
       "notes": "Cinco pilotos. Los niveles 2–4 son actividad; el 4 también puede ser interferencia. Solo 5 cuenta como prueba.",
       "accent": "#315c5b",
       "parts": [
@@ -866,8 +866,8 @@
     "gases": {
       "id": "gases",
       "name": "Sensor de gases",
-      "usage": "Colocar o llevar cerca del recorrido del ánima.",
-      "notes": "La aguja responde a la acumulación y los temporizadores reales. Amarillo es dudoso, rojo es prueba.",
+      "usage": "Dejarlo en su cuarto y regresar a ver el foco.",
+      "notes": "Trampa: verde, no ha pasado; amarillo, pasó y no hay azufre; rojo, es prueba. El color se queda hasta que lo levantas.",
       "accent": "#b18a3f",
       "parts": [
         {

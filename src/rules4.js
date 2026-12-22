@@ -9,11 +9,11 @@ Object.assign(MALETIN, { f: 0, x: 16.5, y: 54.4 });       // mesa del equipo
 const TV_TABLE = { f: 0, x: 16.5, y: 51.5 };              // mesa con las teles de las cámaras
 const BASE_TVS = [0, 1, 2].map(k => ({ f: 0, x: 14.9 + k * 2, y: 51.45, k }));
 ITEMS.cam = { n: 'Cámara de video', tool: 'OB', elec: true, hint: 'Déjala con G apuntando al cuarto (queda en su tripié). Su imagen se ve en la tele de la base: solo ahí se ve la silueta del ánima moviéndose.' };
-ITEMS.espejo = Object.assign({}, ITEMS.espejo, { hint: 'Déjalo con G en un cuarto. Si el ánima tiene esta evidencia, tarde o temprano deja una mano marcada en el vaho.' });
-ITEMS.emf = Object.assign({}, ITEMS.emf, { hint: 'Marca 2 a 4 donde el ánima tocó algo (puertas, objetos, luces) durante 20 s. El 5 solo lo dan las ánimas con esta evidencia.' });
+ITEMS.espejo = Object.assign({}, ITEMS.espejo, { hint: 'Déjalo con G en su cuarto y regresa a verlo. Si el ánima tiene esta evidencia, el vidrio se empaña con una mano marcada, y se queda.' });
+ITEMS.emf = Object.assign({}, ITEMS.emf, { hint: 'Llévalo encima: pita solo donde el ánima tocó algo hace poco, aunque traigas otra cosa en la mano. El pitido fuerte y seguido es nivel 5, y es la evidencia.' });
 ITEMS.grab = Object.assign({}, ITEMS.grab, { hint: 'Clic: haces una pregunta. Solo contesta a oscuras, con 1 o 2 personas en el cuarto y el ánima cerca.' });
-CFG.ev = { emf: 0.25, emfPulso: 0.3, pulso: [22, 38], voz: 0.33, espejo: 1 / 7 }; // qué tan seguido se deja ver cada evidencia
-CFG.emfP = 0; CFG.cam.p = 0; CFG.esp.p = 0; CFG.uv.p = 0.5; CFG.uv.re = 40;
+CFG.ev = { emf: 0.25, emfPulso: 0.3, pulso: [22, 38], voz: 0.33, espejo: 1 / 7, radio: 3 }; // qué tan seguido se deja ver cada evidencia
+CFG.emfP = 0; CFG.cam.p = 0; CFG.esp.p = 0; CFG.esp.fog = 0; CFG.uv.p = 0.5; CFG.uv.re = 40;
 const AGE = { nachito: 'niño', chaneque: 'niño', llorona: 'joven', matla: 'joven', xtabay: 'joven', planchada: 'adulta', mulata: 'adulta', cihuateteo: 'joven', bruja: 'vieja', tlahuel: 'vieja', pena: 'adulto', cucuy: 'viejo', guardian: 'viejo', nahual: 'adulto', demonio: 'viejo', chocarrero: 'adulto', malaire: 'viejo', charro: 'adulto', aparecido: 'adulto', yohual: 'viejo', cadejo: 'viejo', uaychivo: 'viejo' };
 // cuánto asusta cada suceso de la casona a quien lo nota
 const CAS_SAN = { ambiente: 1, pasos: 2, sombra: 3, sombralag: 2, puerta: 2, serenata: 2, zaguan: 2, foto: 3, cadaver: 4, telefono: 3, tv: 3, tvcam: 4, barras: 2, radio: 3, reconectando: 2, clima: 2, rezando: 4, ofrenda: 3, pasillo: 4, senuelo: 2, doble: 3, eco: 3, estatua: 2, ecoya: 3 };
@@ -55,8 +55,8 @@ toolTick = function (w, dt) {
   w.emfSrc = w.emfSrc.filter(s => s.until > w.t);
   for (const it of w.items) {
     const p = itemPos(w, it); if (!p) continue;
-    if (it.kind === 'emf') { let lv = 1; for (const s of w.emfSrc) if (s.f === p.f && d2(s, p) <= 2.2) lv = Math.max(lv, s.lvl);
-      const held = it.holder && it.holder.alive && it.holder.slots[it.holder.hand] === it ? it.holder : null;
+    if (it.kind === 'emf') { let lv = 1; for (const s of w.emfSrc) if (s.f === p.f && d2(s, p) <= CFG.ev.radio) lv = Math.max(lv, s.lvl);
+      const held = it.holder && it.holder.alive ? it.holder : null; // trabaja en cualquier ranura, no solo en la mano
       if (lv === 5 && it.emfLvl !== 5) w.ev('emf', Object.assign({ lvl: 5 }, p)); it.emfLvl = lv; it.emfUntil = w.t + 0.3;
       if (lv === 5) observe(w, 'LU', held || witnessOf(w, p, 6), 'EMF 5'); }
   }
@@ -115,9 +115,10 @@ function camTick(w, dt) {
 // ---------- Espejo: como un libro, el ánima tira un dado cerca de él (1 entre 20) ----------
 function espejoTick(w, dt) {
   const g = w.g; if (g.state !== 'libre' || w.phase !== 'night') return;
-  for (const it of w.items) if (it.kind === 'espejo' && !it.holder && w.t >= (it.markUntil || 0) && it.f === g.f && d2(it, g) < 5) {
-    it.diceT = (it.diceT || 0) + dt; if (it.diceT < 8) continue; it.diceT = 0;
-    if (g.def.ev.includes('ES') && Math.random() < CFG.ev.espejo) { it.markUntil = Infinity; w.ev('espejo', { f: it.f, x: it.x, y: it.y }); ghostEvent(w, g, 'espejo'); }
+  for (const it of w.items) if (it.kind === 'espejo' && !it.holder && w.t >= (it.markUntil || 0) && it.f === g.f && (d2(it, g) < 5 || roomAt(it.f, it.x, it.y) === roomOf(g))) {
+    it.diceT = (it.diceT || 0) + dt; if (it.diceT < 8) continue; it.diceT = 0; it.diceN = (it.diceN || 0) + 1;
+    // cada intento fallido hace más probable el siguiente: si existe, tarde o temprano se ve
+    if (g.def.ev.includes('ES') && Math.random() < CFG.ev.espejo * it.diceN) { it.markUntil = Infinity; w.ev('espejo', { f: it.f, x: it.x, y: it.y }); ghostEvent(w, g, 'espejo'); }
   }
 }
 
