@@ -5999,6 +5999,7 @@ function menu() {
     ${menuOpt.role === 'inv' ? `<label>Tu personaje</label><div class="seg chars" data-name="char">${NAMES.map(n => `<button data-v="${n[2]}" class="${menuOpt.char === n[2] ? 'on' : ''}" title="${CHARS[n[2]].rol || 'Investigador'}"><img src="${charImg(n[2])}" alt="">${n[0]}<small>${CHARS[n[2]].rol || 'investigador'}</small></button>`).join('')}</div>` : ''}
     ${extras ? `<label class="chk"><input type="checkbox" id="cursedOn" ${menuOpt.cursed !== 'none' ? 'checked' : ''}> Objetos malditos <small>(experimental)</small></label>${menuOpt.cursed !== 'none' ? seg('cursed', [['random', 'Uno al azar'], ...CURSED.map(k => [k, ITEMS[k].n])], menuOpt.cursed) : ''}` : ''}
     ${menuOpt.role === 'inv' ? `<label>Cámara</label>${seg('cam', [['hombro', 'Sobre el hombro'], ['fp', 'Primera persona']], menuOpt.cam)}` : ''}
+    ${menuOpt.role === 'inv' ? `<label>Tu voz</label><div class="seg"><button id="vozBtn" class="${VOICE.on ? 'on' : ''}">${VOICE.on ? '🎙 La casona te escucha' : '🎙 Prestarle tu voz a la casona'}</button></div><p class="small">Repite frases tuyas, deformadas, durante la noche. Jugando solo no salen de tu navegador; en línea las oyen los de tu sala.</p>` : ''}
     <label>Investigadores ${menuOpt.role === 'inv' ? '(tú incluido)' : ''}</label>${seg('nInv', [[1, '1 · Duelo'], [2, '2'], [3, '3'], [4, '4']], menuOpt.nInv)}
     ${camp ? '' : `<label>Ánima ${menuOpt.role === 'inv' ? '(al azar es un misterio)' : ''}</label>${seg('ghost', [['random', 'Al azar'], ...GHOSTS.map(G => [G.id, G.n.replace('El Guardián del Entierro', 'Guardián').replace('Espíritu ', '')])], menuOpt.ghost)}
     <label>Duración de la noche</label>${seg('night', [[480, '8 min'], [600, '10 min'], [720, '12 min']], menuOpt.night)}
@@ -6007,7 +6008,7 @@ function menu() {
     <label>Dificultad</label>${seg('diff', [['facil', 'Fácil'], ['normal', 'Normal'], ['pesadilla', 'Pesadilla']], menuOpt.diff)}
     <label>Calidad gráfica</label>${seg('quality', [['auto','Automática'], ['low','Ligera'], ['balanced','Equilibrada'], ['high','Alta']], NDAVisualQuality.preference)}
     <label>Consejos en pantalla</label>${seg('tips', [['si', 'Sí'], ['no', 'No'], ['reset', 'Volver a mostrarlos']], menuOpt.tips)}`;
-  $('#opts').querySelectorAll('.seg button').forEach(b => b.onclick = () => { const n = b.parentElement.dataset.name;if(n==='quality'){NDAVisualQuality.select(b.dataset.v);NDAVisualQuality.apply(renderer,flash);menu();return;} menuOpt[n] = ['nInv', 'night'].includes(n) ? +b.dataset.v : b.dataset.v; if (n === 'tips' && b.dataset.v === 'reset') { fb.tips.clear(); try { localStorage.removeItem('nda_tips'); } catch (e) {} menuOpt.tips = 'si'; } menu(); });
+  $('#opts').querySelectorAll('.seg[data-name] button').forEach(b => b.onclick = () => { const n = b.parentElement.dataset.name;if(n==='quality'){NDAVisualQuality.select(b.dataset.v);NDAVisualQuality.apply(renderer,flash);menu();return;} menuOpt[n] = ['nInv', 'night'].includes(n) ? +b.dataset.v : b.dataset.v; if (n === 'tips' && b.dataset.v === 'reset') { fb.tips.clear(); try { localStorage.removeItem('nda_tips'); } catch (e) {} menuOpt.tips = 'si'; } menu(); });
   $('#catalog').innerHTML = `<table><thead><tr><th>Ánima</th><th>Visión cerca / lejos · oído</th><th>Velocidad · caza → tope</th><th>Caza cuando</th><th>Pasiva</th><th>Habilidad</th><th>Sello</th><th>Espanto</th></tr></thead><tbody>` +
     GHOSTS.map(G => `<tr><td><b>${G.n}</b><small>${G.ev.map(k => EV[k].n).join(' · ')}</small></td><td>${G.id === 'cucuy' ? 'oscuro 6/16, luz 3/4' : G.id === 'guardian' ? 'en su cuarto 8/20, fuera 3/6' : `${G.near} / ${G.farMin ? G.farMin + '–' : ''}${G.far} m`} · ${G.hear} m</td><td>${G.id === 'guardian' ? '1,8 / 2,6' : G.speed} · ${G.huntStart} → ${G.top}</td><td>${huntRuleTxt(G)}</td><td>${G.passive ? `<b>${G.passive.n}</b><small>${G.passive.d}</small>` : '—'}</td><td>${G.special ? `<b>${G.special.n}</b><small>${G.special.d}</small>` : '—'}</td><td>${G.sello.n}<small>se confunde con: ${G.sello.parecido}</small></td><td><b>${G.espanto.n}</b><small>${G.espanto.d}</small></td></tr>`).join('') + '</tbody></table>';
 }
@@ -6862,6 +6863,238 @@ updateScene = function (t, dt) {
 window.__onClip = (c, who) => { if (!w || !w.bitacora) return; const P = who === null || who === undefined ? w.invs[ME] : w.invs[who]; blog(w, 'equipo', `🎙 Se guardó una frase de ${P ? P.name : 'ti'} (${c.tag}, ${(c.d.length / (c.sr || 22050)).toFixed(1)} s)`, P, P && P.id); };
 window.__casM = () => casMeshes;
 window.__casa3dpix = () => casa3d.pix;
+
+// ================= v2.0 · Acústica de la casona: el sonido sigue tu mirada, los muros lo apagan y los cuartos resuenan =================
+// Cada sonido con lugar pasa por aquí: fuente → muros (filtro y volumen) → HRTF → salida, y una parte va al eco del cuarto donde estás.
+const ACU = { live: [], send: null, rooms: null, t: 0, zone: '', lastVoice: -99 };
+const ACU_ROOMS = { // segundos de cola, brillo y rebotes sueltos de cada tipo de espacio
+  cuarto: { len: 0.7, damp: 5.5, taps: [] },
+  sala: { len: 1.7, damp: 3.2, taps: [0.031, 0.047] },
+  patio: { len: 2.8, damp: 2.0, taps: [0.09, 0.17, 0.26, 0.38] },
+};
+function acuImpulse(ctx, R, short) {
+  const len = R.len * (short ? 0.6 : 1), n = Math.ceil(len * ctx.sampleRate), b = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let lp = 0;
+    for (let i = 0; i < n; i++) { const t = i / n, k = 0.55 * Math.exp(-t * R.damp * 0.7) + 0.04; lp += ((Math.random() * 2 - 1) - lp) * k; d[i] = lp * Math.exp(-t * 6.2) * Math.min(1, i / (0.004 * ctx.sampleRate)); }
+    for (const s of R.taps) { const i0 = Math.floor((s + c * 0.004) * ctx.sampleRate); for (let j = 0; j < 90 && i0 + j < n; j++) d[i0 + j] += (Math.random() * 2 - 1) * 0.55 * (1 - j / 90) * (1 - s); } }
+  return b;
+}
+const _initAudioA = initAudio;
+initAudio = function () {
+  _initAudioA(); if (!audio || !audio.ctx || ACU.send) return; const ctx = audio.ctx, short = !NDAVisualQuality.current().detail;
+  ACU.send = ctx.createGain(); ACU.rooms = {};
+  for (const k in ACU_ROOMS) { const cv = ctx.createConvolver(), g = ctx.createGain(); cv.buffer = acuImpulse(ctx, ACU_ROOMS[k], short); g.gain.value = 0; ACU.send.connect(cv).connect(g).connect(audio.master); ACU.rooms[k] = g; }
+  window.__out = p => out(p);
+};
+// ¿en qué tipo de espacio está quien escucha?
+function acuZone(V) {
+  if (!V || (V.f === 0 && V.y >= 39)) return ''; const r = roomAt(V.f, V.x, V.y); if (r < 0) return 'patio'; const id = ROOMS[V.f][r].id;
+  if (isHall(V.f, r) || ['patio', 'traspatio', 'galeria', 'escalera', 'rellano', 'vacio'].includes(id)) return 'patio';
+  return ['capilla', 'zaguan', 'salon', 'musica', 'desvan', 'coro'].includes(id) || ROOM_TILES[V.f][r].length > 100 ? 'sala' : 'cuarto';
+}
+// cuánto estorba la casa entre dos puntos: 0 a la vista, 1 un muro, 2 o más casi apagado
+function acuBlock(V, p) {
+  if (!V || !w || p.f === undefined) return 0; const d = Math.hypot(p.x - V.x, p.y - V.y);
+  if (V.f !== p.f) return acuZone(V) === 'patio' && acuZone(p) === 'patio' ? 0.8 : 2.2; // por el patio y la galería sí sube
+  if (d < 0.6 || los(V.f, V.x, V.y, p.x, p.y, 1.55, 1.3, w)) return 0;
+  let walls = 0, doors = 0, inWall = false, last = null; const n = Math.ceil(d * 3);
+  for (let i = 1; i < n; i++) { const x = V.x + (p.x - V.x) * i / n, y = V.y + (p.y - V.y) * i / n, dr = w.doorTile.get(V.f * FL + (y | 0) * W + (x | 0)), wall = tileAt(V.f, x, y) === T.WALL;
+    if (dr && dr !== last && dr.closed) doors++; last = dr || last; if (wall && !inWall) walls++; inWall = wall; }
+  if (walls && pathLen(w, V, p) < d * 1.5 + 3) walls = 0.8 + 0.3 * (walls - 1); // da la vuelta por una puerta cercana
+  return walls + doors * 0.7;
+}
+const acuFreq = b => Math.max(260, 18000 * Math.exp(-b * 1.9)), acuGain = b => 1 / (1 + b * 0.55);
+const acuSendLevel = (V, p) => { const d = V ? Math.hypot(p.x - V.x, p.y - V.y) + (V.f !== p.f ? 6 : 0) : 0; return (0.22 + 0.5 * Math.min(1, d / 14)) / (1 + d / 20); };
+function acuRoute(pos, o) {
+  const ctx = audio.ctx, inp = ctx.createGain(), wet = ctx.createGain(); wet.connect(ACU.send);
+  if (pos.self) { inp.connect(audio.master); wet.gain.value = 0.3; inp.connect(wet); return inp; } // tus propios pasos: solo eco
+  const V = viewer(), b = acuBlock(V, pos) * (o.block === undefined ? 1 : o.block), lp = ctx.createBiquadFilter(), g = ctx.createGain(), pan = ctx.createPanner();
+  lp.type = 'lowpass'; lp.Q.value = 0.3; lp.frequency.value = acuFreq(b); g.gain.value = acuGain(b); wet.gain.value = acuSendLevel(V, pos) * (o.wet || 1);
+  pan.panningModel = 'HRTF'; pan.distanceModel = 'inverse'; pan.refDistance = o.ref; pan.maxDistance = o.max; pan.rolloffFactor = o.roll;
+  const y = pos.f * FH + 1.2; if (pan.positionX) { pan.positionX.value = pos.x; pan.positionY.value = y; pan.positionZ.value = pos.y; } else pan.setPosition(pos.x, y, pos.y);
+  inp.connect(lp).connect(g); g.connect(pan).connect(audio.master); g.connect(wet);
+  ACU.live.push({ pos, o, lp, g, wet, until: ctx.currentTime + 12 }); if (ACU.live.length > 40) ACU.live.shift();
+  return inp;
+}
+const _outA = out, _outFarA = outFar;
+out = function (pos) { return pos && ACU.send ? acuRoute(pos, { ref: 2, max: 40, roll: 1.2 }) : _outA(pos); };
+outFar = function (pos) { return pos && ACU.send ? acuRoute(pos, { ref: 7, max: 80, roll: 0.45, block: 0.6, wet: 1.4 }) : _outFarA(pos); };
+// los sonidos largos (radio, teléfono) cambian si caminas o alguien cierra la puerta
+function acuTick() {
+  if (!audio || !ACU.send || !w) return; const now = audio.ctx.currentTime; if (now - ACU.t < 0.2) return; ACU.t = now; const V = viewer(); if (!V) return;
+  const z = acuZone(V); if (z !== ACU.zone) { ACU.zone = z; const mix = { cuarto: 0.55, sala: 0.8, patio: 0.7 }; for (const k in ACU.rooms) ACU.rooms[k].gain.setTargetAtTime(k === z ? mix[k] : 0, now, 0.25); }
+  ACU.live = ACU.live.filter(s => s.until > now);
+  for (const s of ACU.live) { const b = acuBlock(V, s.pos) * (s.o.block === undefined ? 1 : s.o.block); s.lp.frequency.setTargetAtTime(acuFreq(b), now, 0.12); s.g.gain.setTargetAtTime(acuGain(b), now, 0.12); s.wet.gain.setTargetAtTime(acuSendLevel(V, s.pos) * (s.o.wet || 1), now, 0.12); }
+}
+// izquierda y derecha siguen a la cámara (antes el oído miraba siempre al norte)
+const _updateListenerA = updateListener, acuDir = new THREE.Vector3();
+updateListener = function () {
+  _updateListenerA(); if (!audio || !viewer()) return; const L = audio.ctx.listener; camera.getWorldDirection(acuDir); const n = Math.hypot(acuDir.x, acuDir.z) || 1, x = acuDir.x / n, z = acuDir.z / n;
+  if (L.forwardX) { L.forwardX.value = x; L.forwardZ.value = z; } else L.setOrientation(x, 0, z, 0, 1, 0);
+  acuTick();
+};
+// tus pasos resuenan según el cuarto
+const _footstepA = footstep;
+footstep = function (i, speed, self) { if (!self || !ACU.send) return _footstepA(i, speed, self); const S0 = S; S = (k, p, o) => S0(k, p || { self: true, f: i.f, x: i.x, y: i.y }, o); try { _footstepA(i, speed, self); } finally { S = S0; } };
+
+// las voces de tus compañeros también cruzan muros y resuenan
+const _attachA = VOICE.attach, _updateA = VOICE.update;
+VOICE.attach = function (id, s) { _attachA.call(this, id, s); const e = this.calls.get(id); if (e && e.g && ACU.send) e.g.connect(ACU.send); };
+VOICE.update = function (world, me, yaw) { _updateA.call(this, world, me, yaw); if (!me || !this.calls.size || !ACU.send) return; const now = this.ac().currentTime;
+  for (const [id, e] of this.calls) { const o = e.g && world.invs.find(i => i.peer === id); if (o && o.alive === me.alive) e.lp.frequency.setTargetAtTime(Math.min(12000, acuFreq(acuBlock(me, o))), now, 0.1); } };
+
+// ---------- tu voz en los sucesos ----------
+// La casona usa frases que dijeron ustedes y las deforma según lo que pasa. No es evidencia: es la casa jugando.
+// Sin micrófono suena una grabación en su lugar.
+const VOZ_SUCESO = {
+  hunt: { modo: 'reves', sin: ['r_growly', 'r_riser'], vol: 1.1, siempre: true }, manifest: { modo: 'susurro', sin: ['breath1', 'breath2'], vol: 0.9 },
+  hora: { modo: 'coro', sin: ['choir'], vol: 1, siempre: true }, death: { modo: 'eco', sin: ['r_echo'], vol: 1, siempre: true, suya: true },
+  pasillo: { modo: 'eco', sin: ['r_echo'], vol: 1 }, bucle: { modo: 'eco', sin: ['r_echo'], vol: 1 }, rezando: { modo: 'rezo', sin: ['choir'], vol: 0.9 },
+  sombra: { modo: 'susurro', sin: ['r_breath'], vol: 1 }, cadaver: { modo: 'eco', sin: ['r_echo'], vol: 0.8 }, puerta: { modo: 'susurro', sin: ['breath1'], vol: 0.8 }, ofrenda: { modo: 'rezo', sin: ['choir'], vol: 0.7 },
+};
+function vozBuffer(clip, modo) { // copia pareja de volumen, ya deformada
+  const a = audio.ctx, x = clip.d || clip, sr = clip.sr || VOICE.sr, b = a.createBuffer(1, x.length, sr), d = b.getChannelData(0); let pk = 0.01; for (let i = 0; i < x.length; i++) pk = Math.max(pk, Math.abs(x[i]));
+  if (modo === 'reves') for (let i = 0; i < d.length; i++) d[i] = x[d.length - 1 - i] / pk;
+  else if (modo === 'susurro') { let e = 0; const k = 1 / (0.012 * sr); for (let i = 0; i < d.length; i++) { e += (Math.abs(x[i]) / pk - e) * k; d[i] = (Math.random() * 2 - 1) * Math.min(1, e * 2.6); } } // ruido con el ritmo de tu frase
+  else for (let i = 0; i < d.length; i++) d[i] = x[i] / pk;
+  const f = Math.min(d.length >> 1, Math.floor(sr * 0.02)); for (let i = 0; i < f; i++) { d[i] *= i / f; d[d.length - 1 - i] *= i / f; } return b;
+}
+function vozPool(who) { const all = VOICE.clips.concat(...Object.values(VOICE.byInv || {})); const own = who === undefined ? [] : who === ME ? VOICE.clips : (VOICE.byInv || {})[who] || []; return own.length ? own : all; }
+function vozSuceso(k, pos, who) {
+  const V = VOZ_SUCESO[k]; if (!V || !audio || audio.muted || !ACU.send) return false; const now = audio.ctx.currentTime;
+  if (!V.siempre && now - ACU.lastVoice < 14) return false; ACU.lastVoice = now;
+  const pool = vozPool(V.suya ? who : undefined); if (!pool.length) { S(V.sin, pos, { vol: V.vol * 0.7, rate: 0.85, vary: 0.1 }); return false; }
+  const play = (clip, rate, delay, vol, p, lp, hp) => { const a = audio.ctx, s = a.createBufferSource(), f = a.createBiquadFilter(), h = a.createBiquadFilter(), g = a.createGain(); s.buffer = vozBuffer(clip, V.modo); s.playbackRate.value = rate;
+    f.type = 'lowpass'; f.frequency.value = lp; h.type = 'highpass'; h.frequency.value = hp; g.gain.value = vol * V.vol * VOL.voz; s.connect(h).connect(f).connect(g).connect(out(p)); if (p) { const e = a.createGain(); e.gain.value = 0.35; g.connect(e).connect(ACU.send); } s.start(now + delay); };
+  const c = pick(pool), away = (d, a) => pos ? { f: pos.f, x: pos.x + Math.cos(a) * d, y: pos.y + Math.sin(a) * d } : null, ang = Math.random() * 6.28;
+  if (V.modo === 'reves') play(c, 0.68, 0.25, 1, pos, 2200, 120);
+  else if (V.modo === 'susurro') play(c, 0.9, 0.15, 0.8, pos, 7000, 900);
+  else if (V.modo === 'eco') for (let j = 0; j < 4; j++) play(c, 1 - j * 0.05, 0.2 + j * 0.62, 0.85 / (1 + j * 0.8), away(j * 3, ang), 3200 / (1 + j * 0.6), 250);
+  else if (V.modo === 'rezo') for (let j = 0; j < 5; j++) play(pick(pool), 0.8 + (j % 2) * 0.05, 0.2 + j * 0.85, 0.5, away(0.6, j * 1.3), 1100, 180);
+  else if (V.modo === 'coro') for (let j = 0; j < 7; j++) play(pick(pool), 0.6 + Math.random() * 0.35, j * 0.4, 0.6, away(5, j * 0.9), 2400, 150);
+  return true;
+}
+const _playEventsA = playEvents;
+playEvents = function () {
+  if (w && audio && !audio.muted) { const V = viewer();
+    for (const e of w.events) { const p = e.f !== undefined ? { f: e.f, x: e.x, y: e.y } : V ? { f: V.f, x: V.x + 1, y: V.y + 1 } : null; if (!p) continue;
+      if (e.type === 'hunt') vozSuceso('hunt', { f: w.g.f, x: w.g.x, y: w.g.y }); else if (e.type === 'cas') { if (V && e.who === V.id && !e.k.startsWith('estatua')) vozSuceso(e.k, p); }
+      else if (VOZ_SUCESO[e.type]) vozSuceso(e.type, p, e.who); } }
+  _playEventsA();
+};
+// el micrófono también sirve jugando solo: la casona aprende tu voz
+document.addEventListener('click', async e => { if (!e.target.closest || !e.target.closest('#vozBtn')) return; if (!VOICE.on) await $('#onMic').onclick(); menu(); });
+// el patio trae los grillos de afuera
+const _sndAmbienceA = sndAmbience;
+sndAmbience = function () { _sndAmbienceA(); const V = viewer(); if (audio && V && running && acuZone(V) === 'patio') sndLoop('amb_out', V.f === 0 ? 0.16 : 0.1); };
+window.__acu = { ACU, acuBlock, acuZone, vozSuceso };
+
+// ================= v2.0 · Ambiente: luz con volumen, polvo en el haz, brasas, pétalos y muros con textura =================
+// Se conserva el estilo de aristas duras: el grano son cuadros gruesos y las partículas, rombos. En calidad ligera va lo mínimo.
+const AMB_COL = { luna: 0x8ea6ff, foco: 0xffcb90, caza: 0xff3a24, noche: 0x0a0c20 };
+let ambi = null;
+const AMB_CAPS = () => { const d = NDAVisualQuality.current(); return !d.detail ? { polvo: 130, petalos: 40, bruma: 0, conos: false, luna: false } : { polvo: d.dpr >= 2 ? 620 : 420, petalos: 110, bruma: 9, conos: true, luna: true }; };
+
+// ---------- grano, mugre y sombra de rincón en muros y muebles (sin imágenes: se calcula por posición) ----------
+const AMB_NOISE = `
+float aH(vec3 p){p=fract(p*vec3(.1031,.1130,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+float aN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(aH(i),aH(i+vec3(1,0,0)),f.x),mix(aH(i+vec3(0,1,0)),aH(i+vec3(1,1,0)),f.x),f.y),mix(mix(aH(i+vec3(0,0,1)),aH(i+vec3(1,0,1)),f.x),mix(aH(i+vec3(0,1,1)),aH(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
+function ambGrime(m) {
+  if (!m || m.userData.grano || !m.isMeshStandardMaterial) return; m.userData.grano = true;
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAmbW;').replace('#include <project_vertex>', '#include <project_vertex>\nvAmbW=(modelMatrix*vec4(transformed,1.)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAmbW;' + AMB_NOISE).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{ vec3 gN=normalize(cross(dFdx(vAmbW),dFdy(vAmbW))); float vert=1.-smoothstep(.35,.7,abs(gN.y)), hy=mod(vAmbW.y+.002,${FH.toFixed(2)});
+  vec3 q=floor((vAmbW+gN*.01)*14.)/14.;                              // cuadros de 7 cm: se ve pintado a mano, no fotográfico
+  float grano=aH(q*57.), mancha=aN(vAmbW*.9+3.), veta=aN(q*vec3(3.2,.7,3.2));
+  float k=mix(.90,1.08,grano)*mix(.72,1.12,smoothstep(.2,.8,mancha))*mix(.93,1.05,veta);
+  float bajo=1.-smoothstep(0.,.75,hy), alto=smoothstep(${(FH - 0.9).toFixed(2)},${FH.toFixed(2)},hy);
+  k*=1.-vert*(.38*bajo+.30*alto);                                    // la mugre sube del piso y baja de las vigas
+  float hum=vert*smoothstep(.62,.8,aN(vec3(vAmbW.x*.35,vAmbW.y*.18,vAmbW.z*.35)+9.))*.35; // salitre
+  diffuseColor.rgb=mix(diffuseColor.rgb*k,vec3(.30,.29,.27),hum*.5); }`); };
+  m.customProgramCacheKey = () => 'nda-grano'; m.needsUpdate = true;
+}
+
+// ---------- texturas y materiales de luz ----------
+function ambGlowTex() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 1, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.42)'); g.addColorStop(0.6, 'rgba(255,255,255,.09)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
+const ambCone = (color, power) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uC: { value: new THREE.Color(color) }, uP: { value: power } },
+  vertexShader: 'varying float vD;varying vec3 vN,vV;void main(){vD=1.-uv.y;vec4 p=modelViewMatrix*vec4(position,1.);vN=normalMatrix*normal;vV=-p.xyz;gl_Position=projectionMatrix*p;}',
+  fragmentShader: 'uniform vec3 uC;uniform float uP;varying float vD;varying vec3 vN,vV;void main(){float e=abs(dot(normalize(vN),normalize(vV)));float a=pow(e,1.6)*pow(1.-vD,1.5)*smoothstep(0.,.06,vD)*uP;gl_FragColor=vec4(uC*a,1.);}' });
+// cono con la punta en el origen, abierto hacia +Z y de largo 1
+function ambConeGeo(rad, seg) { const g = new THREE.CylinderGeometry(0.004, rad, 1, seg, 1, true); g.translate(0, -0.5, 0); g.rotateX(-Math.PI / 2); return g; }
+
+const AMB_DUST_VS = `uniform float uT,uCaza,uDpr;uniform vec3 uCam,uFp,uFd;uniform float uFc,uFi;uniform vec4 uL[4];attribute float aS;varying vec3 vC;
+void main(){vec3 box=vec3(13.,4.2,13.);vec3 dr=vec3(sin(uT*.21+aS*40.)*.5,-uT*.045+sin(uT*.5+aS*23.)*.10,cos(uT*.17+aS*31.)*.5);if(uCaza>.5)dr.y=uT*.5*(.5+aS);
+vec3 p=mod(position*box+dr-uCam+box*.5,box)-box*.5+uCam;vec3 d=p-uFp;float l=length(d);float c=dot(d/max(l,.001),uFd);
+float b=uFi*smoothstep(uFc,uFc+.05,c)*(1.-smoothstep(1.,11.,l))*smoothstep(.25,.9,l)*1.1;vec3 col=vec3(1.,.90,.70)*b;
+for(int i=0;i<4;i++){float q=uL[i].w*(1.-smoothstep(.4,5.5,distance(p,uL[i].xyz)));col+=vec3(1.,.72,.40)*q*.42;}
+if(uCaza>.5&&aS>.55)col+=vec3(1.,.20,.06)*(.45+.4*sin(uT*9.+aS*80.));
+vec4 mv=viewMatrix*vec4(p,1.);col*=smoothstep(.35,1.1,-mv.z)*(1.-smoothstep(6.,9.,-mv.z)*.6);vC=col;gl_Position=projectionMatrix*mv;float m=max(col.r,col.b);gl_PointSize=m<.02?0.:uDpr*(.55+aS*.9)*17./max(.6,-mv.z);if(m<.02)gl_Position=vec4(2.,2.,2.,1.);}`;
+const AMB_DUST_FS = 'varying vec3 vC;void main(){vec2 q=abs(gl_PointCoord-.5);if(q.x+q.y>.5)discard;gl_FragColor=vec4(vC*.62,1.);}';
+const AMB_EMBER_VS = `uniform float uT,uDpr;attribute vec4 aE;varying float vA;void main(){float k=fract(uT*(.22+aE.w*.2)+aE.x);vec3 p=position+vec3(sin(k*6.+aE.y*9.)*.07*k,k*(.35+aE.w*.5),cos(k*5.+aE.z*9.)*.07*k);vec4 mv=viewMatrix*vec4(p,1.);vA=(1.-k)*smoothstep(0.,.1,k);gl_Position=projectionMatrix*mv;gl_PointSize=uDpr*(1.-k*.6)*13./max(.5,-mv.z);}`;
+const AMB_EMBER_FS = 'varying float vA;void main(){vec2 q=abs(gl_PointCoord-.5);if(q.x+q.y>.5)discard;gl_FragColor=vec4(vec3(1.,.50,.14)*vA,1.);}';
+const AMB_PETAL_VS = `uniform float uT;uniform vec4 uR;uniform float uTop;attribute vec4 aP;varying vec3 vC;varying float vF;
+mat3 rx(float a){float c=cos(a),s=sin(a);return mat3(1,0,0,0,c,s,0,-s,c);}mat3 ry(float a){float c=cos(a),s=sin(a);return mat3(c,0,-s,0,1,0,s,0,c);}
+void main(){float v=.22+aP.w*.22,h=uTop-mod(uT*v+aP.y*uTop*3.,uTop*1.35);float suelo=step(h,.03);h=max(h,.03);float t=suelo>.5?aP.x*50.:uT*(.8+aP.w)+aP.x*50.;
+vec3 q=ry(t)*rx(suelo>.5?0.:t*1.3)*position;vec3 c=vec3(uR.x+aP.x*uR.z,h,uR.y+aP.z*uR.w);if(suelo<.5)c.xz+=vec2(sin(uT*.7+aP.y*30.),cos(uT*.6+aP.x*30.))*.45;
+vC=mix(vec3(1.,.42,.05),vec3(1.,.66,.12),aP.w);if(aP.y>.86)vC=vec3(.80,.12,.42);vec4 mv=viewMatrix*vec4(q+c,1.);vF=1.-smoothstep(16.,34.,-mv.z);gl_Position=projectionMatrix*mv;}`;
+const AMB_PETAL_FS = 'varying vec3 vC;varying float vF;uniform float uB;void main(){gl_FragColor=vec4(vC*uB*vF,1.);}';
+
+// ---------- armar la escena ----------
+const _buildHouseAmb = buildHouse;
+buildHouse = function () {
+  _buildHouseAmb(); const cap = AMB_CAPS(), G = new THREE.Group(); scene.add(G); ambi = { G, cap, dust: null, lamps: [], halos: [], t: 0 };
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.35;
+  scene.background.setHex(AMB_COL.noche); scene.fog.color.setHex(AMB_COL.noche);
+  const seen = new Set(); if (cap.conos) floorGroups.forEach(g => g.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.vertexColors && !seen.has(o.material)) { seen.add(o.material); ambGrime(o.material); } }));
+  const glow = ambi.glow = ambGlowTex(), dpr = renderer.getPixelRatio() * renderer.domElement.clientHeight / 620 || 1, noCull = m => { m.frustumCulled = false; G.add(m); return m; };
+  { // polvo: solo se ve donde le da la luz
+    const n = cap.polvo, p = new Float32Array(n * 3).map(() => Math.random()), s = new Float32Array(n).map(() => Math.random()), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aS', new THREE.BufferAttribute(s, 1));
+    ambi.dust = noCull(new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: AMB_DUST_VS, fragmentShader: AMB_DUST_FS,
+      uniforms: { uT: { value: 0 }, uCaza: { value: 0 }, uDpr: { value: dpr }, uCam: { value: new THREE.Vector3() }, uFp: { value: new THREE.Vector3() }, uFd: { value: new THREE.Vector3(0, 0, 1) }, uFc: { value: Math.cos(0.5) }, uFi: { value: 0 }, uL: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) } } }))); }
+  { // brasas y resplandor de las velas
+    const pos = []; candleMeshes.forEach(c => { const cg = c.flame.parent; if (cg.visible) pos.push([cg.position.x, c.f * FH + cg.position.y + 0.36, cg.position.z, c.f]); }); const a = w.altarSurface; for (let k = 0; k < 4; k++) pos.push([a.x - 0.27 + k * 0.18, a.f * FH + a.h + 0.4, a.y + 0.12, a.f]);
+    ambi.velas = pos; const per = cap.conos ? 5 : 2, n = pos.length * per, p = new Float32Array(n * 3), e = new Float32Array(n * 4).map(() => Math.random()); for (let i = 0; i < n; i++) p.set(pos[Math.floor(i / per)].slice(0, 3), i * 3);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aE', new THREE.BufferAttribute(e, 4));
+    ambi.ember = noCull(new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: AMB_EMBER_VS, fragmentShader: AMB_EMBER_FS, uniforms: { uT: { value: 0 }, uDpr: { value: dpr } } })));
+    ambi.velaGlow = pos.map(q => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xff9a3c, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); s.position.set(q[0], q[1], q[2]); s.scale.setScalar(0.9); s.userData.f = q[3]; G.add(s); return s; }); }
+  { // pétalos de cempasúchil que caen en el patio y se quedan en el piso
+    const r = ROOMS[0][RID[0].patio].r, n = cap.petalos, g = new THREE.InstancedBufferGeometry(), a = 0.055; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-a, 0, 0, 0, 0.01, a * 1.5, a, 0, 0, -a, 0, 0, a, 0, 0, 0, 0.01, -a * 0.9]), 3)); g.setAttribute('aP', new THREE.InstancedBufferAttribute(new Float32Array(n * 4).map(() => Math.random()), 4)); g.instanceCount = n;
+    ambi.petal = noCull(new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: AMB_PETAL_VS, fragmentShader: AMB_PETAL_FS, uniforms: { uT: { value: 0 }, uB: { value: 0.4 }, uTop: { value: 8 }, uR: { value: new THREE.Vector4(r[0] + 0.5, r[1] + 0.5, r[2] - r[0], r[3] - r[1]) } } }))); 
+    if (cap.luna) { const c = [(r[0] + r[2] + 1) / 2, (r[1] + r[3] + 1) / 2], half = Math.min(r[2] - r[0], r[3] - r[1]) / 2;
+      const L = ambi.moon = new THREE.SpotLight(AMB_COL.luna, 95, 34, Math.atan(half / 17), 0.55, 1); L.position.set(c[0] + 2, 17, c[1] - 2); L.target.position.set(c[0], 0, c[1]); G.add(L, L.target);
+      const shaft = new THREE.Mesh(ambConeGeo(Math.min(half * 0.95, 5.5), 20), ambCone(AMB_COL.luna, 0.085)); shaft.scale.set(1, 1, 17); shaft.position.copy(L.position); shaft.lookAt(c[0], 0, c[1]); ambi.shaft = noCull(shaft);
+      ambi.mist = Array.from({ length: cap.bruma }, (_, k) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0x7f8fc8, transparent: true, opacity: 0.075, depthWrite: false, fog: false })); s.scale.set(7, 2.6, 1); s.userData = { x: r[0] + Math.random() * (r[2] - r[0]), z: r[1] + Math.random() * (r[3] - r[1]), k }; if (k > 5) Object.assign(s.userData, { x: 14 + Math.random() * 18, z: 44 + Math.random() * 8 }); G.add(s); return s; }); } }
+  { // cielo: estrellas y luna
+    const n = 260, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, h = 0.12 + Math.random() * 1.3; p.set([Math.cos(a) * Math.cos(h) * 150, Math.sin(h) * 150, Math.sin(a) * Math.cos(h) * 150], i * 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    ambi.sky = new THREE.Group(); G.add(ambi.sky); const st = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xb8c4ff, size: 1.7, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.8 })); st.frustumCulled = false; ambi.sky.add(st);
+    const mo = new THREE.Mesh(new THREE.CircleGeometry(6, 9), new THREE.MeshBasicMaterial({ color: 0xf6efd8, fog: false })), halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0x9fb0ff, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); mo.position.set(40, 92, -95); mo.lookAt(0, 0, 0); halo.position.copy(mo.position); halo.scale.setScalar(52); ambi.sky.add(halo, mo); }
+  // resplandor y cono de cada foco prendido
+  ambi.halos = roomLights.map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: AMB_COL.foco, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending })); s.scale.setScalar(1.9); s.visible = false; G.add(s); let c = null; if (cap.conos) { c = new THREE.Mesh(ambConeGeo(1.9, 14), ambCone(AMB_COL.foco, 0.11)); c.rotation.x = Math.PI / 2; c.scale.set(1, 1, 3); c.visible = false; G.add(c); } return { s, c }; });
+  // haz de la linterna
+  if (cap.conos) { ambi.beams = [flash, ...botFlashes].map((L, k) => { const m = new THREE.Mesh(ambConeGeo(Math.tan(0.44), 22), ambCone(0xffdca0, k ? 0.09 : 0.17)); m.visible = false; m.frustumCulled = false; G.add(m); return { L, m, len: k ? 7 : 8.5 }; }); }
+};
+
+// ---------- cada cuadro ----------
+const ambDir = new THREE.Vector3();
+const _updateSceneAmb = updateScene;
+updateScene = function (t, dt) {
+  _updateSceneAmb(t, dt); if (!ambi || !w || !scene || ambi.G.parent !== scene) return; const vk = viewKind(), inv = vk === 'inv', V = viewer(), A = ambi, vf = V ? V.f : 0;
+  const inside = V && !(V.f === 0 && V.y >= 39), hunt = !!(w.g.hunt && inside);
+  if (inv) { // de noche manda la luz de verdad: el ambiente baja y se enfría
+    ambient.intensity = 1.25; ambient.color.setHex(hunt ? 0x4a2236 : 0x37406e); hemi.intensity = 0.5; scene.fog.near = 9; scene.fog.far = 32; flash.intensity *= 1.75; flash.angle = 0.47; flash.penumbra = 0.62; flash.distance = 20; }
+  scene.fog.color.setHex(hunt ? 0x1c0710 : AMB_COL.noche);
+  roomLights.forEach((p, k) => { const h = A.halos[k], lampOn = p.intensity > 0 && p.distance === 13; if (lampOn) { const z = 1 + Math.sin(t * 21 + k * 3) * 0.02 + (Math.sin(t * 2.3 + k * 7) > 0.985 ? -0.35 : 0); p.intensity *= (hunt ? 0.85 : 1.3) * z; p.distance = 15; p.color.setHex(hunt ? AMB_COL.caza : AMB_COL.foco); }
+    h.s.visible = lampOn; if (h.c) h.c.visible = lampOn; const u = A.dust.material.uniforms.uL.value[k]; u.set(p.position.x, p.position.y - 0.6, p.position.z, lampOn ? 1 : 0);
+    if (lampOn) { h.s.position.copy(p.position); h.s.position.y += 0.1; h.s.material.color.setHex(hunt ? AMB_COL.caza : AMB_COL.foco); h.s.material.opacity = Math.min(0.9, p.intensity * 0.055); if (h.c) { h.c.position.copy(p.position); h.c.position.y += 0.1; h.c.material.uniforms.uC.value.setHex(hunt ? AMB_COL.caza : AMB_COL.foco); } } });
+  const U = A.dust.material.uniforms; U.uT.value = t; U.uCaza.value = hunt ? 1 : 0; U.uCam.value.copy(camera.position); U.uFp.value.copy(flash.position); U.uFd.value.copy(ambDir.copy(flash.target.position).sub(flash.position).normalize()); U.uFi.value = Math.min(1, flash.intensity / 24); U.uFc.value = Math.cos(flash.angle);
+  A.ember.material.uniforms.uT.value = t; A.petal.material.uniforms.uT.value = t; A.petal.material.uniforms.uB.value = w.lights[0][RID[0].patio] ? 0.62 : 0.34;
+  A.velaGlow.forEach((s, k) => { s.visible = s.userData.f === vf || vf === 1; s.material.opacity = 0.42 + Math.sin(t * 11 + k * 5) * 0.06 + Math.sin(t * 5.3 + k) * 0.05; });
+  if (A.beams) for (const b of A.beams) { b.m.visible = b.L.intensity > 1; if (!b.m.visible) continue; b.m.position.copy(b.L.position); b.m.lookAt(b.L.target.position); const s = b.len; b.m.scale.set(s, s, s); }
+  if (A.mist) for (const s of A.mist) { const u = s.userData; s.position.set(u.x + Math.sin(t * 0.05 + u.k * 2) * 2.5, 0.75 + Math.sin(t * 0.11 + u.k) * 0.2, u.z + Math.cos(t * 0.04 + u.k * 3) * 2); }
+  A.sky.position.copy(camera.position);
+};
+window.__amb = () => ambi;
 
 // ================= Campaña: guardado del anfitrión, siguiente noche y elección de cuartos =================
 const CAMP_KEY = 'nda_campana_p1', CAMP_SIZE = 6;
