@@ -1,3 +1,5 @@
+> **Archivado.** GDD de la versión 1; el vigente es [GDD-v2.md](GDD-v2.md). Se conserva por el catálogo de las 22 ánimas.
+
 <!-- Copia del GDD vivo: https://claude.ai/artifact/MTSn6XdYSzKmtpxk5Hm9Un · exportado el 2026-11-19 (rev 104). Se edita en el documento y esta copia se regenera. Los 3 diagramas (bucle, plan de producción, plano) solo se ven en el documento vivo. -->
 
 # Noche de Ánimas — Documento de diseño del videojuego (GDD)

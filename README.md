@@ -2,6 +2,10 @@
 
 Juego asimétrico de deducción en el navegador: hasta 4 investigadores contra 1 ánima del folclor mexicano.
 
+## Versión 2
+
+El juego abre en la **campaña** con las **reglas esenciales**: encontrar el cuarto del ánima, reunir 3 evidencias, apostar y salir. Las reglas de la v1.8 siguen en el menú, en «Reglas: Completas». El diseño vigente está en [docs/GDD-v2.md](docs/GDD-v2.md).
+
 ## Cómo se juega en línea sin servidor propio
 
 - **GitHub Pages** solo entrega los archivos; el juego corre en el navegador de cada jugador.
@@ -19,6 +23,10 @@ Las «frases robadas» que usa la casona se guardan solo en la memoria de la pes
 - `src/`: el código fuente.
   - `logic2.js`: reglas y bots, sin gráficos.
   - `rules3.js`: reglas v1.1 (22 ánimas, casona con dado de 100, luces, salida, fotos, dinero).
+  - `nucleo-rules.js`: reglas esenciales, premios por cuarto y derrota de la campaña.
+  - `campana3d.js`: menú, llaves y puertas tapiadas de la campaña.
+  - `acustica3d.js`: eco, muros que apagan el sonido y voz en los sucesos.
+  - `ambiente3d.js`: luz, polvo y texturas de la casona.
   - `net.js`: sala en línea, sincronización y voz.
   - `chars3d.js` y `game3d.js`: modelos, render e interfaz.
   - `casona3d.js`: lo que se ve y se oye de las reglas nuevas (sucesos, libreta, tragamonedas).
