@@ -195,7 +195,7 @@ rulesTick = function (w, dt) {
   if (!home) return;
   // exposición: herramienta en la guarida (dejada o en la mano) sin resultado → la descartan
   const inHomeP = p => p.f === home.f && roomAt(p.f, p.x, p.y) === home.r, used = new Set();
-  for (const it of w.items) if (!it.holder && TOOLS.includes(it.kind) && inHomeP(it)) used.add(it.kind);
+  for (const it of w.items) if (!it.holder && TOOLS.includes(it.kind) && inHomeP(it) && (it.kind !== 'gases' || it.gasCerrado)) used.add(it.kind); // el medidor solo prueba algo con el cuarto cerrado
   for (const i of alive(w)) { const h = handItem(i); if (h && TOOLS.includes(h.kind) && inHomeP(i) && (h.kind !== 'grab' || !w.lights[i.f][home.r])) used.add(h.kind); }
   const K = botK(w);
   for (const kind of used) { const e = ITEMS[kind].tool; T.expo[e] = (T.expo[e] || 0) + st;

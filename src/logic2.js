@@ -14,7 +14,7 @@ const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI;
 const EV = {
   BC: { n: 'Bajo cero', tool: 'termo', ve: 'el número baja de 0 °C' }, SU: { n: 'Susurros', tool: 'grab', ve: 'contesta una voz, a oscuras' }, ES: { n: 'Reflejo en el espejo', tool: 'espejo', ve: 'el ánima aparece detrás de ti en el espejo' },
   CE: { n: 'Huellas de ceniza', tool: 'uv', ve: 'una mano en la puerta que movió o pisadas tras la ceniza' }, OB: { n: 'Silueta en cámara', tool: 'cam', ve: 'una silueta blanca en la tele de la base' }, LU: { n: 'EMF 5', tool: 'emf', ve: 'pitido fuerte y los 5 focos' },
-  AZ: { n: 'Olor a azufre', tool: 'gases', ve: 'el foco se pone rojo cuando pasa' },
+  AZ: { n: 'Olor a azufre', tool: 'gases', ve: 'la aguja llega a rojo en un cuarto cerrado' },
 };
 const EV_KEYS = Object.keys(EV);
 const ITEMS = {

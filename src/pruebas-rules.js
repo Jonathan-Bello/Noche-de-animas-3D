@@ -2,18 +2,17 @@
 // Temperatura: toda la casa empieza igual y se enfría por donde el ánima pasa. Un cuarto de paso se enfría un rato y se
 // recupera; su guarida es el único que sigue bajando.
 // Manos: solo en la puerta que el ánima movió (abrió, cerró o azotó). Pisadas: solo después de pisar ceniza.
-// Espejo: se lleva en la mano y muestra lo que hay detrás de ti; por ratos, también al ánima. Gas: avisa cada vez que pasa.
+// Espejo: se lleva en la mano y muestra lo que hay detrás de ti; por ratos, también al ánima. Gas: el azufre se junta solo en un cuarto cerrado.
 CFG.temp = { base: 18, home: 2, zero: -6, roam: 7, hall: 10, tauHome: 45, tauRoam: 15, warm: 120, warmHome: 400 }; // °C y segundos
-CFG.huella = { mano: 0.75, dur: 120, cerrar: 0.7, gap: 12, paso: 0.55, pasos: 8, max: 6 }; // en una puerta movida: probabilidad y segundos
+CFG.huella = { mano: 0.75, dur: 30, durPie: 60, cerrar: 0.7, gap: 12, paso: 0.55, pasos: 8, max: 6 }; // en una puerta movida: probabilidad y segundos
 CFG.reflejo = { r: 7, cono: 0.5, on: 4, off: [5, 11], ver: 0.8 }; // se refleja 4 s de cada 9 a 15; hay que sostenerla casi un segundo a la vista
-CFG.gasPaso = { s: 1.5, rojo: 0.5, luz: 15 }; // cada pasada: 50 % de oler a azufre, si tiene esa prueba
-CFG.ash.prints = 120;
+CFG.gasCuarto = { llena: 15, escapa: 8 }; // segundos con el ánima dentro y todo cerrado para llegar a rojo; segundos para vaciarse con una puerta abierta
+CFG.ash.prints = CFG.huella.durPie; // la ceniza no se oye de lejos: sus pisadas duran más que la mano
 
 const _newWorldPr = newWorld;
 newWorld = function (opt) {
   const w = _newWorldPr(opt); w.trails = []; w.trailId = 0;
-  if (w.core) { w.temp = w.rastro.map(a => new Float32Array(a.length).fill(CFG.temp.base)); w.rastro[w.g.home.f][w.g.home.r] = 0;
-    for (let k = 0; k < 2; k++) w.items.push(Object.assign(newItem('ceniza', { f: 0, x: 14.4 + k * 0.95, y: 55.55 }), { h: 0.78 })); } // dos puños en la mesa de la base
+  if (w.core) { w.temp = w.rastro.map(a => new Float32Array(a.length).fill(CFG.temp.base)); w.rastro[w.g.home.f][w.g.home.r] = 0; }
   return w;
 };
 function tempTick(w, dt) {
@@ -33,7 +32,7 @@ tempAt = function (w, f, x, y) {
 };
 
 // ---------- manos: en la puerta que movió ----------
-function ghostMovedDoor(w, g, d) { d.cruceT = w.t; if (g.def.ev.includes('CE') && Math.random() < CFG.huella.mano) d.printsUntil = w.t + CFG.huella.dur; }
+function ghostMovedDoor(w, g, d) { d.cruceT = w.t; w.puertaOida = { f: d.f, x: d.x, y: d.y, t: w.t }; if (g.def.ev.includes('CE') && Math.random() < CFG.huella.mano) d.printsUntil = w.t + CFG.huella.dur; }
 const _ghostEventPr = ghostEvent;
 ghostEvent = function (w, g, type, extra) {
   const res = _ghostEventPr(w, g, type, extra), d = extra && extra.door; if (!d) return res;
@@ -52,7 +51,7 @@ function doorTick(w) {
 function trailTick(w) {
   const g = w.g, H = CFG.huella; w.trails = w.trails.filter(q => w.t < q.until);
   for (const a of w.ashes) { if (!a.stepped) continue; if (w.t > (a.printsUntil || 0)) { a.stepped = a.prints = a.siguio = false; continue; } // la ceniza sigue ahí: puede volver a pisarla
-    if (a.prints && !a.siguio) { a.siguio = true; const s = { id: ++w.trailId, f: g.f, until: w.t + H.dur, glow: 0, p: [Math.round(a.x * 100) / 100, Math.round(a.y * 100) / 100] }; w.trails.push(s); if (w.trails.length > H.max) w.trails.shift(); g.trail = s; g.trailAt = { x: g.x, y: g.y }; } }
+    if (a.prints && !a.siguio) { a.siguio = true; const s = { id: ++w.trailId, f: g.f, until: w.t + H.durPie, glow: 0, p: [Math.round(a.x * 100) / 100, Math.round(a.y * 100) / 100] }; w.trails.push(s); if (w.trails.length > H.max) w.trails.shift(); g.trail = s; g.trailAt = { x: g.x, y: g.y }; } }
   const s = g.trail; if (!s) return; if (g.f !== s.f || s.p.length >= H.pasos * 2 || !w.trails.includes(s)) { g.trail = null; return; }
   const a = g.trailAt, R = v => Math.round(v * 100) / 100; let d = Math.hypot(g.x - a.x, g.y - a.y);
   while (d >= H.paso && s.p.length < H.pasos * 2) { a.x += (g.x - a.x) * H.paso / d; a.y += (g.y - a.y) * H.paso / d; d -= H.paso; if (walkableT(tileAt(s.f, a.x, a.y))) s.p.push(R(a.x), R(a.y)); }
@@ -75,18 +74,43 @@ function reflejoTick(w, dt) {
     it.reflT = ve ? (it.reflT || 0) + dt : 0; if (!ve) continue; it.reflUntil = w.t + 0.5;
     if (it.reflT >= C.ver) { if (w.t > (it.reflSon || 0)) { it.reflSon = w.t + 12; w.ev('espejo', { f: i.f, x: i.x, y: i.y }); } observe(w, 'ES', i, 'el ánima en el reflejo'); } }
 }
-// ---------- gas: pita en cada pasada, se reinicia solo y guarda el azufre ----------
+// ---------- gas: el azufre se junta en el cuarto cerrado donde está el ánima; si se abre una puerta, se escapa ----------
+const PUERTAS_CUARTO = new Map(); // «piso:cuarto» → { arco, n: índices de sus puertas }
+function puertasDe(w, f, r) {
+  const key = f + ':' + r; let c = PUERTAS_CUARTO.get(key); if (c) return c;
+  const toca = (x, y, o) => [0.9, -0.9, 1.4, -1.4].some(k => roomAt(f, x + (o === 'V' ? k : 0), y + (o === 'V' ? 0 : k)) === r);
+  c = { arco: NDALayout.doors.some(d => d.kind === 'arco abierto' && d.floor === f && toca((d.rect[0] + d.rect[2]) / 2, (d.rect[1] + d.rect[3]) / 2, d.rect[2] - d.rect[0] === 1 ? 'V' : 'H')), n: w.doors.map((d, k) => d.f === f && toca(d.x, d.y, d.o) ? k : -1).filter(k => k >= 0) };
+  PUERTAS_CUARTO.set(key, c); return c;
+}
+function cuartoCerrado(w, f, r) { if (r < 0 || isHall(f, r)) return false; const c = puertasDe(w, f, r); return !c.arco && c.n.length > 0 && c.n.every(k => w.doors[k].closed); }
 function gasTick(w, dt) {
-  const g = w.g, C = CFG.gasPaso, awake = !['despertando', 'desvanecida'].includes(g.state) && w.phase === 'night';
+  const g = w.g, C = CFG.gasCuarto, awake = !['despertando', 'desvanecida'].includes(g.state) && w.phase === 'night';
   for (const it of w.items) { if (it.kind !== 'gases') continue; const p = itemPos(w, it); if (!p) continue;
-    const cerca = awake && p.f === g.f && (d2(p, g) <= CFG.gas.r || (roomAt(p.f, p.x, p.y) >= 0 && roomAt(p.f, p.x, p.y) === roomOf(g)));
-    it.gasAcc = clamp((it.gasAcc || 0) + (cerca ? dt : -dt), 0, C.s); if (it.gasAcc === 0) it.gasDentro = false;
-    if (it.gasAcc >= C.s && !it.gasDentro) { it.gasDentro = true; it.gasT = w.t; const rojo = g.def.ev.includes('AZ') && Math.random() < C.rojo;
-      if (rojo) { it.gasRojo = true; it.redUntil = w.t + C.luz; } else it.yellowUntil = w.t + C.luz; w.ev('gases', { f: p.f, x: p.x, y: p.y, rojo }); }
-    if (it.gasRojo) observe(w, 'AZ', (it.holder && it.holder.alive ? it.holder : null) || witnessOf(w, p, 5), 'el medidor marca azufre'); }
+    if (it.gasRojo) { observe(w, 'AZ', (it.holder && it.holder.alive ? it.holder : null) || witnessOf(w, p, 5), 'el medidor marca azufre'); continue; }
+    const r = roomAt(p.f, p.x, p.y), antes = it.gasAcc || 0; it.gasCerrado = cuartoCerrado(w, p.f, r);
+    const sube = it.gasCerrado && awake && g.def.ev.includes('AZ') && g.f === p.f && roomOf(g) === r;
+    it.gasAcc = clamp(antes + (sube ? dt / C.llena : it.gasCerrado ? 0 : -dt / C.escapa), 0, 1);
+    if (it.gasAcc >= 1) { it.gasRojo = true; w.ev('gases', { f: p.f, x: p.x, y: p.y, rojo: true }); }
+    else if (Math.floor(it.gasAcc * 4) > Math.floor(antes * 4)) w.ev('gases', { f: p.f, x: p.x, y: p.y, rojo: false }); }
 }
 const _dropItemPr = dropItem;
-dropItem = function (w, i, k) { const it = i.slots[k], r = _dropItemPr(w, i, k); if (r && it && it.kind === 'gases') { it.gasRojo = it.gasDentro = false; it.gasT = undefined; } return r; };
+dropItem = function (w, i, k) { const it = i.slots[k], r = _dropItemPr(w, i, k); if (r && it && it.kind === 'gases') it.gasRojo = false; return r; };
+// los bots corren con la lámpara a la puerta que acaban de oír, como haría una persona
+const _botStudyPr = botStudy;
+botStudy = function (w, b, home, dt, sp) {
+  const q = w.puertaOida, k = b.slots.findIndex(s => s && s.kind === 'uv');
+  if (q && k >= 0 && !botK(w).CE && w.t - q.t < CFG.huella.dur && q.f === b.f && d2(q, b) < 18) { b.hand = k; if (d2(q, b) > 2.5) navTo(w, b, q, CFG.walk * 1.25, dt); else b.face = Math.atan2(q.y - b.y, q.x - b.x); return true; }
+  return _botStudyPr(w, b, home, dt, sp);
+};
+// con pruebas que tardan más, también tardan más en descartarlas
+Object.assign(RULE_T, { CE: 300, AZ: 240 });
+// los bots cierran las puertas del cuarto donde dejaron el medidor
+function gasBots(w) {
+  if (w.t < (w.gasBotAt || 0) || w.g.hunt) return; w.gasBotAt = w.t + 2;
+  for (const it of w.items) { if (it.kind !== 'gases' || it.holder || it.gasRojo) continue; const r = roomAt(it.f, it.x, it.y); if (r < 0 || isHall(it.f, r)) continue;
+    for (const k of puertasDe(w, it.f, r).n) { const d = w.doors[k]; if (d.closed || d.ext) continue; const b = alive(w).find(i => i.bot && i.f === d.f && d2(i, d) < 3); if (!b || [w.g, ...w.invs].some(e => e.f === d.f && d2(e, d) < 1.1)) continue;
+      d.closed = true; d.anim = 0; w.noise(d, 4, 'door'); w.ev('doorToggle', { f: d.f, x: d.x, y: d.y, closed: true }); return; } }
+}
 
 const _toolTickPr = toolTick;
-toolTick = function (w, dt) { if (w.temp) tempTick(w, dt); doorTick(w); trailTick(w); _toolTickPr(w, dt); trailSeen(w); reflejoTick(w, dt); gasTick(w, dt); };
+toolTick = function (w, dt) { if (w.temp) tempTick(w, dt); doorTick(w); trailTick(w); _toolTickPr(w, dt); trailSeen(w); reflejoTick(w, dt); gasTick(w, dt); gasBots(w); };

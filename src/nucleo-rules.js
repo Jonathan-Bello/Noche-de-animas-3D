@@ -5,7 +5,7 @@
 // «completas» deja el juego como estaba en la v1.8: tragamonedas, dinero, objetivos y todos los objetos.
 const esCore = opt => !!opt && !opt.lab && (!!opt.camp || opt.reglas !== 'completas');
 
-const CORE_EQUIP = { te: [3, 3, 4, 5], rosario: [2, 2, 2, 3], copal: [2, 1, 2, 2] }; // en solitario nadie más te cubre: lleva más
+const CORE_EQUIP = { te: [3, 3, 4, 5], rosario: [2, 2, 2, 3], copal: [2, 1, 2, 2], ceniza: [2, 2, 2, 2] }; // en solitario nadie más te cubre: lleva más
 // lo que cada cuarto agrega a la noche cuando está destapado (en la campaña)
 const CAMP_PRIZE = {
   B02: { te: 1 }, B03: { rosario: 1, cruz: 1 }, B05: { ruda: 1 }, B06: { limpia: 1 }, B09: { pan: 1 }, B10: { foco: 1, focos: 1 },

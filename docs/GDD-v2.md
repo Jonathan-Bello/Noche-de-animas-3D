@@ -58,21 +58,21 @@ Se juega en primera persona. Cada prueba tiene que verse u oírse sin adivinar: 
 | --- | --- | --- | --- |
 | Termómetro | El número baja de 0 °C | Solo en su cuarto, cuando ya se enfrió: hacia los 2 minutos y medio de la noche (mediana). Mide mientras se mantiene el clic, también caminando | Depende de cuánto lleve enfriándose |
 | EMF | Pitido fuerte y seguido, nivel 5 | A menos de 3 m de donde tocó algo en los últimos 20 s. Cada toque en su cuarto tiene 50 % de ser 5 | 12 s y 35 s |
-| Lámpara UV | Mano verde en la puerta, o pisadas verdes que salen de la ceniza | Mano: 75 % cada vez que el ánima mueve una puerta (abre, cierra o azota). Pisadas: siempre que pise ceniza. Duran 120 s y se ven a menos de 5 m | Entre 1 y 2 minutos cerca de sus puertas |
+| Lámpara UV | Mano verde en la puerta, o pisadas verdes que salen de la ceniza | Mano: 75 % cada vez que el ánima mueve una puerta (abre, cierra o azota); dura 30 s. Pisadas: siempre que pise ceniza; duran 60 s. Se ven a menos de 5 m | Primera mano: entre 1 y 1.5 minutos |
 | Grabadora | Una voz contesta | 50 % por pregunta, a oscuras, con dos personas o menos en el cuarto y el ánima a 6 m o menos | 11 s y 22 s |
 | Espejo | El ánima aparece detrás de ti en el reflejo | Se lleva en la mano y se le da la espalda, a menos de 7 m. Se refleja 4 s de cada 9 a 15 | 23 s |
-| Medidor de gas | Cuatro pitidos graves y foco rojo que se queda | Se deja donde pueda pasar. Pita dos veces en cada pasada, de cualquier ánima; si tiene azufre, cada pasada tiene 50 % de salir roja | 17 s |
+| Medidor de gas (propuesta en prueba) | La aguja sube hasta el rojo, con cuatro pitidos graves, y se queda | En un cuarto con todas las puertas cerradas y el ánima adentro 15 s en total. Con una puerta abierta se vacía en 8 s. Sin azufre, la aguja no se mueve | 55 s si vas cerrando las puertas; 2 minutos si no las atiendes |
 | Cámara | Silueta clara en la tele de la base | Cuando el ánima se mueve frente a la cámara | 4 s y 19 s |
 
 Los tiempos de lámpara, espejo y medidor salen de 60 noches simuladas por herramienta desde el inicio de la noche, con ánimas que sí tienen esa prueba y una persona ideal que ya está en el cuarto correcto. Los de EMF, grabadora y cámara son de la medición anterior, de 126 noches. El simulador no es una persona.
 
-**Qué se tomó de Phasmophobia:** la mano en la puerta es su evidencia ultravioleta; las pisadas en ceniza, las de su sal; el espejo hace el papel del proyector D.O.T.S.; el medidor junta su sensor de movimiento con la prueba que se deja en el cuarto, como el libro.
+**Qué se tomó de Phasmophobia:** la mano en la puerta es su evidencia ultravioleta; las pisadas en ceniza, las de su sal; la cámara hace el papel del proyector D.O.T.S. El espejo y el medidor de gas son propios: uno obliga a darle la espalda al ánima y el otro, a encerrarse o encerrarla.
 
 **Engaño, para después:** el ánima podría tirar los aparatos puestos. No fabricaría pruebas falsas.
 
 **Temperatura:** toda la casa empieza a 18 °C. Un cuarto por donde pasa el ánima se enfría hasta unos 7 °C y se recupera en un par de minutos. Su cuarto es el único que sigue bajando, y solo pasa de 0 °C si el ánima tiene esa prueba. Los cuartos de paso son pistas falsas honestas: el ánima sí estuvo ahí. En simulaciones, su cuarto es el más frío de la casa el 71 % de las veces al minuto y el 96 % a los tres minutos.
 
-**Huellas:** la mano sale en la puerta que el ánima movió, no en la que solo cruzó. Mueve alguna puerta cerca de 1.4 veces por minuto, y se oye. En unos 2 de cada 10 cuartos no hay puerta cerca: ahí sirve la ceniza, y la base tiene dos puños. Las pisadas dicen hacia dónde siguió.
+**Huellas:** la mano sale en la puerta que el ánima movió, no en la que solo cruzó. Mueve alguna cerca de 1.4 veces por minuto, y se oye. A menos de 18 metros en línea recta, 8 de cada 10 rutas a la puerta miden 20 metros o menos, así que 30 segundos alcanzan si corres al oírla. La ceniza no es equipo: hay dos puños repartidos dentro de la casona.
 
 **Agarrar y moverse:** se agarra lo que está en la mira, con clic o E, desde 2.2 metros. Con C se camina agachado, que solo baja la vista: no esconde ni hace más silencioso. Los objetos al azar salen solo sobre muebles, a menos de un metro de donde cabe una persona.
 

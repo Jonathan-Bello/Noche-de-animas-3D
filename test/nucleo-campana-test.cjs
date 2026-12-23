@@ -4,7 +4,7 @@ const read=p=>fs.readFileSync(path.join(__dirname,'../src',p),'utf8');
 let seed=37;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
 const rules=['rules3.js','rules4.js','decor-runtime.js','layout-rules.js','decor-rules.js','rules5.js','campaign-rules.js','ux-rules.js','nucleo-rules.js','lab.js','agarre-rules.js','pruebas-rules.js'];
 const source='const NDALayout='+read('layout-v11.json')+';\n'+read('stair-layout.js')+'\n'+read('placement-layout.js')+'\n'+read('logic2.js').replace('/*LAYOUT_RUNTIME*/',read('layout-runtime.js'))+'\n'+rules.map(read).join('\n');
-const a=new Function('module',source+';return {GHOSTS,ghostEvent,trailTick,newItem,dropItem,interact,standDist,d2,walkableT,tileAt,ROOM_CENTER,newWorld,step,campResult,CAMP_INITIAL,CAMP_PRIZE,campComplement,campRoomOpen,CFG,roomAt,LAYOUT_ROOMS,SURFACES};')({exports:{}});
+const a=new Function('module',source+';return {GHOSTS,puertasDe,HOME_CHOICES,ghostEvent,trailTick,newItem,dropItem,interact,standDist,d2,walkableT,tileAt,ROOM_CENTER,newWorld,step,campResult,CAMP_INITIAL,CAMP_PRIZE,campComplement,campRoomOpen,CFG,roomAt,LAYOUT_ROOMS,SURFACES};')({exports:{}});
 const world=o=>a.newWorld({role:'bots',nInv:2,ghost:'pena',night:600,diff:'normal',equip:'normal',...o});
 const camp=open=>({ghost:'pena',open,last:null,prev:null});
 const count=(w,k)=>w.items.filter(i=>i.kind===k).length;
@@ -48,9 +48,11 @@ const give=(w,i,kind,s=0)=>{const it=a.newItem(kind,i);it.holder=i;i.slots[s]=it
  run(w,150,()=>Object.assign(w.g,{f:h.f,x:c.x,y:c.y}));assert(w.temp[h.f][h.r]<0);run(w,150,()=>Object.assign(w.g,{f:0,x:o.x,y:o.y}));assert(w.temp[0][otro]>5&&w.temp[0][otro]<14);}
 // el EMF avisa guardado en otra ranura
 {const{w,i}=night('aparecido');const it=give(w,i,'emf',2);i.hand=0;run(w,1,()=>w.emfSrc.push({f:i.f,x:i.x,y:i.y,lvl:5,until:w.t+1}));assert.equal(it.emfLvl,5);assert(w.obs.LU);}
-// el medidor de gas avisa en cada pasada y se reinicia; el rojo solo sale con azufre y se queda marcado
-for(const[ghost,red]of[['bruja',true],['aparecido',false]]){const{w,i}=night(ghost);const it=give(w,i,'gases');a.dropItem(w,i,0);const lejos=a.ROOM_CENTER[it.f].filter(c=>c).map(({x,y})=>({x,y})).sort((p,q)=>Math.hypot(q.x-it.x,q.y-it.y)-Math.hypot(p.x-it.x,p.y-it.y)).find(c=>c.y<38);run(w,30);run(w,3,()=>Object.assign(w.g,{f:it.f,...lejos}));let n=0;for(let v=0;v<12;v++){const antes=it.gasT;run(w,3,()=>Object.assign(w.g,{f:it.f,x:it.x+.5,y:it.y}));if(it.gasT!==antes)n++;run(w,3,()=>Object.assign(w.g,{f:it.f,...lejos}));}
- assert.equal(n,12,'una pasada, un aviso');assert.equal(!!it.gasRojo,red);assert.equal(!!w.obs.AZ,red);}
+// el azufre se junta solo con el cuarto cerrado; con una puerta abierta se escapa, y en rojo se queda
+for(const[ghost,red]of[['bruja',true],['aparecido',false]]){const{w,i}=night(ghost);const it=give(w,i,'gases');a.dropItem(w,i,0);const p=a.puertasDe(w,it.f,a.roomAt(it.f,it.x,it.y)).n.map(k=>w.doors[k]);assert(p.length,'su cuarto tiene puerta');
+ const con=cerrada=>()=>{p.forEach((d,k)=>{d.closed=cerrada||k>0;});Object.assign(w.g,{f:it.f,x:it.x,y:it.y});};run(w,40,con(false));assert(!it.gasAcc,'abierto no se junta');
+ run(w,8,con(true));assert.equal(it.gasAcc>.2,red);run(w,12,con(false));assert(!it.gasAcc,'abrir lo vacía');run(w,20,con(true));assert.equal(!!it.gasRojo,red);run(w,12,con(false));assert.equal(!!it.gasRojo,red,'el rojo se queda');assert.equal(!!w.obs.AZ,red);}
+for(const h of a.HOME_CHOICES){const c=a.puertasDe(night('bruja').w,h.f,h.r);assert(c.n.length&&!c.arco,'toda guarida se puede cerrar');}
 // la mano queda solo en la puerta que el ánima movió, y las pisadas solo tras pisar ceniza
 {const{w,i}=night('llorona');const con=a.GHOSTS.find(g=>g.ev.includes('CE')&&!g.fly),sin=a.GHOSTS.find(g=>!g.ev.includes('CE'));const R=Math.random;
  for(const[def,hay]of[[con,true],[sin,false]]){w.g.def=def;const d=w.doors.find(d=>!d.ext);d.printsUntil=0;Object.assign(w.g,{f:d.f,x:d.x,y:d.y});Math.random=()=>.72;a.ghostEvent(w,w.g,'door',{door:d});assert(!(d.printsUntil>w.t),'cruzar no deja mano');a.ghostEvent(w,w.g,'portazo',{door:d});Math.random=R;assert.equal(d.printsUntil>w.t,hay);

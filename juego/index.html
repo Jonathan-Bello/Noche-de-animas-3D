@@ -319,7 +319,7 @@ const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI;
 const EV = {
   BC: { n: 'Bajo cero', tool: 'termo', ve: 'el número baja de 0 °C' }, SU: { n: 'Susurros', tool: 'grab', ve: 'contesta una voz, a oscuras' }, ES: { n: 'Reflejo en el espejo', tool: 'espejo', ve: 'el ánima aparece detrás de ti en el espejo' },
   CE: { n: 'Huellas de ceniza', tool: 'uv', ve: 'una mano en la puerta que movió o pisadas tras la ceniza' }, OB: { n: 'Silueta en cámara', tool: 'cam', ve: 'una silueta blanca en la tele de la base' }, LU: { n: 'EMF 5', tool: 'emf', ve: 'pitido fuerte y los 5 focos' },
-  AZ: { n: 'Olor a azufre', tool: 'gases', ve: 'el foco se pone rojo cuando pasa' },
+  AZ: { n: 'Olor a azufre', tool: 'gases', ve: 'la aguja llega a rojo en un cuarto cerrado' },
 };
 const EV_KEYS = Object.keys(EV);
 const ITEMS = {
@@ -2773,7 +2773,7 @@ rulesTick = function (w, dt) {
   if (!home) return;
   // exposición: herramienta en la guarida (dejada o en la mano) sin resultado → la descartan
   const inHomeP = p => p.f === home.f && roomAt(p.f, p.x, p.y) === home.r, used = new Set();
-  for (const it of w.items) if (!it.holder && TOOLS.includes(it.kind) && inHomeP(it)) used.add(it.kind);
+  for (const it of w.items) if (!it.holder && TOOLS.includes(it.kind) && inHomeP(it) && (it.kind !== 'gases' || it.gasCerrado)) used.add(it.kind); // el medidor solo prueba algo con el cuarto cerrado
   for (const i of alive(w)) { const h = handItem(i); if (h && TOOLS.includes(h.kind) && inHomeP(i) && (h.kind !== 'grab' || !w.lights[i.f][home.r])) used.add(h.kind); }
   const K = botK(w);
   for (const kind of used) { const e = ITEMS[kind].tool; T.expo[e] = (T.expo[e] || 0) + st;
@@ -2945,7 +2945,7 @@ newWorld = function (opt) { const w = _newWorldUx(opt); const base = w.items.fil
 // «completas» deja el juego como estaba en la v1.8: tragamonedas, dinero, objetivos y todos los objetos.
 const esCore = opt => !!opt && !opt.lab && (!!opt.camp || opt.reglas !== 'completas');
 
-const CORE_EQUIP = { te: [3, 3, 4, 5], rosario: [2, 2, 2, 3], copal: [2, 1, 2, 2] }; // en solitario nadie más te cubre: lleva más
+const CORE_EQUIP = { te: [3, 3, 4, 5], rosario: [2, 2, 2, 3], copal: [2, 1, 2, 2], ceniza: [2, 2, 2, 2] }; // en solitario nadie más te cubre: lleva más
 // lo que cada cuarto agrega a la noche cuando está destapado (en la campaña)
 const CAMP_PRIZE = {
   B02: { te: 1 }, B03: { rosario: 1, cruz: 1 }, B05: { ruda: 1 }, B06: { limpia: 1 }, B09: { pan: 1 }, B10: { foco: 1, focos: 1 },
@@ -3171,18 +3171,17 @@ interact = function (w, i) {
 // Temperatura: toda la casa empieza igual y se enfría por donde el ánima pasa. Un cuarto de paso se enfría un rato y se
 // recupera; su guarida es el único que sigue bajando.
 // Manos: solo en la puerta que el ánima movió (abrió, cerró o azotó). Pisadas: solo después de pisar ceniza.
-// Espejo: se lleva en la mano y muestra lo que hay detrás de ti; por ratos, también al ánima. Gas: avisa cada vez que pasa.
+// Espejo: se lleva en la mano y muestra lo que hay detrás de ti; por ratos, también al ánima. Gas: el azufre se junta solo en un cuarto cerrado.
 CFG.temp = { base: 18, home: 2, zero: -6, roam: 7, hall: 10, tauHome: 45, tauRoam: 15, warm: 120, warmHome: 400 }; // °C y segundos
-CFG.huella = { mano: 0.75, dur: 120, cerrar: 0.7, gap: 12, paso: 0.55, pasos: 8, max: 6 }; // en una puerta movida: probabilidad y segundos
+CFG.huella = { mano: 0.75, dur: 30, durPie: 60, cerrar: 0.7, gap: 12, paso: 0.55, pasos: 8, max: 6 }; // en una puerta movida: probabilidad y segundos
 CFG.reflejo = { r: 7, cono: 0.5, on: 4, off: [5, 11], ver: 0.8 }; // se refleja 4 s de cada 9 a 15; hay que sostenerla casi un segundo a la vista
-CFG.gasPaso = { s: 1.5, rojo: 0.5, luz: 15 }; // cada pasada: 50 % de oler a azufre, si tiene esa prueba
-CFG.ash.prints = 120;
+CFG.gasCuarto = { llena: 15, escapa: 8 }; // segundos con el ánima dentro y todo cerrado para llegar a rojo; segundos para vaciarse con una puerta abierta
+CFG.ash.prints = CFG.huella.durPie; // la ceniza no se oye de lejos: sus pisadas duran más que la mano
 
 const _newWorldPr = newWorld;
 newWorld = function (opt) {
   const w = _newWorldPr(opt); w.trails = []; w.trailId = 0;
-  if (w.core) { w.temp = w.rastro.map(a => new Float32Array(a.length).fill(CFG.temp.base)); w.rastro[w.g.home.f][w.g.home.r] = 0;
-    for (let k = 0; k < 2; k++) w.items.push(Object.assign(newItem('ceniza', { f: 0, x: 14.4 + k * 0.95, y: 55.55 }), { h: 0.78 })); } // dos puños en la mesa de la base
+  if (w.core) { w.temp = w.rastro.map(a => new Float32Array(a.length).fill(CFG.temp.base)); w.rastro[w.g.home.f][w.g.home.r] = 0; }
   return w;
 };
 function tempTick(w, dt) {
@@ -3202,7 +3201,7 @@ tempAt = function (w, f, x, y) {
 };
 
 // ---------- manos: en la puerta que movió ----------
-function ghostMovedDoor(w, g, d) { d.cruceT = w.t; if (g.def.ev.includes('CE') && Math.random() < CFG.huella.mano) d.printsUntil = w.t + CFG.huella.dur; }
+function ghostMovedDoor(w, g, d) { d.cruceT = w.t; w.puertaOida = { f: d.f, x: d.x, y: d.y, t: w.t }; if (g.def.ev.includes('CE') && Math.random() < CFG.huella.mano) d.printsUntil = w.t + CFG.huella.dur; }
 const _ghostEventPr = ghostEvent;
 ghostEvent = function (w, g, type, extra) {
   const res = _ghostEventPr(w, g, type, extra), d = extra && extra.door; if (!d) return res;
@@ -3221,7 +3220,7 @@ function doorTick(w) {
 function trailTick(w) {
   const g = w.g, H = CFG.huella; w.trails = w.trails.filter(q => w.t < q.until);
   for (const a of w.ashes) { if (!a.stepped) continue; if (w.t > (a.printsUntil || 0)) { a.stepped = a.prints = a.siguio = false; continue; } // la ceniza sigue ahí: puede volver a pisarla
-    if (a.prints && !a.siguio) { a.siguio = true; const s = { id: ++w.trailId, f: g.f, until: w.t + H.dur, glow: 0, p: [Math.round(a.x * 100) / 100, Math.round(a.y * 100) / 100] }; w.trails.push(s); if (w.trails.length > H.max) w.trails.shift(); g.trail = s; g.trailAt = { x: g.x, y: g.y }; } }
+    if (a.prints && !a.siguio) { a.siguio = true; const s = { id: ++w.trailId, f: g.f, until: w.t + H.durPie, glow: 0, p: [Math.round(a.x * 100) / 100, Math.round(a.y * 100) / 100] }; w.trails.push(s); if (w.trails.length > H.max) w.trails.shift(); g.trail = s; g.trailAt = { x: g.x, y: g.y }; } }
   const s = g.trail; if (!s) return; if (g.f !== s.f || s.p.length >= H.pasos * 2 || !w.trails.includes(s)) { g.trail = null; return; }
   const a = g.trailAt, R = v => Math.round(v * 100) / 100; let d = Math.hypot(g.x - a.x, g.y - a.y);
   while (d >= H.paso && s.p.length < H.pasos * 2) { a.x += (g.x - a.x) * H.paso / d; a.y += (g.y - a.y) * H.paso / d; d -= H.paso; if (walkableT(tileAt(s.f, a.x, a.y))) s.p.push(R(a.x), R(a.y)); }
@@ -3244,21 +3243,46 @@ function reflejoTick(w, dt) {
     it.reflT = ve ? (it.reflT || 0) + dt : 0; if (!ve) continue; it.reflUntil = w.t + 0.5;
     if (it.reflT >= C.ver) { if (w.t > (it.reflSon || 0)) { it.reflSon = w.t + 12; w.ev('espejo', { f: i.f, x: i.x, y: i.y }); } observe(w, 'ES', i, 'el ánima en el reflejo'); } }
 }
-// ---------- gas: pita en cada pasada, se reinicia solo y guarda el azufre ----------
+// ---------- gas: el azufre se junta en el cuarto cerrado donde está el ánima; si se abre una puerta, se escapa ----------
+const PUERTAS_CUARTO = new Map(); // «piso:cuarto» → { arco, n: índices de sus puertas }
+function puertasDe(w, f, r) {
+  const key = f + ':' + r; let c = PUERTAS_CUARTO.get(key); if (c) return c;
+  const toca = (x, y, o) => [0.9, -0.9, 1.4, -1.4].some(k => roomAt(f, x + (o === 'V' ? k : 0), y + (o === 'V' ? 0 : k)) === r);
+  c = { arco: NDALayout.doors.some(d => d.kind === 'arco abierto' && d.floor === f && toca((d.rect[0] + d.rect[2]) / 2, (d.rect[1] + d.rect[3]) / 2, d.rect[2] - d.rect[0] === 1 ? 'V' : 'H')), n: w.doors.map((d, k) => d.f === f && toca(d.x, d.y, d.o) ? k : -1).filter(k => k >= 0) };
+  PUERTAS_CUARTO.set(key, c); return c;
+}
+function cuartoCerrado(w, f, r) { if (r < 0 || isHall(f, r)) return false; const c = puertasDe(w, f, r); return !c.arco && c.n.length > 0 && c.n.every(k => w.doors[k].closed); }
 function gasTick(w, dt) {
-  const g = w.g, C = CFG.gasPaso, awake = !['despertando', 'desvanecida'].includes(g.state) && w.phase === 'night';
+  const g = w.g, C = CFG.gasCuarto, awake = !['despertando', 'desvanecida'].includes(g.state) && w.phase === 'night';
   for (const it of w.items) { if (it.kind !== 'gases') continue; const p = itemPos(w, it); if (!p) continue;
-    const cerca = awake && p.f === g.f && (d2(p, g) <= CFG.gas.r || (roomAt(p.f, p.x, p.y) >= 0 && roomAt(p.f, p.x, p.y) === roomOf(g)));
-    it.gasAcc = clamp((it.gasAcc || 0) + (cerca ? dt : -dt), 0, C.s); if (it.gasAcc === 0) it.gasDentro = false;
-    if (it.gasAcc >= C.s && !it.gasDentro) { it.gasDentro = true; it.gasT = w.t; const rojo = g.def.ev.includes('AZ') && Math.random() < C.rojo;
-      if (rojo) { it.gasRojo = true; it.redUntil = w.t + C.luz; } else it.yellowUntil = w.t + C.luz; w.ev('gases', { f: p.f, x: p.x, y: p.y, rojo }); }
-    if (it.gasRojo) observe(w, 'AZ', (it.holder && it.holder.alive ? it.holder : null) || witnessOf(w, p, 5), 'el medidor marca azufre'); }
+    if (it.gasRojo) { observe(w, 'AZ', (it.holder && it.holder.alive ? it.holder : null) || witnessOf(w, p, 5), 'el medidor marca azufre'); continue; }
+    const r = roomAt(p.f, p.x, p.y), antes = it.gasAcc || 0; it.gasCerrado = cuartoCerrado(w, p.f, r);
+    const sube = it.gasCerrado && awake && g.def.ev.includes('AZ') && g.f === p.f && roomOf(g) === r;
+    it.gasAcc = clamp(antes + (sube ? dt / C.llena : it.gasCerrado ? 0 : -dt / C.escapa), 0, 1);
+    if (it.gasAcc >= 1) { it.gasRojo = true; w.ev('gases', { f: p.f, x: p.x, y: p.y, rojo: true }); }
+    else if (Math.floor(it.gasAcc * 4) > Math.floor(antes * 4)) w.ev('gases', { f: p.f, x: p.x, y: p.y, rojo: false }); }
 }
 const _dropItemPr = dropItem;
-dropItem = function (w, i, k) { const it = i.slots[k], r = _dropItemPr(w, i, k); if (r && it && it.kind === 'gases') { it.gasRojo = it.gasDentro = false; it.gasT = undefined; } return r; };
+dropItem = function (w, i, k) { const it = i.slots[k], r = _dropItemPr(w, i, k); if (r && it && it.kind === 'gases') it.gasRojo = false; return r; };
+// los bots corren con la lámpara a la puerta que acaban de oír, como haría una persona
+const _botStudyPr = botStudy;
+botStudy = function (w, b, home, dt, sp) {
+  const q = w.puertaOida, k = b.slots.findIndex(s => s && s.kind === 'uv');
+  if (q && k >= 0 && !botK(w).CE && w.t - q.t < CFG.huella.dur && q.f === b.f && d2(q, b) < 18) { b.hand = k; if (d2(q, b) > 2.5) navTo(w, b, q, CFG.walk * 1.25, dt); else b.face = Math.atan2(q.y - b.y, q.x - b.x); return true; }
+  return _botStudyPr(w, b, home, dt, sp);
+};
+// con pruebas que tardan más, también tardan más en descartarlas
+Object.assign(RULE_T, { CE: 300, AZ: 240 });
+// los bots cierran las puertas del cuarto donde dejaron el medidor
+function gasBots(w) {
+  if (w.t < (w.gasBotAt || 0) || w.g.hunt) return; w.gasBotAt = w.t + 2;
+  for (const it of w.items) { if (it.kind !== 'gases' || it.holder || it.gasRojo) continue; const r = roomAt(it.f, it.x, it.y); if (r < 0 || isHall(it.f, r)) continue;
+    for (const k of puertasDe(w, it.f, r).n) { const d = w.doors[k]; if (d.closed || d.ext) continue; const b = alive(w).find(i => i.bot && i.f === d.f && d2(i, d) < 3); if (!b || [w.g, ...w.invs].some(e => e.f === d.f && d2(e, d) < 1.1)) continue;
+      d.closed = true; d.anim = 0; w.noise(d, 4, 'door'); w.ev('doorToggle', { f: d.f, x: d.x, y: d.y, closed: true }); return; } }
+}
 
 const _toolTickPr = toolTick;
-toolTick = function (w, dt) { if (w.temp) tempTick(w, dt); doorTick(w); trailTick(w); _toolTickPr(w, dt); trailSeen(w); reflejoTick(w, dt); gasTick(w, dt); };
+toolTick = function (w, dt) { if (w.temp) tempTick(w, dt); doorTick(w); trailTick(w); _toolTickPr(w, dt); trailSeen(w); reflejoTick(w, dt); gasTick(w, dt); gasBots(w); };
 
 // ================= En línea: sala con código, anfitrión y voz =================
 // El navegador de quien crea la sala es el anfitrión: corre la partida (casona, ánima bot y reglas)
@@ -3348,7 +3372,7 @@ function netGuestData(d) {
 }
 
 // ---------- serializar el mundo ----------
-const NET_SKIP = new Set(['ghostMask', 'invMask', 'doorTile', 'events', 'log', 'opt', 'roster', 'say', 'ev', 'noise', 'sub', 'fxAdd', 'haunt', 'lines', 'conf', 'discard', 'discardG', 'team', 'botConf', 'bitacora','layoutPackingMisses', 'temp', 'camp']); // camp: cada quien arma los cuartos tapiados con opt.camp
+const NET_SKIP = new Set(['ghostMask', 'invMask', 'doorTile', 'events', 'log', 'opt', 'roster', 'say', 'ev', 'noise', 'sub', 'fxAdd', 'haunt', 'lines', 'conf', 'discard', 'discardG', 'team', 'botConf', 'bitacora','layoutPackingMisses', 'temp', 'puertaOida', 'gasBotAt', 'camp']); // camp: cada quien arma los cuartos tapiados con opt.camp
 function netEnc(w, full) {
   const invs = new Set(w.invs), its = new Set(w.items), dr = new Map(w.doors.map((d, k) => [d, k]));
   const R = v => Math.round(v * 1000) / 1000;
@@ -4942,7 +4966,7 @@ const NDAToolArt=globalThis.NDAToolArt=(()=>{
   if(kind==='termo'){const st=ctx.termo||it.holder?.termo,v=st&&(st.show??st.v);s.progress=Math.min(1,Math.max(0,(st?.cold||0)/(typeof CFG==='undefined'?1:CFG.termo.cold)));const off=!!st&&st.on===false,viejo=off&&t-(st.at||0)>6;s.digits=Number.isFinite(v)&&!viejo?(v<0?'-':'')+Math.abs(v).toFixed(1):'----';const baja=(st?.dir||0)<-.5,sube=(st?.dir||0)>.5;s.label=!Number.isFinite(v)||off?'Mantén el clic para medir':s.progress===1&&st.v<0?'¡Bajo cero!':baja?'Bajando ↓':sube?'Subiendo ↑':v<12?'Hace frío aquí':'Temperatura normal';s.tone=off?'normal':st&&s.progress===1&&st.v<0?'positive':Number.isFinite(v)&&v<=3?'doubtful':'normal';}
   if(kind==='emf'){s.level=live('emfUntil')?Math.max(1,Math.min(5,it.emfLvl||1)):1;s.digits=String(s.level);s.label=s.level===5?'¡Nivel 5!':s.level>1?'Nivel '+s.level+' · algo pasó aquí':'Sin actividad';s.tone=s.level===5?'positive':s.level>1?'doubtful':'normal';}
   if(kind==='grab'){s.wave=it.screen&&t<it.screen.until?it.screen.kind:'nada';s.listening=t<(it.cd||0);s.label=s.wave==='voz'?'Una voz':s.wave==='estatica'?'Estática':s.listening?'Escuchando':'Usar: preguntar';s.tone=s.wave==='voz'?'positive':s.wave==='estatica'?'doubtful':'normal';}
-  if(kind==='gases'){s.red=live('redUntil')||!!it.gasRojo;s.yellow=!s.red&&live('yellowUntil');s.angle=s.red?-1.1:s.yellow?-.35:.8-Math.min(1,Math.max(0,(it.gasAcc||0)/5))*.6;s.tone=s.red?'positive':s.yellow?'doubtful':'normal';s.label=s.red?it.gasT!==undefined&&!live('redUntil')?`Azufre. Pasó hace ${Math.max(0,Math.round(t-it.gasT))} s`:'Rojo: huele a azufre':s.yellow?'¡Acaba de pasar! Sin olor esta vez':it.gasT!==undefined?`Pasó hace ${Math.max(0,Math.round(t-it.gasT))} s`:'Verde: todavía no pasa';}
+  if(kind==='gases'){const n=Math.min(1,Math.max(0,it.gasAcc||0));s.red=live('redUntil')||!!it.gasRojo;s.yellow=!s.red&&(live('yellowUntil')||n>0);s.angle=s.red?-1.1:live('yellowUntil')?-.35:.8-n*1.5;s.tone=s.red?'positive':s.yellow?'doubtful':'normal';s.label=s.red?'Rojo: hay azufre':n>0?(it.gasCerrado?'¡Está subiendo! No abras':'Se escapa: cierra las puertas'):it.gasCerrado?'Cuarto cerrado: esperando':'Cierra las puertas del cuarto';}
   if(kind==='espejo'){s.mark=live('markUntil');s.fog=!s.mark&&live('fogUntil');s.refl=live('reflUntil');s.tone=s.mark||s.refl?'positive':s.fog?'doubtful':'normal';s.label=s.refl?'¡Está detrás de ti!':s.mark?'¡Una mano en el vaho!':s.fog?'Vaho':'Refleja lo que hay detrás de ti';}
   if(kind==='uv'){s.label='Alumbra la puerta que se movió';s.uv=!!ctx.uvVisible;}
   if(kind==='cam'){s.deployed=!ctx.held&&!it.holder&&!it.onTable&&it.dir!==undefined;s.label=s.deployed?'Enviando a la base':'G: colocar el tripié';s.digits=String(Number.isInteger(it.tv)?it.tv+1:1);/* ghostOn is private to the base monitor. */}
@@ -5492,7 +5516,7 @@ function updateScene(t, dt) {
     im.halo.visible=!(it.kind==='rosario'&&w.doors.some(d=>d.rosarioItem===it));im.halo.material.opacity = 0.2 + Math.sin(t * 3 + it.id) * 0.12;
     if (it.kind === 'emf') { const on = t < it.emfUntil; im.ind.visible = on; im.ind.material.color.setHex(it.emfLvl >= 5 ? 0xff2020 : it.emfLvl >= 4 ? 0xff9020 : 0x40ff60); }
     NDAToolArt.update(im.m,it,t,false,{hung:it.kind==='rosario'&&w.doors.some(d=>d.rosarioItem===it)});
-    if (it.kind === 'gases') { im.ind.visible = t < it.redUntil || t < (it.yellowUntil || 0); im.ind.material.color.setHex(t < it.redUntil ? 0xff2020 : 0xffb020); }
+    if (it.kind === 'gases') { im.ind.visible = !!it.gasRojo || t < it.redUntil || (it.gasAcc || 0) > 0; im.ind.material.color.setHex(it.gasRojo || t < it.redUntil ? 0xff2020 : 0xffb020); }
     if (it.kind === 'cam') { im.ind.visible = Math.sin(t * 2) > 0.6; im.ind.material.color.setHex(0xff2020); }
     if (it.kind === 'grab') im.ind.visible = false;
     if (it.kind === 'vela' && im.flame) im.flame.visible = it.lit;
@@ -5823,7 +5847,7 @@ function feedbackTick(dt) {
   if (fb.tipQ.length && performance.now() > fb.tipUntil) { $('#tip').innerHTML = fb.tipQ.shift() + '<button id="tipok">Entendido</button>'; $('#tip').hidden = false; fb.tipUntil = performance.now() + 9000; $('#tipok').onclick = () => { $('#tip').hidden = true; fb.tipUntil = 0; }; }
   else if (fb.tipUntil && performance.now() > fb.tipUntil) { $('#tip').hidden = true; fb.tipUntil = 0; }
 }
-const TOOL_TIP = { termo: '<b>mantén el clic</b> y camina: mide mientras lo aprietas. La casa empieza a 18 °C y se enfría por donde pasa el ánima; el cuarto que <b>sigue bajando</b> es el suyo. Bajo <b>0 °C</b> es evidencia.', grab: '<b>pregúntale</b> (Usar) con la luz apagada, a lo más 2 en el cuarto y el ánima cerca. A veces responde; la estática no cuenta.', cam: 'suéltala con <b>G</b> apuntando al cuarto: queda en su tripié. Mira su tele en la base; solo ahí se ve la silueta del ánima.', emf: '<b>pita solo</b> donde el ánima tocó algo hace poco, aunque lo lleves guardado. El pitido fuerte y seguido es el <b>5</b>, y es evidencia.', uv: 'cuando oigas que <b>se mueve una puerta</b>, corre a alumbrarla: puede tener una <b>mano</b>. Para ver <b>pisadas</b>, riega <b>ceniza</b> donde pase y vuelve con la lámpara. Duran 2 minutos.', espejo: 'muestra lo que hay <b>detrás de ti</b>. Entra a su cuarto y <b>dale la espalda</b> al ánima. Si tiene esta evidencia, por ratos <b>aparece en el reflejo</b>.', gases: 'déjalo con <b>G</b> donde creas que pasa. <b>Dos pitidos</b>: acaba de pasar. <b>Cuatro graves y foco rojo</b>: olió a azufre, y es evidencia. La marca roja se queda; una pasada sin olor <b>no descarta</b> el azufre.', foco: 'junto al apagador de un cuarto con el foco fundido, pulsa Q.' };
+const TOOL_TIP = { termo: '<b>mantén el clic</b> y camina: mide mientras lo aprietas. La casa empieza a 18 °C y se enfría por donde pasa el ánima; el cuarto que <b>sigue bajando</b> es el suyo. Bajo <b>0 °C</b> es evidencia.', grab: '<b>pregúntale</b> (Usar) con la luz apagada, a lo más 2 en el cuarto y el ánima cerca. A veces responde; la estática no cuenta.', cam: 'suéltala con <b>G</b> apuntando al cuarto: queda en su tripié. Mira su tele en la base; solo ahí se ve la silueta del ánima.', emf: '<b>pita solo</b> donde el ánima tocó algo hace poco, aunque lo lleves guardado. El pitido fuerte y seguido es el <b>5</b>, y es evidencia.', uv: 'cuando oigas que <b>se mueve una puerta</b>, corre a alumbrarla: puede tener una <b>mano</b>. Para ver <b>pisadas</b>, riega <b>ceniza</b> donde pase y vuelve con la lámpara. La mano dura 30 segundos.', espejo: 'muestra lo que hay <b>detrás de ti</b>. Entra a su cuarto y <b>dale la espalda</b> al ánima. Si tiene esta evidencia, por ratos <b>aparece en el reflejo</b>.', gases: 'el azufre <b>se junta en un cuarto cerrado</b>. Déjalo con <b>G</b> en su cuarto y <b>cierra todas las puertas</b>. Si la aguja sube, el ánima está adentro y huele a azufre; si alguien abre, se escapa. En <b>rojo</b> es evidencia y ahí se queda.', foco: 'junto al apagador de un cuarto con el foco fundido, pulsa Q.' };
 // pantalla de cada herramienta: solo la ve quien la sostiene (sin avisos de «evidencia»)
 function toolReadout(me) {
   const it = handItem(me); if (!it || !me.alive) return '';
@@ -6713,7 +6737,7 @@ playEvents = function () {
         case 'anomaly': case 'anomSeen': if (V && (e.who === undefined || e.who === V.id)) S(['weird3', 'weird4', 'glass_rub'], p, { vol: 0.6 }); break;
         case 'espejo': S('glass_rub', p, { vol: 0.7 }); break;
         case 'manifest': S('dark_woosh', p, { vol: 0.8 }); break;
-        case 'gases': for (let k = 0; k < (e.rojo ? 4 : 2); k++) S('beep', p, { vol: 0.9, rate: e.rojo ? 0.7 : 1.15, delay: k * 0.22 }); if (e.rojo) S('gas', p, { vol: 0.5, dur: 2, delay: 0.9 }); break; // dos pitidos: pasó; cuatro graves: azufre
+        case 'gases': for (let k = 0; k < (e.rojo ? 4 : 1); k++) S('beep', p, { vol: 0.9, rate: e.rojo ? 0.7 : 1.15, delay: k * 0.22 }); if (e.rojo) S('gas', p, { vol: 0.5, dur: 2, delay: 0.9 }); break; // un pitido: va subiendo; cuatro graves: azufre
         case 'possess': S(['growl1', 'growl2'], null, { rate: 0.7 }); break;
         case 'visita': S('handle', { f: 0, x: ZAG.x, y: ZAG.y }); break;
         case 'cas': {
@@ -7296,7 +7320,7 @@ function evTraps(t) { const V = viewer(); if (!evGlow) evGlow = ambGlowTex();
     if (it.kind === 'espejo') { const tl = im.m.userData.tool; if (tl.sheen && !im.back) { const src = tl.sheen.parent, hp = tl.handprint; im.back = new THREE.Group(); im.back.position.copy(src.position); im.back.position.z = -0.026; im.back.rotation.y = Math.PI; const g1 = new THREE.Mesh(tl.glass.geometry, tl.glass.material), g2 = hp && hp.children.length ? hp.children[hp.children.length - 1].clone() : null; im.back.add(g1); if (g2) { g2.position.z = 0.004; im.back.add(g2); im.backHand = g2; } src.parent.add(im.back); }
       if (im.backHand) im.backHand.visible = tl.handprint.visible; }
     if (it.kind === 'gases') { if (!im.sig) { im.sig = new THREE.Mesh(new THREE.IcosahedronGeometry(0.045, 0), new THREE.MeshBasicMaterial({ toneMapped: false })); im.sigG = new THREE.Sprite(new THREE.SpriteMaterial({ map: evGlow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); im.g.add(im.sig, im.sigG); }
-      const vivo = t < (it.redUntil || 0), red = vivo || !!it.gasRojo, yel = !red && t < (it.yellowUntil || 0), col = red ? 0xff2a20 : yel ? 0xffb52a : 0x4fd05a, y = (floor ? 1.5 : 1) * 0.45, on = vivo ? Math.sin(t * 7) > -0.3 : true; im.sig.position.y = im.sigG.position.y = y; im.sig.material.color.setHex(on ? col : 0x901812); im.sigG.material.color.setHex(col); im.sigG.material.opacity = on ? (red ? 0.95 : 0.55) : 0.5; im.sigG.scale.setScalar(red ? 1.5 : 0.7);
+      const vivo = t < (it.redUntil || 0), red = vivo || !!it.gasRojo, yel = !red && (it.gasAcc || 0) > 0, col = red ? 0xff2a20 : yel ? 0xffb52a : 0x4fd05a, y = (floor ? 1.5 : 1) * 0.45, on = vivo ? Math.sin(t * 7) > -0.3 : true; im.sig.position.y = im.sigG.position.y = y; im.sig.material.color.setHex(on ? col : 0x901812); im.sigG.material.color.setHex(col); im.sigG.material.opacity = on ? (red ? 0.95 : 0.55) : 0.5; im.sigG.scale.setScalar(red ? 1.5 : 0.7);
       if (vivo && V && V.f === it.f && Math.hypot(V.x - it.x, V.y - it.y) < 9 && t > (evHiss.get(it.id) || 0)) { evHiss.set(it.id, t + 5); S('gas', it, { vol: 0.35, dur: 1.2 }); } } } }
 
 // ---------- espejo de mano: refleja lo que hay detrás de ti, derecho y con tu cabeza ----------
@@ -7463,7 +7487,7 @@ function vmUpdate(t) {
 // el panel de abajo ya no dibuja la pantalla: solo dice qué es y qué hacer (la lectura está en el aparato)
 const _toolReadoutUx = toolReadout;
 toolReadout = function (me) { const it = handItem(me); if (it && me.alive && NDAToolArt.kinds.includes(it.kind) && VM.g && w.opt.role === 'inv') { const s = NDAToolArt.read(it.kind, it, w.t, { termo: me.termo, held: true }); const name = (NDAToolComponents.tools[it.kind] || {}).name || ITEMS[it.kind].n;
-  const tip = { cam: '', espejo: 'Dale la espalda al ánima', gases: 'Mantén G para dejarlo', emf: 'Pita solo, en cualquier ranura', termo: 'Mantén el clic y camina', grab: 'Espacio: preguntar (a oscuras)', uv: 'Puertas movidas y ceniza' }[it.kind] || '';
+  const tip = { cam: '', espejo: 'Dale la espalda al ánima', gases: 'G: dejarlo y cerrar', emf: 'Pita solo, en cualquier ranura', termo: 'Mantén el clic y camina', grab: 'Espacio: preguntar (a oscuras)', uv: 'Puertas movidas y ceniza' }[it.kind] || '';
   return `<div class="dev vmnote"><b>${name}</b><small>${s.message || s.label}${tip ? ' · ' + tip : ''}</small></div>`; } return _toolReadoutUx(me); };
 
 // ---------- colocar como en Phasmophobia: mantener G, sombra del objeto y aro del área de efecto ----------

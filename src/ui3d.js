@@ -62,7 +62,7 @@ function vmUpdate(t) {
 // el panel de abajo ya no dibuja la pantalla: solo dice qué es y qué hacer (la lectura está en el aparato)
 const _toolReadoutUx = toolReadout;
 toolReadout = function (me) { const it = handItem(me); if (it && me.alive && NDAToolArt.kinds.includes(it.kind) && VM.g && w.opt.role === 'inv') { const s = NDAToolArt.read(it.kind, it, w.t, { termo: me.termo, held: true }); const name = (NDAToolComponents.tools[it.kind] || {}).name || ITEMS[it.kind].n;
-  const tip = { cam: '', espejo: 'Dale la espalda al ánima', gases: 'Mantén G para dejarlo', emf: 'Pita solo, en cualquier ranura', termo: 'Mantén el clic y camina', grab: 'Espacio: preguntar (a oscuras)', uv: 'Puertas movidas y ceniza' }[it.kind] || '';
+  const tip = { cam: '', espejo: 'Dale la espalda al ánima', gases: 'G: dejarlo y cerrar', emf: 'Pita solo, en cualquier ranura', termo: 'Mantén el clic y camina', grab: 'Espacio: preguntar (a oscuras)', uv: 'Puertas movidas y ceniza' }[it.kind] || '';
   return `<div class="dev vmnote"><b>${name}</b><small>${s.message || s.label}${tip ? ' · ' + tip : ''}</small></div>`; } return _toolReadoutUx(me); };
 
 // ---------- colocar como en Phasmophobia: mantener G, sombra del objeto y aro del área de efecto ----------
