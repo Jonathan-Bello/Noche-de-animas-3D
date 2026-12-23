@@ -56,15 +56,23 @@ Se juega en primera persona. Cada prueba tiene que verse u oírse sin adivinar: 
 
 | Herramienta | Cómo se ve su prueba | Cuándo sale | Tiempo medido, mediana y 80 % |
 | --- | --- | --- | --- |
-| Termómetro | El número baja de 0 °C | A menos de 2.5 m del punto frío de su cuarto, si el ánima lo ha usado hace poco. Se mide caminando | 16 s y 38 s |
+| Termómetro | El número baja de 0 °C | Solo en su cuarto, cuando ya se enfrió: hacia los 2 minutos y medio de la noche (mediana). Mide mientras se mantiene el clic, también caminando | Depende de cuánto lleve enfriándose |
 | EMF | Pitido fuerte y seguido, nivel 5 | A menos de 3 m de donde tocó algo en los últimos 20 s. Cada toque en su cuarto tiene 50 % de ser 5 | 12 s y 35 s |
-| Lámpara UV | Manos verdes en la puerta y pisadas en el piso | Siempre, en las puertas de los cuartos que usa, a menos de 5 m | menos de 1 s |
+| Lámpara UV | Mano verde en la puerta, o pisadas verdes que salen de la ceniza | Mano: 75 % cada vez que el ánima mueve una puerta (abre, cierra o azota). Pisadas: siempre que pise ceniza. Duran 120 s y se ven a menos de 5 m | 65 s esperando junto a sus puertas |
 | Grabadora | Una voz contesta | 50 % por pregunta, a oscuras, con dos personas o menos en el cuarto y el ánima a 6 m o menos | 11 s y 22 s |
-| Espejo | Vidrio empañado con una mano | Se deja en su cuarto. Un intento por cada 8 s que el ánima pase ahí: 33 %, 67 % y 100 % | 28 s y 50 s |
-| Medidor de gas | Foco rojo que se queda | Se deja en su cuarto. Basta con que el ánima pase 4 s ahí. Amarillo: pasó y no hay azufre | 25 s |
+| Espejo | El ánima aparece detrás de ti en el reflejo | Se lleva en la mano y se le da la espalda, a menos de 7 m. Se refleja 4 s de cada 9 a 15 | 23 s |
+| Medidor de gas | Cuatro pitidos graves y foco rojo que se queda | Se deja donde pueda pasar. Pita dos veces en cada pasada, de cualquier ánima; si tiene azufre, cada pasada tiene 50 % de salir roja | 17 s |
 | Cámara | Silueta clara en la tele de la base | Cuando el ánima se mueve frente a la cámara | 4 s y 19 s |
 
-Los tiempos salen de 126 noches simuladas por herramienta, con ánimas que sí tienen esa prueba y el jugador ya en el cuarto correcto. El simulador imita el uso de una persona, pero no es una persona. En el espejo y el medidor incluyen regresar a revisar cada 25 segundos.
+Los tiempos de lámpara, espejo y medidor salen de 60 noches simuladas por herramienta desde el inicio de la noche, con ánimas que sí tienen esa prueba y una persona ideal que ya está en el cuarto correcto. Los de EMF, grabadora y cámara son de la medición anterior, de 126 noches. El simulador no es una persona.
+
+**Qué se tomó de Phasmophobia:** la mano en la puerta es su evidencia ultravioleta; las pisadas en ceniza, las de su sal; el espejo hace el papel del proyector D.O.T.S.; el medidor junta su sensor de movimiento con la prueba que se deja en el cuarto, como el libro.
+
+**Engaño, para después:** el ánima podría tirar los aparatos puestos. No fabricaría pruebas falsas.
+
+**Temperatura:** toda la casa empieza a 18 °C. Un cuarto por donde pasa el ánima se enfría hasta unos 7 °C y se recupera en un par de minutos. Su cuarto es el único que sigue bajando, y solo pasa de 0 °C si el ánima tiene esa prueba. Los cuartos de paso son pistas falsas honestas: el ánima sí estuvo ahí. En simulaciones, su cuarto es el más frío de la casa el 71 % de las veces al minuto y el 96 % a los tres minutos.
+
+**Huellas:** la mano sale en la puerta que el ánima movió, no en la que solo cruzó. Mueve alguna puerta cerca de 1.4 veces por minuto, y se oye. En unos 2 de cada 10 cuartos no hay puerta cerca: ahí sirve la ceniza, y la base tiene dos puños. Las pisadas dicen hacia dónde siguió.
 
 **Agarrar y moverse:** se agarra lo que está en la mira, con clic o E, desde 2.2 metros. Con C se camina agachado, que solo baja la vista: no esconde ni hace más silencioso. Los objetos al azar salen solo sobre muebles, a menos de un metro de donde cabe una persona.
 

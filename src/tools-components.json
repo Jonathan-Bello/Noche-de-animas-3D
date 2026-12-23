@@ -1403,7 +1403,7 @@
     },
     "espejo": {
       "id": "espejo",
-      "name": "Espejo de vaho",
+      "name": "Espejo de mano",
       "usage": "Dejarlo en un cuarto y revisar la superficie.",
       "notes": "El vaho no cuenta; una mano marcada sí. Marco octagonal y soporte al colocarlo.",
       "accent": "#ba8d49",

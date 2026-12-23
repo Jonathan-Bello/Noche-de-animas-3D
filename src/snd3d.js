@@ -89,7 +89,7 @@ playEvents = function () {
         case 'anomaly': case 'anomSeen': if (V && (e.who === undefined || e.who === V.id)) S(['weird3', 'weird4', 'glass_rub'], p, { vol: 0.6 }); break;
         case 'espejo': S('glass_rub', p, { vol: 0.7 }); break;
         case 'manifest': S('dark_woosh', p, { vol: 0.8 }); break;
-        case 'gases': S('gas', p, { vol: 0.5, dur: 2 }); break;
+        case 'gases': for (let k = 0; k < (e.rojo ? 4 : 2); k++) S('beep', p, { vol: 0.9, rate: e.rojo ? 0.7 : 1.15, delay: k * 0.22 }); if (e.rojo) S('gas', p, { vol: 0.5, dur: 2, delay: 0.9 }); break; // dos pitidos: pasó; cuatro graves: azufre
         case 'possess': S(['growl1', 'growl2'], null, { rate: 0.7 }); break;
         case 'visita': S('handle', { f: 0, x: ZAG.x, y: ZAG.y }); break;
         case 'cas': {

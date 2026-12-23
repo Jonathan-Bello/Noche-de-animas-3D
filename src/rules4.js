@@ -9,7 +9,7 @@ Object.assign(MALETIN, { f: 0, x: 16.5, y: 54.4 });       // mesa del equipo
 const TV_TABLE = { f: 0, x: 16.5, y: 51.5 };              // mesa con las teles de las cámaras
 const BASE_TVS = [0, 1, 2].map(k => ({ f: 0, x: 14.9 + k * 2, y: 51.45, k }));
 ITEMS.cam = { n: 'Cámara de video', tool: 'OB', elec: true, hint: 'Déjala con G apuntando al cuarto (queda en su tripié). Su imagen se ve en la tele de la base: solo ahí se ve la silueta del ánima moviéndose.' };
-ITEMS.espejo = Object.assign({}, ITEMS.espejo, { hint: 'Déjalo con G en su cuarto y regresa a verlo. Si el ánima tiene esta evidencia, el vidrio se empaña con una mano marcada, y se queda.' });
+ITEMS.espejo = Object.assign({}, ITEMS.espejo, { hint: 'Llévalo en la mano: muestra lo que hay detrás de ti. Dale la espalda al ánima; si tiene esta evidencia, por ratos aparece en el reflejo.' });
 ITEMS.emf = Object.assign({}, ITEMS.emf, { hint: 'Llévalo encima: pita solo donde el ánima tocó algo hace poco, aunque traigas otra cosa en la mano. El pitido fuerte y seguido es nivel 5, y es la evidencia.' });
 ITEMS.grab = Object.assign({}, ITEMS.grab, { hint: 'Clic: haces una pregunta. Solo contesta a oscuras, con 1 o 2 personas en el cuarto y el ánima cerca.' });
 CFG.ev = { emf: 0.25, emfPulso: 0.3, pulso: [22, 38], voz: 0.33, espejo: 1 / 7, radio: 3 }; // qué tan seguido se deja ver cada evidencia
@@ -181,7 +181,7 @@ step = function (w, dt, input) {
   for (const i of w.invs) if (i.alive && !i.escaped) stairFlip(w, i); stairFlip(w, w.g);
   const xd = w.doors.find(d => d.ext); if (xd && xd.locked && w.phase !== 'hora') { xd.locked = false; xd.closed = false; xd.anim = 1; }
   const home = w.team && w.team.home, hot = (w.emfSrc || []).filter(e => w.t - (e.until - 20) < 25).pop(), hotR = hot ? { f: hot.f, r: roomAt(hot.f, hot.x, hot.y) } : null;
-  for (const b of alive(w)) if (b.bot && !(b.f === 0 && b.y >= 39)) { const k = b.slots.findIndex(s => s && ['cam', 'espejo', 'gases'].includes(s.kind)); if (k < 0) continue; const r = roomOf(b), here = home ? b.f === home.f && r === home.r : hotR && hotR.r >= 0 && b.f === hotR.f && r === hotR.r && !isHall(b.f, r);
+  for (const b of alive(w)) if (b.bot && !(b.f === 0 && b.y >= 39)) { const k = b.slots.findIndex(s => s && ['cam', 'gases'].includes(s.kind)); if (k < 0) continue; const r = roomOf(b), here = home ? b.f === home.f && r === home.r : hotR && hotR.r >= 0 && b.f === hotR.f && r === hotR.r && !isHall(b.f, r);
     if (here) { const c = ROOM_CENTER[b.f][r]; if (c) b.face = Math.atan2(c.y - b.y, c.x - b.x); const it = b.slots[k]; dropItem(w, b, k); blog(w, 'equipo', `${b.name} deja ${ITEMS[it.kind].n} en ${roomName(b)} ${home ? '(la guarida)' : '(ahí hubo actividad hace poco)'}`, b, b.id); } }
 };
 // la puerta de la casona se traba en la Hora del ánima; afuera el ánima no puede salir
@@ -298,7 +298,7 @@ newWorld = function (opt) {
 };
 const _observeL = observe;
 observe = function (w, k, by, how) { const had = !!w.obs[k]; _observeL(w, k, by, how); if (by && by.alive && w.g.def.ev.includes(k) && !(w.seenBy && w.seenBy[k + by.id])) { (w.seenBy = w.seenBy || {})[k + by.id] = 1; blog(w, 'equipo', `🔎 ${by.name} vio evidencia: ${EVN[k] || k} (${how})${had ? '' : ' — primera vez esta noche'}`, by, by.id); } };
-const EVN = { BC: 'bajo cero', CE: 'ceniza con UV', SU: 'susurros', OB: 'silueta en cámara', LU: 'EMF 5', ES: 'mano en el espejo', AZ: 'azufre' };
+const EVN = { BC: 'bajo cero', CE: 'huellas con UV', SU: 'susurros', OB: 'silueta en cámara', LU: 'EMF 5', ES: 'reflejo en el espejo', AZ: 'azufre' };
 const _pickUpL = pickUp; pickUp = function (w, i) { const n = i.slots.filter(Boolean).length, r = _pickUpL(w, i); if (r && i.slots.filter(Boolean).length > n) { const it = i.slots[i.hand] || i.slots.find(Boolean); blog(w, 'equipo', `${i.name} toma: ${it ? ITEMS[it.kind].n : 'algo'}`, i, i.id); } return r; };
 const _dropItemL = dropItem; dropItem = function (w, i, k) { const it = i.slots[k], r = _dropItemL(w, i, k); if (r && it && i.alive && !i.escaped) blog(w, 'equipo', `${i.name} deja: ${ITEMS[it.kind].n}`, i, i.id); return r; };
 const _useItemRawL = useItemRaw; useItemRaw = function (w, i) { const it = handItem(i), r = _useItemRawL(w, i); if (r && it && !['emf', 'termo', 'cam', 'grab'].includes(it.kind)) blog(w, 'equipo', `${i.name} usa: ${ITEMS[it.kind].n}`, i, i.id); return r; };
