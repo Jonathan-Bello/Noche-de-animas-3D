@@ -58,7 +58,7 @@ Se juega en primera persona. Cada prueba tiene que verse u oírse sin adivinar: 
 | --- | --- | --- | --- |
 | Termómetro | El número baja de 0 °C | Solo en su cuarto, cuando ya se enfrió: hacia los 2 minutos y medio de la noche (mediana). Mide mientras se mantiene el clic, también caminando | Depende de cuánto lleve enfriándose |
 | EMF | Pitido fuerte y seguido, nivel 5 | A menos de 3 m de donde tocó algo en los últimos 20 s. Cada toque en su cuarto tiene 50 % de ser 5 | 12 s y 35 s |
-| Lámpara UV | Mano verde en la puerta, o pisadas verdes que salen de la ceniza | Mano: 75 % cada vez que el ánima mueve una puerta (abre, cierra o azota). Pisadas: siempre que pise ceniza. Duran 120 s y se ven a menos de 5 m | 65 s esperando junto a sus puertas |
+| Lámpara UV | Mano verde en la puerta, o pisadas verdes que salen de la ceniza | Mano: 75 % cada vez que el ánima mueve una puerta (abre, cierra o azota). Pisadas: siempre que pise ceniza. Duran 120 s y se ven a menos de 5 m | Entre 1 y 2 minutos cerca de sus puertas |
 | Grabadora | Una voz contesta | 50 % por pregunta, a oscuras, con dos personas o menos en el cuarto y el ánima a 6 m o menos | 11 s y 22 s |
 | Espejo | El ánima aparece detrás de ti en el reflejo | Se lleva en la mano y se le da la espalda, a menos de 7 m. Se refleja 4 s de cada 9 a 15 | 23 s |
 | Medidor de gas | Cuatro pitidos graves y foco rojo que se queda | Se deja donde pueda pasar. Pita dos veces en cada pasada, de cualquier ánima; si tiene azufre, cada pasada tiene 50 % de salir roja | 17 s |
