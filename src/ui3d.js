@@ -12,7 +12,7 @@
 #journal .ev{min-height:46px;padding:6px 10px;border-radius:8px;user-select:none;transition:background .12s,transform .08s}
 #journal .ev:hover{background:rgba(242,176,78,.12)}#journal .ev:active{transform:scale(.98)}
 #journal .ev b{min-width:34px;text-align:center;font-size:18px;padding:4px 8px}
-#journal .cand{min-height:40px;padding:4px 6px}#journal .gx{min-width:34px;min-height:30px}
+#journal .cand{min-height:40px;padding:4px 6px}#journal .cand small{display:block}#journal .jes{flex:none;min-height:34px;padding:4px 12px;font-size:14px}#journal .jmia{flex:none;color:var(--gold);font-size:14px}#journal .gx{min-width:34px;min-height:30px}
 #quit,#jbtn,#mute,#volBtn{width:46px!important;height:46px!important;font-size:18px!important}
 #journal .gx{min-width:40px!important;min-height:36px!important}#blogBtn{min-height:40px!important;font-size:14px!important}
 #ruleta button,#modal button{min-height:44px}
@@ -31,7 +31,7 @@ let jDown = false, jLast = '', jHover = false, jT = 0;
 $('#journal').addEventListener('pointerdown', () => { jDown = true; }); $('#journal').addEventListener('pointerenter', () => { jHover = true; }); $('#journal').addEventListener('pointerleave', () => { jHover = false; }); addEventListener('pointerup', () => setTimeout(() => { jDown = false; }, 0));
 function uiJournalRefresh() { if (jDown || jHover || !w || performance.now() - jT < 1000) return; jT = performance.now(); /* con el puntero encima, la libreta no cambia bajo el dedo */ const h = journalHTML(false); if (h === jLast) return; const j = $('#journal'), sc = j.scrollTop; $('#journalIn').innerHTML = h; jLast = h; j.scrollTop = sc; }
 toggleJournal = function () { journalOpen = !journalOpen; const j = $('#journal');
-  if (journalOpen) { freeMouse(); jLast = ''; uiJournalRefresh(); j.hidden = false; j.classList.remove('jopen'); void j.offsetWidth; j.classList.add('jopen'); }
+  if (journalOpen) { freeMouse(); jLast = ''; jT = -1e9; jHover = jDown = false; /* con el ratón capturado no llega pointerleave */ uiJournalRefresh(); j.hidden = false; j.classList.remove('jopen'); void j.offsetWidth; j.classList.add('jopen'); }
   else { j.classList.remove('jopen'); setTimeout(() => { if (!journalOpen) j.hidden = true; }, 230); } };
 $('#journal').addEventListener('click', () => { jLast = $('#journalIn').innerHTML; }, true);
 

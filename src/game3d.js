@@ -855,7 +855,7 @@ const KEYMAP = { arrowup: 'w', arrowdown: 's', arrowleft: 'turnl', arrowright: '
 addEventListener('keydown', e => {
   if (!running) return; let k = e.key.toLowerCase(); k = KEYMAP[k] || k;
   if ([' ', 'tab', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(e.key.toLowerCase()) || e.key === ' ' || e.key === 'Tab') e.preventDefault();
-  if (k === 'tab') { toggleJournal(); return; } if (k === 'i') { infoPinned = !infoPinned; return; } if (k === 'm') { if (audio) audio.muted = !audio.muted; musicPlay(!(audio && audio.muted)); $('#mute').textContent = audio && audio.muted ? '🔇' : '🔊'; return; }
+  if (k === 'tab' || k === 'l') { if (!e.repeat) toggleJournal(); return; } // sostenida, la tecla se repite: abría y cerraba la libreta if (k === 'i') { infoPinned = !infoPinned; return; } if (k === 'm') { if (audio) audio.muted = !audio.muted; musicPlay(!(audio && audio.muted)); $('#mute').textContent = audio && audio.muted ? '🔇' : '🔊'; return; }
   if (k === 'r' && w && w.opt.role === 'inv') { if (!throwing) { throwing = true; throwHold = 0; } return; }
   if (k === 'v' && w && w.opt.role === 'inv' && NET.mode !== 'off') { if (!e.repeat) radioSet(true); return; }
   if (k === 'c' && w && w.opt.role === 'inv') { if (!e.repeat) crouchToggle(); return; }
@@ -1062,7 +1062,7 @@ $('#galBtn').onclick = () => { startGallery(); };
 document.addEventListener('change', e => { if (e.target && e.target.id === 'cursedOn') { menuOpt.cursed = e.target.checked ? 'random' : 'none'; menu(); } });
 $('#play').onclick = () => { if (!audio) initAudio(); else if (audio.ctx.state === 'suspended') audio.ctx.resume(); start(); };
 $('#mute').onclick = () => { if (!audio) return; audio.muted = !audio.muted; $('#mute').textContent = audio.muted ? '🔇' : '🔊'; };
-$('#quit').onclick = toMenu; $('#jbtn').onclick = toggleJournal; $('#mini').onclick = () => { infoPinned = !infoPinned; };
+$('#quit').onclick = toMenu; $('#jbtn').onclick = () => { $('#jbtn').blur(); toggleJournal(); }; /* con función: toggleJournal se redefine en ui3d.js y el botón abría la versión vieja, invisible */ $('#mini').onclick = () => { infoPinned = !infoPinned; };
 { let lid = null, lx = 0, ly = 0; const st = $('#stage');
   st.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || lid !== null) return; lid = e.pointerId; lx = e.clientX; ly = e.clientY; });
   st.addEventListener('pointermove', e => { if (e.pointerId !== lid) return; yaw += (e.clientX - lx) * 0.006; pitch = clamp(pitch - (e.clientY - ly) * 0.004, PITCH_MIN, PITCH_MAX); lx = e.clientX; ly = e.clientY; });
