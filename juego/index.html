@@ -227,7 +227,7 @@ img.idc{width:30px;height:45px;object-fit:cover;border-radius:3px;vertical-align
       <ul class="rules">
         <li><b>1. Encuentra su cuarto.</b> El ánima vive en un solo cuarto toda la noche. Ahí hace frío (camina con el termómetro) y se mueven cosas (el EMF pita solo).</li>
         <li><b>2. Reúne sus 3 evidencias.</b> El equipo está en la mesa, junto a la camioneta. Cada herramienta busca una evidencia y cada ánima tiene tres. Las herramientas no mienten: si una no marca nada tras un buen rato, táchala en la libreta.</li>
-        <li><b>3. Apuesta y sal.</b> Marca en la libreta (<kbd>Tab</kbd>) qué ánima es y súbete a la camioneta (<kbd>E</kbd> dos veces). Basta con que una persona salga viva con el nombre correcto para liberarla.</li>
+        <li><b>3. Apuesta y sal.</b> Abre la libreta (<kbd>Tab</kbd>, <kbd>L</kbd> o el botón 📖), pulsa «Es esta» junto al ánima y súbete a la camioneta (<kbd>E</kbd> dos veces). Basta con que una persona salga viva con el nombre correcto para liberarla.</li>
         <li><b>La cordura</b> baja a oscuras y con los sustos. Cuando la del equipo es baja, el ánima caza. El <b>té</b> la recupera.</li>
         <li><b>La cacería:</b> si te alcanza, mueres. Rompe su línea de vista y escóndete, con la linterna y los aparatos apagados. El <b>rosario</b> la ciega unos segundos y el <b>copal</b> hace un humo que no puede cruzar.</li>
         <li><b>La luz:</b> la instalación aguanta pocos focos a la vez; uno de más y se botan los fusibles.</li>
@@ -247,7 +247,7 @@ img.idc{width:30px;height:45px;object-fit:cover;border-radius:3px;vertical-align
   <div id="stage"></div>
   <div id="vignette"></div>
   <div id="top"></div>
-  <button id="quit" title="Menú">✕</button><button id="jbtn" title="Libreta (Tab)">📖</button><button id="mute" title="Sonido (M)">🔊</button><button id="volBtn" title="Volumen">🎚</button><div id="volPanel" hidden><label>Efectos <input type="range" id="volFx" min="0" max="1.5" step="0.05"></label><label>Voces <input type="range" id="volVoz" min="0" max="1.5" step="0.05"></label></div>
+  <button id="quit" title="Menú">✕</button><button id="jbtn" title="Libreta (Tab o L)">📖</button><button id="mute" title="Sonido (M)">🔊</button><button id="volBtn" title="Volumen">🎚</button><div id="volPanel" hidden><label>Efectos <input type="range" id="volFx" min="0" max="1.5" step="0.05"></label><label>Voces <input type="range" id="volVoz" min="0" max="1.5" step="0.05"></label></div>
   <div id="mini" class="panel" title="Toca o pulsa I para ver más"></div>
   <div id="left" class="panel"></div>
   <div id="feed"></div>
@@ -5864,7 +5864,8 @@ const KEYMAP = { arrowup: 'w', arrowdown: 's', arrowleft: 'turnl', arrowright: '
 addEventListener('keydown', e => {
   if (!running) return; let k = e.key.toLowerCase(); k = KEYMAP[k] || k;
   if ([' ', 'tab', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(e.key.toLowerCase()) || e.key === ' ' || e.key === 'Tab') e.preventDefault();
-  if (k === 'tab') { toggleJournal(); return; } if (k === 'i') { infoPinned = !infoPinned; return; } if (k === 'm') { if (audio) audio.muted = !audio.muted; musicPlay(!(audio && audio.muted)); $('#mute').textContent = audio && audio.muted ? '🔇' : '🔊'; return; }
+  if (k === 'tab' || k === 'l') { if (!e.repeat) toggleJournal(); return; } // sostenida, la tecla se repite: abría y cerraba la libreta
+  if (k === 'i') { infoPinned = !infoPinned; return; } if (k === 'm') { if (audio) audio.muted = !audio.muted; musicPlay(!(audio && audio.muted)); $('#mute').textContent = audio && audio.muted ? '🔇' : '🔊'; return; }
   if (k === 'r' && w && w.opt.role === 'inv') { if (!throwing) { throwing = true; throwHold = 0; } return; }
   if (k === 'v' && w && w.opt.role === 'inv' && NET.mode !== 'off') { if (!e.repeat) radioSet(true); return; }
   if (k === 'c' && w && w.opt.role === 'inv') { if (!e.repeat) crouchToggle(); return; }
@@ -6071,7 +6072,7 @@ $('#galBtn').onclick = () => { startGallery(); };
 document.addEventListener('change', e => { if (e.target && e.target.id === 'cursedOn') { menuOpt.cursed = e.target.checked ? 'random' : 'none'; menu(); } });
 $('#play').onclick = () => { if (!audio) initAudio(); else if (audio.ctx.state === 'suspended') audio.ctx.resume(); start(); };
 $('#mute').onclick = () => { if (!audio) return; audio.muted = !audio.muted; $('#mute').textContent = audio.muted ? '🔇' : '🔊'; };
-$('#quit').onclick = toMenu; $('#jbtn').onclick = toggleJournal; $('#mini').onclick = () => { infoPinned = !infoPinned; };
+$('#quit').onclick = toMenu; $('#jbtn').onclick = () => { $('#jbtn').blur(); toggleJournal(); }; /* con función: toggleJournal se redefine en ui3d.js y el botón abría la versión vieja, invisible */ $('#mini').onclick = () => { infoPinned = !infoPinned; };
 { let lid = null, lx = 0, ly = 0; const st = $('#stage');
   st.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || lid !== null) return; lid = e.pointerId; lx = e.clientX; ly = e.clientY; });
   st.addEventListener('pointermove', e => { if (e.pointerId !== lid) return; yaw += (e.clientX - lx) * 0.006; pitch = clamp(pitch - (e.clientY - ly) * 0.004, PITCH_MIN, PITCH_MAX); lx = e.clientX; ly = e.clientY; });
@@ -6257,10 +6258,9 @@ journalHTML = function (canName) {
   EV_KEYS.forEach(k => { const st = w.conf[k] ? 'si' : w.discard[k] ? 'no' : 'na';
     h += `<div class="ev ${st}" data-ev="${k}"><span>${cardImg(EV[k].tool, 'mci')}${EV[k].n}<small>${ITEMS[EV[k].tool].n}: ${EV[k].ve}</small></span><span class="jdots">${dots(k, 'ev')}</span><b>${st === 'si' ? '✓' : st === 'no' ? '✗' : '?'}</b></div>`; });
   const gs = myGuess();
-  h += `<p class="hint">Marcadas: <b>${p}</b>. Nadie te avisa si una lectura es real. ${gs ? `Tu apuesta: <b>${GT[gs].n}</b>.` : 'Elige un ánima y márcala como tu apuesta.'} Para terminar la noche, <b>súbete a la camioneta</b>: el resultado se ve afuera.</p>`;
+  h += `<p class="hint">Marcadas: <b>${p}</b>. Nadie te avisa si una lectura es real. ${gs ? `Tu apuesta: <b>${GT[gs].n}</b>.` : 'Cuando sepas cuál es, pulsa <b>Es esta</b> junto a su nombre.'} Para terminar la noche, <b>súbete a la camioneta</b>: el resultado se ve afuera.</p>`;
   h += `<h3>Ánimas posibles (${c.length})</h3>`;
-  GHOSTS.forEach(G => { const ok = c.includes(G) && !(w.discardG && w.discardG[G.id]); h += `<div class="cand ${ok ? '' : 'out'} ${gs === G.id ? 'guess' : ''}" data-g="${G.id}"><span>${G.n}${gs === G.id ? ' 🎯' : ''}<button class="gx" title="Tachar o destachar">${w.discardG && w.discardG[G.id] ? '↺' : '✗'}</button><small>${G.ev.map(k => EV[k].n).join(' · ')}</small></span><span class="jdots">${dots(G.id, 'g')}</span></div>`; });
-  if (jSel) { const G = GT[jSel]; h = h.replace(`data-g="${jSel}">`, `data-g="${jSel}" class="sel">`); h += `<h3>${G.n}</h3><p><button class="guessbtn" data-guess="${G.id}">🎯 Esta es mi apuesta</button></p><p class="small"><b>${G.passive.n}.</b> ${G.passive.d}</p>`; }
+  GHOSTS.forEach(G => { const ok = c.includes(G) && !(w.discardG && w.discardG[G.id]); h += `<div class="cand ${ok ? '' : 'out'} ${gs === G.id ? 'guess' : ''}" data-g="${G.id}"><span>${G.n}${gs === G.id ? ' 🎯' : ''}<button class="gx" title="Tachar o destachar">${w.discardG && w.discardG[G.id] ? '↺' : '✗'}</button><small>${G.ev.map(k => EV[k].n).join(' · ')}</small>${jSel === G.id && G.passive ? `<small><b>${G.passive.n}.</b> ${G.passive.d || ''}</small>` : ''}</span><span class="jdots">${dots(G.id, 'g')}</span>${gs === G.id ? '<b class="jmia">Tu apuesta</b>' : ok ? `<button class="guessbtn jes" data-guess="${G.id}">Es esta</button>` : ''}</div>`; });
   const obj = (w.obj || []).map(o => `${o.done ? '✅' : '⬜'} ${{ guarida: 'Encontrar su guarida antes del minuto 5', escondido: 'Sobrevivir a una cacería escondido', foto: 'Tomarle una foto al ánima', SU: 'Que la grabadora conteste', BC: 'Medir bajo cero', CE: 'Ver sus huellas con la UV' }[o.k]}`).join('<br>');
   if (!w.core) h += `<h3>Objetivos de la noche <small>$25 cada uno</small></h3><p class="small">${obj}</p>`;
   h += `<h3>La casa</h3><p class="small">La instalación aguanta <b>${w.lightLimit}</b> focos prendidos a la vez; uno más y se botan los fusibles.${w.core ? '' : ' Tu cámara instantánea tiene rollo de 6: las fotos del ánima, sus rastros y lo raro de la casona pagan.'}</p>`;
@@ -7311,7 +7311,7 @@ buildHouse = function () {
 #journal .ev{min-height:46px;padding:6px 10px;border-radius:8px;user-select:none;transition:background .12s,transform .08s}
 #journal .ev:hover{background:rgba(242,176,78,.12)}#journal .ev:active{transform:scale(.98)}
 #journal .ev b{min-width:34px;text-align:center;font-size:18px;padding:4px 8px}
-#journal .cand{min-height:40px;padding:4px 6px}#journal .gx{min-width:34px;min-height:30px}
+#journal .cand{min-height:40px;padding:4px 6px}#journal .cand small{display:block}#journal .jes{flex:none;min-height:34px;padding:4px 12px;font-size:14px}#journal .jmia{flex:none;color:var(--gold);font-size:14px}#journal .gx{min-width:34px;min-height:30px}
 #quit,#jbtn,#mute,#volBtn{width:46px!important;height:46px!important;font-size:18px!important}
 #journal .gx{min-width:40px!important;min-height:36px!important}#blogBtn{min-height:40px!important;font-size:14px!important}
 #ruleta button,#modal button{min-height:44px}
@@ -7330,7 +7330,7 @@ let jDown = false, jLast = '', jHover = false, jT = 0;
 $('#journal').addEventListener('pointerdown', () => { jDown = true; }); $('#journal').addEventListener('pointerenter', () => { jHover = true; }); $('#journal').addEventListener('pointerleave', () => { jHover = false; }); addEventListener('pointerup', () => setTimeout(() => { jDown = false; }, 0));
 function uiJournalRefresh() { if (jDown || jHover || !w || performance.now() - jT < 1000) return; jT = performance.now(); /* con el puntero encima, la libreta no cambia bajo el dedo */ const h = journalHTML(false); if (h === jLast) return; const j = $('#journal'), sc = j.scrollTop; $('#journalIn').innerHTML = h; jLast = h; j.scrollTop = sc; }
 toggleJournal = function () { journalOpen = !journalOpen; const j = $('#journal');
-  if (journalOpen) { freeMouse(); jLast = ''; uiJournalRefresh(); j.hidden = false; j.classList.remove('jopen'); void j.offsetWidth; j.classList.add('jopen'); }
+  if (journalOpen) { freeMouse(); jLast = ''; jT = -1e9; jHover = jDown = false; /* con el ratón capturado no llega pointerleave */ uiJournalRefresh(); j.hidden = false; j.classList.remove('jopen'); void j.offsetWidth; j.classList.add('jopen'); }
   else { j.classList.remove('jopen'); setTimeout(() => { if (!journalOpen) j.hidden = true; }, 230); } };
 $('#journal').addEventListener('click', () => { jLast = $('#journalIn').innerHTML; }, true);
 
