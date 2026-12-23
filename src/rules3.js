@@ -134,11 +134,12 @@ function gHuellas(w, g) {    // huellas descalzas que avanzan hacia alguien que 
 function watchedBy(w, p, R) { return alive(w).some(i => i.f === p.f && i.hidden < 0 && sees(i, p, R || 14,w)); }
 function llevarse(w, g, forceKind) {
   const tier = forceKind || (PROF[g.def.id] || {}).lleva; if (!tier) return false;
-  const loose = w.items.filter(it => !it.holder && it.f === g.f && d2(it, g) < 6 && !watchedBy(w, it));
+  const loose = w.items.filter(it => !it.holder && it.f === g.f && d2(it, g) < 6 && !watchedBy(w, it) && !(w.core && TOOLS.includes(it.kind))); // en las reglas esenciales no se lleva la trampa que dejaste puesta
   const it = pick(loose); if (!it) return false;
+  const open = r => !w.camp || campRoomOpen(w.camp.open, r.f, r.r); // nunca tras una puerta tapiada
   let rr; if (tier === 'cerca') { const r = roomAt(it.f, it.x, it.y); rr = { f: it.f, r: r >= 0 ? r : roomOf(g) }; }
-  else if (tier === 'medio') rr = pick(ROOM_LIST.filter(r => r.f === it.f && ROOM_CENTER[r.f][r.r]));
-  else rr = pick(ROOM_LIST.filter(r => r.f !== it.f && ROOM_CENTER[r.f][r.r]));
+  else if (tier === 'medio') rr = pick(ROOM_LIST.filter(r => r.f === it.f && ROOM_CENTER[r.f][r.r] && open(r)));
+  else rr = pick(ROOM_LIST.filter(r => r.f !== it.f && ROOM_CENTER[r.f][r.r] && open(r)));
   if (!rr || rr.r < 0) return false; const p = randomIn(rr.f, rr.r); it.f = p.f; it.x = p.x; it.y = p.y; it.h = 0;
   w.ev('llevado', { f: p.f, x: p.x, y: p.y, tier }); return true;
 }

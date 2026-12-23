@@ -43,10 +43,10 @@ function vmPatch() { if (!renderer || VM.patchedFor === renderer) return; const 
 function vmSet(kind) {
   if (VM.g) { VM.pivot.remove(VM.g); NDAToolArt.dispose(VM.g); VM.g = null; } if (VM.screen) { VM.pivot.remove(VM.screen); VM.screen = null; }
   VM.kind = kind; if (!kind) return; const g = NDAToolArt.create(kind); if (!g) return; VM.g = g;
-  const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), k = 0.13 / Math.max(size.x, size.y, size.z, 0.01);
+  const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), k = (kind === 'espejo' ? 0.24 : 0.13) / Math.max(size.x, size.y, size.z, 0.01);
   g.scale.setScalar(k); g.position.copy(c).multiplyScalar(-k); VM.pivot.add(g); VM.size = size.clone().multiplyScalar(k);
   if (kind === 'cam') { if (!VM.rt) VM.rt = new THREE.WebGLRenderTarget(256, 192); VM.screen = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 0.06), new THREE.MeshBasicMaterial({ map: VM.rt.texture, color: 0xc8ffd0 })); VM.screen.position.set(-VM.size.x / 2 - 0.05, 0.015, 0.01); VM.screen.rotation.y = 0.35; VM.pivot.add(VM.screen); }
-  if (kind === 'espejo') { if (!VM.mirrorRT) VM.mirrorRT = new THREE.WebGLRenderTarget(192, 192); const glass = g.userData.tool.glass; if (glass) { glass.material = glass.material.clone(); glass.material.map = VM.mirrorRT.texture; VM.mirrorRT.texture.wrapS = THREE.RepeatWrapping; VM.mirrorRT.texture.repeat.x = -1; glass.material.needsUpdate = true; } }
+  if (kind === 'espejo') { if (!VM.mirrorRT) VM.mirrorRT = new THREE.WebGLRenderTarget(192, 192); const glass = g.userData.tool.glass; if (glass) { glass.material = glass.material.clone(); glass.material.map = VM.mirrorRT.texture; g.userData.tool.materials.set('reflejo', glass.material); glass.material.needsUpdate = true; } }
 }
 function vmUpdate(t) {
   vmPatch(); const me = uiMe(); const it = me && me.alive && me.hidden < 0 ? handItem(me) : null; const kind = it && NDAToolArt.kinds.includes(it.kind) ? it.kind : null;
@@ -57,17 +57,17 @@ function vmUpdate(t) {
   NDAToolArt.update(VM.g, it, w.t, true, { termo: me.termo, uvVisible: me.flash });
   VM.frame++;
   if (kind === 'cam' && VM.rt && VM.frame % 2 === 0) { VM.rtCam.position.copy(camera.position); VM.rtCam.quaternion.copy(camera.quaternion); VM.rtCam.updateMatrixWorld(); renderer.setRenderTarget(VM.rt); renderer.render(scene, VM.rtCam); renderer.setRenderTarget(null); }
-  if (kind === 'espejo' && VM.mirrorRT && VM.frame % 3 === 0) { const fx = Math.cos(yaw), fy = Math.sin(yaw), y0 = elv(V) + 1.45; VM.rtCam.position.set(V.x + fx * 0.9, y0, V.y + fy * 0.9); VM.rtCam.lookAt(V.x, y0 - 0.1, V.y); renderer.setRenderTarget(VM.mirrorRT); renderer.render(scene, VM.rtCam); renderer.setRenderTarget(null); }
+  if (kind === 'espejo' && VM.mirrorRT && VM.frame % 2 === 0) evMirror(V, rig);
 }
 // el panel de abajo ya no dibuja la pantalla: solo dice qué es y qué hacer (la lectura está en el aparato)
 const _toolReadoutUx = toolReadout;
 toolReadout = function (me) { const it = handItem(me); if (it && me.alive && NDAToolArt.kinds.includes(it.kind) && VM.g && w.opt.role === 'inv') { const s = NDAToolArt.read(it.kind, it, w.t, { termo: me.termo, held: true }); const name = (NDAToolComponents.tools[it.kind] || {}).name || ITEMS[it.kind].n;
-  const tip = { cam: '', espejo: 'Mantén G para dejarlo', gases: 'Mantén G para dejarlo', emf: 'Acércalo a donde pasó algo', termo: 'Quieto 8 s para leer', grab: 'Espacio: preguntar (a oscuras)', uv: 'Apunta a puertas y ceniza' }[it.kind] || '';
+  const tip = { cam: '', espejo: 'Mantén G para dejarlo', gases: 'Mantén G para dejarlo', emf: 'Pita solo, en cualquier ranura', termo: 'Camina y mira si baja', grab: 'Espacio: preguntar (a oscuras)', uv: 'También en la ceniza' }[it.kind] || '';
   return `<div class="dev vmnote"><b>${name}</b><small>${s.message || s.label}${tip ? ' · ' + tip : ''}</small></div>`; } return _toolReadoutUx(me); };
 
 // ---------- colocar como en Phasmophobia: mantener G, sombra del objeto y aro del área de efecto ----------
 const PL = { on: false, face: 0, p: null, ok: false, grp: null, ring: null, kind: null, req: null, door: null };
-const PLACE_RING = { cruz: 4, vela: 3, ceniza: 0.8, pan: 1.3, espejo: 5, gases: 3, emf: 2.2, grab: 6, uv: 4.2, radio: 4, muneca: 3, pentagrama: 2, ruda: 0.9, rosario: 0.9, cam: 8 };
+const PLACE_RING = { cruz: 4, vela: 3, ceniza: 0.8, pan: 1.3, espejo: 5, gases: 3.5, emf: 3, grab: 6, uv: 4.2, radio: 4, muneca: 3, pentagrama: 2, ruda: 0.9, rosario: 0.9, cam: 8 };
 function uiTakePlace() { const r = PL.req; PL.req = null; return r; }
 function plStart(me) { const it = handItem(me); PL.on = true; PL.kind = it.kind; PL.face = yaw; PL.grp = new THREE.Group(); scene.add(PL.grp);
   let ghost = NDAToolArt.kinds.includes(it.kind) ? NDAToolArt.create(it.kind) : null;
@@ -83,7 +83,7 @@ function plUpdate() { const me = uiMe(); if (!PL.on) return; if (!me || !me.aliv
   const d = clamp(1.6 + pitch * 4, 0.6, 2.4), p = { f: me.f, x: me.x + Math.cos(yaw) * d, y: me.y + Math.sin(yaw) * d };
   if (PL.kind === 'ruda' || PL.kind === 'rosario') { const dr = doorFor(w, me, p); PL.ok = !!dr; if (dr) { p.x = dr.x; p.y = dr.y; } }
   else PL.ok = placeOk(w, me, p);
-  PL.p = p; const h = tileAt(p.f, p.x, p.y) === T.TABLE ? 0.78 : 0; PL.grp.position.set(p.x, elv(p) + h, p.y); PL.ghost.rotation.y = -PL.face + Math.PI / 2;
+  PL.p = p; const h = tileAt(p.f, p.x, p.y) === T.TABLE ? 0.78 : 0; PL.grp.position.set(p.x, elv(p) + h, p.y); PL.ghost.rotation.y = -PL.face + (PL.kind === 'cam' ? 1 : -1) * Math.PI / 2;
   PL.ring.rotation.z = PL.kind === 'cam' ? -PL.face : 0; PL.ring.material.color.set(PL.ok ? 0x6ad07a : 0xd05a4a);
   uiHint(`Suelta <kbd>G</kbd> para ${PL.kind === 'ruda' || PL.kind === 'rosario' ? 'colgarlo en la puerta' : 'dejarlo'} · rueda: girar · el aro es su alcance`); }
 
@@ -105,7 +105,7 @@ addEventListener('keydown', e => { if (!running || !w) return; const k = e.key.t
   if (TZ.on && ['w', 'a', 's', 'd', 'e', 'escape', 'arrowup', 'arrowdown'].includes(k)) { tzSet(false); e.stopImmediatePropagation(); e.preventDefault(); return; }
   if (!me || journalOpen) return;
   if (k === 'g' && me.alive && handItem(me) && w.opt.role === 'inv') { e.stopImmediatePropagation(); e.preventDefault(); if (!PL.on && !e.repeat) plStart(me); return; }
-  if (k === 'e' && me.alive && !e.repeat) { const t = tzNear(me); if (t >= 0) { tzSet(true, t); e.stopImmediatePropagation(); e.preventDefault(); } }
+  if (k === 'e' && me.alive && !e.repeat) { const t = grabAim && grabAim.ok ? -1 : tzNear(me); if (t >= 0) { tzSet(true, t); e.stopImmediatePropagation(); e.preventDefault(); } }
 }, true);
 addEventListener('keyup', e => { if (e.key.toLowerCase() === 'g' && PL.on) { e.stopImmediatePropagation(); plEnd(false); } }, true);
 addEventListener('wheel', e => { if (PL.on) { PL.face += e.deltaY > 0 ? 0.3 : -0.3; e.stopImmediatePropagation(); } }, { capture: true, passive: true });
@@ -116,3 +116,4 @@ const _updateSceneUx = updateScene;
 updateScene = function (t, dt) { _updateSceneUx(t, dt); try { plUpdate(); vmUpdate(t); const me = uiMe();
   if (!PL.on) { if (TZ.on) uiHint('<kbd>E</kbd> o moverte: alejarte de la tele'); else if (me && me.alive && tzNear(me) >= 0 && $('#modal').hidden) uiHint('<kbd>E</kbd> acercarte a la tele'); else uiHint(''); } } catch (err) { console.warn(err); } };
 window.__ui = { VM, PL, TZ, get yaw() { return yaw; } };
+menu(); // al final: el menú usa la campaña y los ajustes de todas las capas

@@ -146,15 +146,15 @@ journalHTML = function (canName) {
   const dots = (k, kind) => others.map(i => { const j = i.journal; const st = (kind === 'ev' ? (j.c.includes(k) ? '✓' : j.d.includes(k) ? '✗' : '') : (j.g.includes(k) ? '✗' : '')); return st ? `<i class="jd" style="background:${i.color}" title="${i.name}">${st}</i>` : ''; }).join('');
   let h = `<h3>Evidencias <small>clic: marcar ✓ → tachar ✗ → borrar · los puntos de color son las marcas de tus compañeros</small></h3>`;
   EV_KEYS.forEach(k => { const st = w.conf[k] ? 'si' : w.discard[k] ? 'no' : 'na';
-    h += `<div class="ev ${st}" data-ev="${k}"><span>${cardImg(EV[k].tool, 'mci')}${EV[k].n}<small>${ITEMS[EV[k].tool].n}</small></span><span class="jdots">${dots(k, 'ev')}</span><b>${st === 'si' ? '✓' : st === 'no' ? '✗' : '?'}</b></div>`; });
+    h += `<div class="ev ${st}" data-ev="${k}"><span>${cardImg(EV[k].tool, 'mci')}${EV[k].n}<small>${ITEMS[EV[k].tool].n}: ${EV[k].ve}</small></span><span class="jdots">${dots(k, 'ev')}</span><b>${st === 'si' ? '✓' : st === 'no' ? '✗' : '?'}</b></div>`; });
   const gs = myGuess();
   h += `<p class="hint">Marcadas: <b>${p}</b>. Nadie te avisa si una lectura es real. ${gs ? `Tu apuesta: <b>${GT[gs].n}</b>.` : 'Elige un ánima y márcala como tu apuesta.'} Para terminar la noche, <b>súbete a la camioneta</b>: el resultado se ve afuera.</p>`;
   h += `<h3>Ánimas posibles (${c.length})</h3>`;
   GHOSTS.forEach(G => { const ok = c.includes(G) && !(w.discardG && w.discardG[G.id]); h += `<div class="cand ${ok ? '' : 'out'} ${gs === G.id ? 'guess' : ''}" data-g="${G.id}"><span>${G.n}${gs === G.id ? ' 🎯' : ''}<button class="gx" title="Tachar o destachar">${w.discardG && w.discardG[G.id] ? '↺' : '✗'}</button><small>${G.ev.map(k => EV[k].n).join(' · ')}</small></span><span class="jdots">${dots(G.id, 'g')}</span></div>`; });
   if (jSel) { const G = GT[jSel]; h = h.replace(`data-g="${jSel}">`, `data-g="${jSel}" class="sel">`); h += `<h3>${G.n}</h3><p><button class="guessbtn" data-guess="${G.id}">🎯 Esta es mi apuesta</button></p><p class="small"><b>${G.passive.n}.</b> ${G.passive.d}</p>`; }
   const obj = (w.obj || []).map(o => `${o.done ? '✅' : '⬜'} ${{ guarida: 'Encontrar su guarida antes del minuto 5', escondido: 'Sobrevivir a una cacería escondido', foto: 'Tomarle una foto al ánima', SU: 'Que la grabadora conteste', BC: 'Medir bajo cero', CE: 'Ver sus huellas con la UV' }[o.k]}`).join('<br>');
-  h += `<h3>Objetivos de la noche <small>$25 cada uno</small></h3><p class="small">${obj}</p>`;
-  h += `<h3>La casa</h3><p class="small">La instalación aguanta <b>${w.lightLimit}</b> focos prendidos a la vez; uno más y se botan los fusibles. Tu cámara instantánea tiene rollo de 6: las fotos del ánima, sus rastros y lo raro de la casona pagan.</p>`;
+  if (!w.core) h += `<h3>Objetivos de la noche <small>$25 cada uno</small></h3><p class="small">${obj}</p>`;
+  h += `<h3>La casa</h3><p class="small">La instalación aguanta <b>${w.lightLimit}</b> focos prendidos a la vez; uno más y se botan los fusibles.${w.core ? '' : ' Tu cámara instantánea tiene rollo de 6: las fotos del ánima, sus rastros y lo raro de la casona pagan.'}</p>`;
   return h;
 };
 $('#journal').addEventListener('click', e => { const b = e.target.closest('[data-guess]'); if (b) { setGuess(b.dataset.guess); $('#journalIn').innerHTML = journalHTML(false); return; } setTimeout(syncJournal, 0); });
@@ -166,20 +166,29 @@ hud = function () {
   _hud(); const me = w.invs[ME];
   if (w.phase === 'hora') $('#top').innerHTML = `<span class="hora">5:59 a. m.</span><span><b>¡HORA DEL ÁNIMA!</b> La salida está trabada: aguanten <b>${fmt(Math.max(0, w.hora.until - w.t))}</b></span><span class="huntb">¡CACERÍA!</span>`;
   else if (w.phase === 'amanecer') $('#top').innerHTML = `<span class="hora">6:00 a. m.</span><span>Sale el sol: <b>salgan y súbanse a la camioneta</b></span>`;
-  if (w.opt.role === 'inv' && me) { const gs = myGuess(); const lit = litCount(w); const extra = `<div class="row small">🎯 ${gs ? GT[gs].n : '<em>sin apuesta</em> (libreta)'} · 💡 ${lit}/${w.lightLimit} focos · 📷 ${me.slots.filter(s => s && s.kind === 'fotocam').map(s => s.film).join(', ') || '—'}</div>`; const L = $('#left'); if (L && !L.querySelector('.casx')) L.insertAdjacentHTML('beforeend', `<div class="casx">${extra}</div>`); }
+  if (w.opt.role === 'inv' && me) { const gs = myGuess(); const lit = litCount(w); const extra = `<div class="row small">🎯 ${gs ? GT[gs].n : '<em>sin apuesta</em> (libreta)'} · 💡 ${lit}/${w.lightLimit} focos${w.core ? '' : ` · 📷 ${me.slots.filter(s => s && s.kind === 'fotocam').map(s => s.film).join(', ') || '—'}`}</div>`; const L = $('#left'); if (L && !L.querySelector('.casx')) L.insertAdjacentHTML('beforeend', `<div class="casx">${extra}</div>`); }
 };
 
 // ---------- final: quién salió, quién acertó y cuánto ganó ----------
+// el resultado es del equipo: si alguien salió con el nombre correcto, el ánima quedó liberada aunque tú no hayas salido
+// en la campaña no se dice su nombre si se queda: hay que seguir deduciendo
+const stays = w => !!w.camp && w.over.win !== 'inv';
+function endTitle(w, mine, youWin) {
+  if (w.opt.role === 'ghost') return youWin ? 'Nadie te liberó: ganaste' : 'Te liberaron';
+  if (youWin) return '¡Acertaste y saliste con vida!';
+  if (w.over.win === 'inv') return mine && mine.out ? 'Tu equipo la liberó, aunque tú apostaste por otra' : 'Tu equipo la liberó, aunque tú no saliste';
+  return 'El ánima se queda en la casona';
+}
 showEnd = function () {
   freeMouse(); const o = w.over; $('#modal').hidden = false; const me = w.invs[ME];
   if (!o.res) return; const mine = o.res.find(r => r.id === ME);
   if (!o.paidLocal && mine && w.opt.role === 'inv') { wallet.add(mine.pay || 0); o.paidLocal = true; }
   const youWin = w.opt.role === 'inv' ? !!(mine && mine.out && mine.ok) : o.win === 'ghost';
-  $('#modalIn').innerHTML = `<img class="endart" src="${ASSET}a/${o.win === 'inv' ? 'final_vivos' : 'final_anima'}.webp" alt=""><h2>${w.opt.role === 'bots' ? (o.win === 'inv' ? 'Ganan los investigadores' : 'Gana el ánima') : youWin ? '¡Acertaste y saliste con vida!' : 'Perdiste'}</h2><p class="big">${o.cause}</p>
-    <p>Era <b>${w.g.def.n}</b> (${w.g.def.ev.map(k => EV[k].n).join(', ')}), con voz de ${w.g.voice === 'm' ? 'mujer' : 'hombre'} y su guarida en ${ROOMS[w.g.home.f][w.g.home.r].n}.${w.g.mimic ? ` Esta noche copiaba a ${GT[w.g.mimic].n}.` : ''}</p>
-    <table class="endt"><thead><tr><th>Investigador</th><th>Salió</th><th>Apuesta</th><th>Fotos</th><th>Ganó</th></tr></thead><tbody>${o.res.map(r => `<tr${r.id === ME ? ' class="me"' : ''}><td>${r.name}${r.bot ? ' <small>(bot)</small>' : ''}</td><td>${r.out ? 'Sí' : r.alive ? 'No' : 'Murió'}</td><td>${r.guess ? GT[r.guess].n + (r.ok ? ' ✓' : ' ✗') : '—'}</td><td>$${r.fotos || 0}</td><td><b>$${r.pay}</b></td></tr>`).join('')}</tbody></table>
-    <p class="small">Evidencias reales encontradas: ${o.evid} ($20 c/u) · objetivos: ${o.objDone} de 3 ($25 c/u) · salir con vida $15 · acertar multiplica (×2 con 3 evidencias), fallar o no apostar ×0,5.</p>
-    <p>Tu dinero: <b>$${wallet.get()}</b></p>
+  $('#modalIn').innerHTML = `<img class="endart" src="${ASSET}a/${o.win === 'inv' ? 'final_vivos' : 'final_anima'}.webp" alt=""><h2>${w.opt.role === 'bots' ? (o.win === 'inv' ? 'Ganan los investigadores' : 'Gana el ánima') : endTitle(w, mine, youWin)}</h2><p class="big">${o.cause}</p>
+    ${stays(w) ? '<p>No sabes cuál es: solo que sigue ahí. Mañana la vuelves a buscar.</p>' : `<p>Era <b>${w.g.def.n}</b> (${w.g.def.ev.map(k => EV[k].n).join(', ')}), con voz de ${w.g.voice === 'm' ? 'mujer' : 'hombre'} y su guarida en ${ROOMS[w.g.home.f][w.g.home.r].n}.${w.g.mimic ? ` Esta noche copiaba a ${GT[w.g.mimic].n}.` : ''}</p>`}
+    <table class="endt"><thead><tr><th>Investigador</th><th>Salió</th><th>Apuesta</th>${w.core ? '' : '<th>Fotos</th><th>Ganó</th>'}</tr></thead><tbody>${o.res.map(r => `<tr${r.id === ME ? ' class="me"' : ''}><td>${r.name}${r.bot ? ' <small>(bot)</small>' : ''}</td><td>${r.out ? 'Sí' : r.alive ? 'No' : 'Murió'}</td><td>${r.guess ? GT[r.guess].n + (r.ok ? ' ✓' : ' ✗') : '—'}</td>${w.core ? '' : `<td>$${r.fotos || 0}</td><td><b>$${r.pay}</b></td>`}</tr>`).join('')}</tbody></table>
+    ${w.core ? `<p class="small">Evidencias reales encontradas: ${o.evid} de 3. Basta con que una persona salga viva con el nombre correcto.</p>` : `<p class="small">Evidencias reales encontradas: ${o.evid} ($20 c/u) · objetivos: ${o.objDone} de 3 ($25 c/u) · salir con vida $15 · acertar multiplica (×2 con 3 evidencias), fallar o no apostar ×0,5.</p>
+    <p>Tu dinero: <b>$${wallet.get()}</b></p>`}
     <div class="btns">${NET.mode === 'guest' ? '' : '<button id="again">Jugar otra</button>'}<button id="tomenu" class="ghostbtn">Menú</button></div>`;
   const ag = $('#again'); if (ag) ag.onclick = () => start(); $('#tomenu').onclick = () => toMenu();
 };
@@ -188,8 +197,8 @@ showEnd = function () {
 nightRoulette = function () {
   const cnt = {}; w.items.filter(it => !TOOLS.includes(it.kind)).forEach(it => (cnt[it.kind] = (cnt[it.kind] || 0) + 1));
   const rn = rr => `${ROOMS[rr.f][rr.r].n} (${rr.f ? 'planta alta' : 'planta baja'})`; const M = w.mods || {};
-  const el = document.createElement('div'); el.id = 'ruleta'; el.innerHTML = `<div class="rbox"><h3>Esta noche</h3>${M.casa ? `<p>🎰 ${SLOT.casa.find(x => x.id === M.casa).n} · ${SLOT.noche.find(x => x.id === M.noche).n} · ${SLOT.trato.find(x => x.id === M.trato).n}</p>` : ''}<p>🕯 <b>Altar:</b> ${rn(w.altarRoom)} · ⚡ <b>Fusibles:</b> ${rn(w.fuseRoom)} · 💡 aguanta <b>${w.lightLimit}</b> focos</p>
-    <p><b>En la casa hay:</b></p><div class="rgrid">${Object.entries(cnt).map(([k, n]) => `<span>${cardImg(k, 'mci')}${ITEMS[k].n} ×${n}</span>`).join('')}</div><p class="small">Llevas 3 lugares de equipo y la linterna; el equipo está en la mesa de la base. Para terminar, marca tu apuesta en la libreta y <b>súbete a la camioneta</b> antes del alba.</p><button>A la casona</button></div>`;
+  const el = document.createElement('div'); el.id = 'ruleta'; el.innerHTML = `<div class="rbox"><h3>Esta noche</h3>${M.casa ? `<p>🎰 ${SLOT.casa.find(x => x.id === M.casa).n} · ${SLOT.noche.find(x => x.id === M.noche).n} · ${SLOT.trato.find(x => x.id === M.trato).n}</p>` : ''}${campNote(w)}<p>⚡ <b>Fusibles:</b> ${rn(w.fuseRoom)} · 💡 aguanta <b>${w.lightLimit}</b> focos</p>
+    <p><b>En la casa hay:</b></p><div class="rgrid">${Object.entries(cnt).map(([k, n]) => `<span>${cardImg(k, 'mci')}${ITEMS[k].n} ×${n}</span>`).join('')}</div><p class="small">1. Encuentra el cuarto frío: ahí vive. 2. Reúne sus 3 evidencias con el equipo de la mesa. 3. Márcala en la libreta y <b>súbete a la camioneta</b> antes del alba.</p><button>A la casona</button></div>`;
   $('#game').appendChild(el); el.querySelector('button').onclick = () => el.remove(); setTimeout(() => el.remove(), 14000);
 };
 
@@ -214,7 +223,8 @@ function showSlot(done) {
   draw();
 }
 const _start = start;
-start = function (netStart) { if (!netStart && NET.mode !== 'guest' && !start.skipSlot && menuOpt.role !== 'bots') { if (!audio) initAudio(); showSlot(() => { start.skipSlot = true; try { _start(); } finally { start.skipSlot = false; } }); return; } if (menuOpt.role === 'bots') menuOpt.mods = {}; _start(netStart); syncJournal(); };
+start = function (netStart) { const extras = menuOpt.reglas === 'completas' && !menuOpt.camp; if (!extras) menuOpt.mods = {};
+  if (extras && !netStart && NET.mode !== 'guest' && !start.skipSlot && menuOpt.role !== 'bots') { if (!audio) initAudio(); showSlot(() => { start.skipSlot = true; try { _start(); } finally { start.skipSlot = false; } }); return; } if (menuOpt.role === 'bots') menuOpt.mods = {}; _start(netStart); syncJournal(); };
 { const box = document.createElement('p'); box.className = 'small'; box.id = 'walletLine'; const opts = $('#opts'); if (opts && opts.parentElement) opts.parentElement.insertBefore(box, $('#play')); const upd = () => { box.innerHTML = `💰 Tu dinero: <b>$${wallet.get()}</b> · al empezar gira la tragamonedas de la noche.`; }; upd(); setInterval(upd, 2000); }
 document.body.insertAdjacentHTML('beforeend', '<div id="recon" hidden><div>Reconectando…</div></div>');
 EMOJI.fotocam = '📷';

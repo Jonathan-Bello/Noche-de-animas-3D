@@ -39,12 +39,12 @@ const LAB = [
   ['g_huellas', 'Ánima: huellas descalzas', 'Huellas mojadas en el piso.', 'anima'],
   ['g_tecolote', 'Tecolote', 'El canto del tecolote (provisional: ave genérica).', 'anima'],
   ['g_caceria', 'Cacería de prueba (15 s)', 'Focos rojos, latido y pasos del ánima. Aquí no mueres.', 'anima'],
-  ['e_emf', 'Evidencia: EMF 5', 'Toma el EMF de este puesto: marca 5 un rato.', 'evid', 'emf'],
+  ['e_emf', 'Evidencia: EMF 5', 'Toma el EMF de este puesto: pita fuerte en 5 un rato.', 'evid', 'emf'],
   ['e_grab', 'Evidencia: grabadora', 'Toma la grabadora y pregunta (clic) a oscuras: contesta.', 'evid', 'grab'],
-  ['e_termo', 'Evidencia: bajo cero', 'Toma el termómetro y quédate quieto junto al letrero 8 s.', 'evid', 'termo'],
+  ['e_termo', 'Evidencia: bajo cero', 'Toma el termómetro y camina junto al letrero: baja de 0 °C.', 'evid', 'termo'],
   ['e_espejo', 'Evidencia: mano en el espejo', 'Mira el espejo de este puesto de cerca.', 'evid', 'espejo'],
-  ['e_uv', 'Evidencia: ceniza con UV', 'Toma la UV y apunta a la puerta más cercana.', 'evid', 'uv'],
-  ['e_gases', 'Evidencia: azufre', 'El sensor de gases de este puesto marca rojo.', 'evid', 'gases'],
+  ['e_uv', 'Evidencia: ceniza con UV', 'Toma la UV y alumbra la puerta más cercana: manos y pisadas verdes.', 'evid', 'uv'],
+  ['e_gases', 'Evidencia: azufre', 'El sensor de gases de este puesto se pone en rojo.', 'evid', 'gases'],
   ['frases', 'Tus frases grabadas', 'Te dice cuántas frases tuyas tiene la casa y de qué tipo (pregunta, llamado, grito…).', 'voz'],
 ];
 const LAB_BY = Object.fromEntries(LAB.map(l => [l[0], l]));
@@ -104,7 +104,7 @@ function labFire(w, i, s) {
   else if (k === 'e_termo') { const r = roomAt(s.f, s.x, s.y); w.rastro[s.f][r] = 100; w.cold[s.f][r] = { f: s.f, x: s.x, y: s.y }; w.labColdUntil = w.t + 60; w.labColdRoom = [s.f, r]; }
   else if (k === 'e_espejo') { const it = w.items.find(t => t.lab === 'e_espejo'); if (it) it.markUntil = Infinity; }
   else if (k === 'e_uv') { const d = w.doors.filter(d => d.f === s.f).sort((a, b) => d2(a, s) - d2(b, s))[0]; if (d) d.printsUntil = w.t + 60; }
-  else if (k === 'e_gases') { const it = w.items.find(t => t.lab === 'e_gases'); if (it) it.redUntil = w.t + 30; }
+  else if (k === 'e_gases') { const it = w.items.find(t => t.lab === 'e_gases'); if (it) { it.redUntil = Infinity; it.yellowUntil = 0; } }
   w.ev('lab', { id: k, who: i.id, ok, why: w.cas.retryWhy || '', f: s.f, x: s.x, y: s.y });
   if (w.bitacora) blog(w, 'casa', `🧪 ${i.name} probó «${L[1]}»: ${ok ? 'funcionó' : 'NO funcionó' + (w.cas.retryWhy ? ' (' + w.cas.retryWhy + ')' : '')}`, s);
   return ok;

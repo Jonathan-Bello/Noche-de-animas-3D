@@ -87,7 +87,7 @@ function musicPlay(on) { ambience(on); return; try { if (!music) { music = new A
 const keys = new Set(), pressed = new Set();
 let mouse = { x: 0, y: 0, has: false }, throwHold = 0, throwing = false;
 const joy = { x: 0, y: 0 };
-let menuOpt = { role: 'inv', nInv: 3, ghost: 'random', night: 600, equip: 'normal', diff: 'normal', cursed: 'none', char: 'ines', tips: 'si', cam: 'hombro', libreta: 'manual', modo: 'libre' };
+let menuOpt = { role: 'inv', nInv: 3, ghost: 'random', night: 600, equip: 'normal', diff: 'normal', cursed: 'none', char: 'ines', tips: 'si', cam: 'fp', libreta: 'manual', modo: 'campana', reglas: 'esencial' };
 
 // Escultura vectorial: todo mate y de caras planas, sin la textura de grano (GDD §9.3)
 function LambertFlat(o) { o = Object.assign({}, o || {}); if (o.map && o.map === paper) delete o.map; return new THREE.MeshStandardMaterial(Object.assign({ flatShading: true, roughness: 0.95, metalness: 0 }, o)); }
@@ -318,7 +318,7 @@ function updateScene(t, dt) {
   // muros recortados entre la cámara y el personaje
   for (const r of wallRuns) { const cut = vk === 'all' && r.f === vf && V && r.y > V.y - 0.5 && r.y - V.y < 9 && r.x1 >= V.x - 9 && r.x0 <= V.x + 9; const s = cut ? 0.22 : 1; r.g.scale.y += (s - r.g.scale.y) * Math.min(1, dt * 8); }
   // puertas
-  for (const dm of doorMeshes) { const d=dm.d;dm.leaves.forEach((leaf,k)=>{const target=d.closed?0:(k?-dm.base:dm.base)*(1-d.anim*.9);leaf.rotation.y+=(target-leaf.rotation.y)*Math.min(1,dt*10);}); dm.glow.visible = t < d.glowUntil; dm.ruda.visible = false; dm.ros.visible = !!d.rosario&&!d.rosarioItem; }
+  for (const dm of doorMeshes) { const d=dm.d;dm.leaves.forEach((leaf,k)=>{const target=d.closed?0:(k?-dm.base:dm.base)*(1-d.anim*.9);leaf.rotation.y+=(target-leaf.rotation.y)*Math.min(1,dt*10);}); dm.glow.visible = false; /* las huellas las dibuja evidencias3d.js, por las dos caras */ dm.ruda.visible = false; dm.ros.visible = !!d.rosario&&!d.rosarioItem; }
   // escondites
   for (const sm of spotMeshes) { const act = w.spotsActive.has(sm.k); sm.lock.visible = !act; sm.slit.visible = !act; const occ = w.invs.some(i => i.alive && i.hidden === sm.k); sm.door.rotation.y = act && !occ ? 0.12 : 0; sm.eyes.visible = w.fx.some(f => f.kind === 'sello_ropero' && Math.hypot(f.x - SPOTS[sm.k].hx, f.y - SPOTS[sm.k].hy) < 0.6 && t - f.t < 6); }
   // velas y focos
@@ -352,11 +352,11 @@ function updateScene(t, dt) {
     if (vk === 'ghost' && !isDead) vis = vis && w.g.perceived.has(i);
     if (isDead) vis = (vk === 'spirit' || vk === 'all' || vk === 'ghost') && (i.f === vf || vf === 1);
     m.g.visible = vis; m.g.position.set(i.x, elv(i), i.y); m.g.rotation.y = -i.face + Math.PI / 2;
-    const fpSelf = menuOpt.cam === 'fp' && vk === 'inv' && i === V && i.alive; m.head.visible = m.hair.visible = !fpSelf; m.torso.children[0].visible = !fpSelf;
+    const fpSelf = menuOpt.cam === 'fp' && vk === 'inv' && i === V && i.alive; m.head.visible = m.hair.visible = !fpSelf; m.torso.children[0].visible = !fpSelf; if (fpSelf) m.g.visible = false; // en primera persona el cuerpo propio no tapa el suelo; el espejo sí lo muestra
     const hk0 = i.slots[i.hand] ? i.slots[i.hand].kind : null;
     const ph0 = m.ph;
     if (!!i.possessed !== !!m.noShadow) { m.noShadow = !!i.possessed; m.g.traverse(o => { if (o.isMesh) o.castShadow = !m.noShadow; }); }
-    animateCharacter(m, { x: i.x + i.f * 100, y: i.y, t, dt, hidden: i.hidden >= 0, dead: isDead, manifest: isDead && i.spirit.until > w.t, lamp: !isDead && i.flash && w.t >= i.flashOffUntil, holding: !!hk0, aim: AIM_KINDS.includes(hk0), tremble: isDead ? 0 : clamp01((35 - i.san) / 35) });
+    animateCharacter(m, { x: i.x + i.f * 100, y: i.y, t, dt, hidden: i.hidden >= 0, dead: isDead, manifest: isDead && i.spirit.until > w.t, lamp: !isDead && i.flash && w.t >= i.flashOffUntil, holding: !!hk0, aim: AIM_KINDS.includes(hk0), crouch: i.crouch, tremble: isDead ? 0 : clamp01((35 - i.san) / 35) });
     if (i.alive && !i.escaped && i.hidden < 0 && Math.floor(m.ph / Math.PI) !== Math.floor(ph0 / Math.PI) && m.speed > 0.4) footstep(i, m.speed, i === V);
     const hk = i.slots[i.hand] ? i.slots[i.hand].kind : null; if (hk !== m.handKind) { m.handKind = hk;if(m.handItem?.m?.userData.tool)NDAToolArt.dispose(m.handItem.m,m.handItem.g); m.hand.clear(); if (hk) { const im = makeItemMesh({ kind: hk }); scene.remove(im.g); im.halo.visible = false; im.g.scale.setScalar(0.8); im.g.rotation.y = -Math.PI / 2; im.g.position.y = -0.06;if(im.m.userData.tool){const grip=(im.m.userData.item?NDAItemComponents:NDAToolComponents).tools[hk].grip;im.g.position.fromArray(grip.position);im.g.rotation.fromArray([...grip.rotation,'XYZ']);im.g.scale.setScalar(grip.scale);} m.hand.add(im.g); m.handItem = im; } else m.handItem = null; }
     if(m.handItem&&i.slots[i.hand]){NDAToolArt.update(m.handItem.m,i.slots[i.hand],t,true);if(m.handItem.m.userData.tool&&hk==='cam'&&m.handItem.beam)m.handItem.beam.position.y=m.handItem.m.userData.tool.groups.body.position.y-.3;}
@@ -408,7 +408,7 @@ function updateScene(t, dt) {
   // salida y altar
   const xd = w.doors.find(d => d.ext); exitMesh.material.emissive.setHex(xd && xd.locked ? 0x400000 : 0x000000);
   const open = xd && !xd.closed ? 1.4 : 0; exitMesh.leaves.forEach((l, k) => { const tg = (k ? -1 : 1) * open; l.rotation.y += (tg - l.rotation.y) * Math.min(1, dt * 3); });
-  altarGlow.material.opacity = w.phase === 'night' ? 0.18 + Math.sin(t * 3) * 0.08 : 0.08;
+  altarGlow.visible = false; // el altar ya es solo ofrenda: la apuesta va en la libreta
   // marcas de lo que oye el ánima humana
   if (vk === 'ghost') { while (heardMarks.length < 6) { const m = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.55, 24), new THREE.MeshBasicMaterial({ color: 0x9ad0ff, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; scene.add(m); heardMarks.push(m); }
     const hs = g.heard.slice(-6); heardMarks.forEach((m, k) => { const h = hs[k]; m.visible = !!h && t - h.t < 2.5; if (h) { const a = (t - h.t) / 2.5; m.position.set(h.x, h.f * FH + 0.05, h.y); m.scale.setScalar(1 + a * 3); m.material.opacity = 0.8 * (1 - a); } }); }
@@ -420,7 +420,7 @@ function updateFx(t, vf) {
   w.fx.forEach((f, k) => { const key = f.kind + ':' + f.t + ':' + f.x.toFixed(2); alive_.add(key); let m = fxMeshes.get(key);
     if (!m) { m = new THREE.Group(); const col = FX_COLORS[f.kind] || 0xffffff;
       if (f.kind === 'ceniza') { const d = new THREE.Mesh(new THREE.CircleGeometry(0.7, 8), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.75, depthWrite: false })); d.rotation.x = -Math.PI / 2; d.position.y = 0.025; m.add(d); m.userData.disc = d;
-        const pr = new THREE.Group(); for (let k = 0; k < 6; k++) { const fp = new THREE.Mesh(new THREE.CircleGeometry(0.08, 8), new THREE.MeshBasicMaterial({ color: 0xc080ff, transparent: true, opacity: 0.95 })); fp.rotation.x = -Math.PI / 2; fp.scale.set(0.7, 1.4, 1); fp.position.set(-0.30 + k * 0.104, 0.03, (k % 2) * 0.16 - 0.08); pr.add(fp); } pr.visible = false; m.add(pr); m.userData.prints = pr; }
+        const pr = new THREE.Group(); for (let k = 0; k < 6; k++) { const fp = new THREE.Mesh(new THREE.CircleGeometry(0.11, 8), new THREE.MeshBasicMaterial({ color: 0xb8ff5a, transparent: true, opacity: 0.95, fog: false, toneMapped: false })); fp.rotation.x = -Math.PI / 2; fp.scale.set(0.7, 1.4, 1); fp.position.set(-0.30 + k * 0.104, 0.03, (k % 2) * 0.16 - 0.08); pr.add(fp); } pr.visible = false; m.add(pr); m.userData.prints = pr; }
       else if(f.kind==='ruda'){const ramo=NDAItemArt.create('ruda');NDAItemArt.update(ramo,{},t,false,{hung:true});ramo.position.y=1.2;m.add(ramo);m.userData.inventory=ramo;}
       else if (f.kind === 'copal') { for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.9 + Math.random() * 0.6, 0), LambertFlat({ color: col, transparent: true, opacity: 0.28, depthWrite: false })); s.position.set(Math.random() * 3 - 1.5, 0.7 + Math.random(), Math.random() * 3 - 1.5); m.add(s); } }
       else if (f.kind === 'sello_charcos') { for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.CircleGeometry(0.22 + Math.random() * 0.1, 12), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.7 })); s.rotation.x = -Math.PI / 2; s.position.set(i * 0.5, 0.03, Math.sin(i) * 0.3); m.add(s); } }
@@ -441,6 +441,7 @@ function updateFx(t, vf) {
 }
 
 // ---------- Cámara ----------
+const PITCH_MIN = -1.35, PITCH_MAX = 0.75; // casi hasta los pies: lo que está en el suelo se apunta sin buscar el ángulo
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 let yaw = -Math.PI / 2, pitch = -0.12;
 // Cámara de hombro: detrás y a la derecha del personaje; se acerca si un muro estorba
@@ -451,7 +452,7 @@ function updateCamera(dt) {
     camPos.lerp(want, Math.min(1, dt * 5)); camLook.lerp(target, Math.min(1, dt * 6)); if (camPos.distanceTo(want) > 20) { camPos.copy(want); camLook.copy(target); }
     camera.position.copy(camPos); camera.lookAt(camLook); return; }
   const fx = Math.cos(yaw), fy = Math.sin(yaw), rx = -fy, ry = fx; const base = elv(V);
-  const head = { x: V.x, y: V.y }, back = vk === 'ghost' ? 3.4 : 2.6, side = 0.62;
+  const head = { x: V.x, y: V.y }, down = vk === 'inv' ? clamp((-pitch - 0.35) / 0.9, 0, 1) : 0, cr = vk === 'inv' ? crouchK : 0, back = (vk === 'ghost' ? 3.4 : 2.6) * (1 - down * 0.62), side = 0.62 - down * 0.2;
   let wx = V.x - fx * back + rx * side, wy = V.y - fy * back + ry * side;
   // colisión con muros en el plano
   const n = 16; let ok = 1;
@@ -462,12 +463,12 @@ function updateCamera(dt) {
   if (vk === 'inv' && V.alive && V.hidden >= 0) { const sp = SPOTS[V.hidden], ox = sp.hx - (sp.x + 0.5), oy = sp.hy - (sp.y + 0.5), a0 = Math.atan2(oy, ox);if(camera.userData.hideSpot!==V.hidden){yaw=a0;pitch=0;camera.userData.hideSpot=V.hidden;}const a=a0+clamp(Math.atan2(Math.sin(yaw-a0),Math.cos(yaw-a0)),-.5,.5);
     camera.position.set(sp.x + 0.5 + ox * 0.28, base + (sp.eyeHeight||1.5), sp.y + 0.5 + oy * 0.28); camPos.copy(camera.position); camLook.set(camera.position.x + Math.cos(a) * 4, base + (sp.eyeHeight||1.5)-.1 + Math.sin(pitch) * 2, camera.position.z + Math.sin(a) * 4); camera.lookAt(camLook);
     if (Math.abs(camera.fov - 62) > 0.05) { camera.fov = 62; camera.updateProjectionMatrix(); } return; }
-  if (menuOpt.cam === 'fp' && vk === 'inv' && V.alive) { const ey = base + (V.hidden >= 0 ? 0.9 : 1.58) + bob * 0.6; camera.position.set(V.x + fx * 0.12, ey, V.y + fy * 0.12); camPos.copy(camera.position); camLook.set(V.x + fx * 4 * Math.cos(pitch), ey + Math.sin(pitch) * 4, V.y + fy * 4 * Math.cos(pitch)); camera.lookAt(camLook);
+  if (menuOpt.cam === 'fp' && vk === 'inv' && V.alive) { const ey = base + (V.hidden >= 0 ? 0.9 : 1.58 - cr * 0.75) + bob * 0.6; camera.position.set(V.x + fx * 0.12, ey, V.y + fy * 0.12); camPos.copy(camera.position); camLook.set(V.x + fx * 4 * Math.cos(pitch), ey + Math.sin(pitch) * 4, V.y + fy * 4 * Math.cos(pitch)); camera.lookAt(camLook);
     const fovF = rig && rig.speed > 3.0 ? 74 : 68; if (Math.abs(camera.fov - fovF) > 0.05) { camera.fov += (fovF - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); } return; }
-  const camY = base + Math.min(FH - 0.35, 1.75 - pitch * 1.2) + bob;
+  const camY = base + Math.min(FH - 0.35, 1.75 - Math.max(pitch, -0.6) * 1.2 - cr * 0.7) + bob;
   const fovT = rig && rig.speed > 3.0 ? 56 : 50; if (Math.abs(camera.fov - fovT) > 0.05) { camera.fov += (fovT - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
   const want = new THREE.Vector3(wx, camY, wy);
-  const look = new THREE.Vector3(V.x + fx * 5 + rx * side, base + 1.45 + Math.tan(pitch) * 5, V.y + fy * 5 + ry * side);
+  const far = 5 - down * 4.2, look = new THREE.Vector3(V.x + fx * far + rx * side, (base + 1.45 - cr * 0.6 + Math.tan(Math.max(pitch, -0.95)) * 5) * (1 - down) + (base + 0.05) * down, V.y + fy * far + ry * side);
   if (camPos.lengthSq() === 0 || camPos.distanceTo(want) > 6) { camPos.copy(want); camLook.copy(look); }
   camPos.lerp(want, Math.min(1, dt * 12)); camLook.lerp(look, Math.min(1, dt * 14));
   camera.position.copy(camPos); camera.lookAt(camLook);
@@ -556,7 +557,7 @@ function huntAudio(dt) {
 }
 function playEvents() {
   if (!w) return; const V = viewer(), vk = viewKind();
-  const now = performance.now() / 1000;
+  const now = w.t;
   for (const e of w.events) {
     if (e.type === 'act' || e.type === 'pickup') { const r = invMeshes[e.type === 'pickup' ? e.id : e.who]; if (r) { const kd = e.type === 'pickup' ? 'dip' : e.kind === 'drop' ? 'dip' : e.kind; r.t[kd] = now; } }
     if (!audio || audio.muted) continue;
@@ -630,7 +631,8 @@ function journalHTML(canName) {
 }
 function primaryAction(i) {
   if (!i.alive || i.escaped) return null; if (i.hidden >= 0) return { k: 'E', txt: 'Salir del escondite', btn: 'Salir' };
-  const ti = (i.y | 0) * W + (i.x | 0);
+  if (grabAim && grabAim.ok && i === w.invs[ME]) return grabPrompt(i, grabAim.it);
+  if (i === w.invs[ME] && tzNear(i) >= 0) return { k: 'E', txt: 'Acercarte a la tele', btn: 'Tele' };
   if (i.f === EXIT.f && Math.hypot(i.x - EXIT.x, i.y - EXIT.y) < 1.8) return { k: 'E', txt: (w.exitAsk && w.exitAsk[i.id] && w.t - w.exitAsk[i.id] < 4 ? 'Otra vez: subirte y terminar' : 'Subirte a la camioneta') + (i.guess ? ` · apuesta: ${GT[i.guess].n}` : ' · ⚠ aún no apuestas (libreta)'), btn: 'Camioneta' };
   if (i.f === 0 && w.cas && w.cas.knock && w.t < w.cas.knock.until && Math.hypot(i.x - ZAG.x, i.y - ZAG.y) < 1.8) return { k: 'E', txt: 'Alguien toca: abrir el zaguán', btn: 'Abrir' };
   if (i.f === FUSE.f && Math.hypot(i.x - FUSE.x, i.y - FUSE.y) < 1.6 && !w.fuse.every(Boolean)) return { k: 'E', txt: 'Subir los fusibles', btn: 'Fusibles' };
@@ -638,11 +640,13 @@ function primaryAction(i) {
   const sn = spotNear(w, i); if (sn && sn.why) return { k: '', txt: sn.why === 'candado' ? '🔒 Este ropero tiene candado esta noche: busca otro escondite' : `Ocupado: ${sn.who.name} está escondido aquí`, btn: '—' };
   const storage=nearLayoutContainer(w,i);if(storage&&!w.items.some(it=>!it.holder&&it.f===i.f&&layoutItemVisible(w,it)&&Math.hypot(it.x-i.x,it.y-i.y)<1.3))return{k:'E',txt:storage.until?'Revisando el cajón…':'Revisar cajón (1 s)',btn:storage.until?'Revisando':'Cajón'};
   let best = null, bd = 1.3; for (const x of w.items) if (!x.holder && x.f === i.f && layoutItemVisible(w,x)) { const d = Math.hypot(x.x - i.x, x.y - i.y); if (d < bd) { bd = d; best = x; } }
-  if (best) return { k: 'E', txt: (i.slots.includes(null) || !i.slots[i.hand] ? 'Tomar ' : 'Ranuras llenas: ') + ITEMS[best.kind].n, btn: 'Tomar', item: best };
+  if (best) return grabPrompt(i, best);
   const dr = nearDoor(w, i); if (dr) return { k: 'E', txt: dr.closed ? 'Abrir la puerta' : 'Cerrar la puerta', btn: dr.closed ? 'Abrir' : 'Cerrar' };
   return null;
 }
-const USE_VERB = { termo: 'Quédate quieto para medir', grab: 'Preguntar en voz alta', cam: 'Apuntar (suéltala con G)', foco: 'Cambiar el foco (Q en el apagador)', te: 'Tomar el té', rosario: 'Alzar el rosario', ruda: 'Colgar la ruda en la puerta', copal: 'Encender copal', vela: 'Dejar la veladora', ceniza: 'Regar la ceniza', cruz: 'Dejar la cruz', pan: 'Dejar el pan', limpia: 'Hacer la limpia', tarot: 'Sacar una carta', tablilla: 'Preguntar a la tablilla', espejoplata: 'Mirar en la plata', mano: 'Pedir un deseo', muneca: 'Clavar un alfiler', pentagrama: 'Prender una vela', radio: 'Preguntar por radio' };
+const grabPrompt = (i, it) => { const free = i.slots.includes(null), lee = ['espejo', 'gases', 'emf'].includes(it.kind) && !(it.f === 0 && it.y >= 39) ? NDAToolArt.read(it.kind, it, w.t, {}) : null; // un aparato puesto dice su lectura al mirarlo
+  return { k: 'E', txt: (free ? 'o clic: tomar ' : 'Ranuras llenas (G para dejar algo): ') + ITEMS[it.kind].n + (lee ? ` <b class="lee ${lee.tone}">${lee.label}</b>` : ''), btn: 'Tomar', item: it }; };
+const USE_VERB = { termo: 'Mide solo: camina', grab: 'Preguntar en voz alta', cam: 'Apuntar (suéltala con G)', foco: 'Cambiar el foco (Q en el apagador)', te: 'Tomar el té', rosario: 'Alzar el rosario', ruda: 'Colgar la ruda en la puerta', copal: 'Encender copal', vela: 'Dejar la veladora', ceniza: 'Regar la ceniza', cruz: 'Dejar la cruz', pan: 'Dejar el pan', limpia: 'Hacer la limpia', tarot: 'Sacar una carta', tablilla: 'Preguntar a la tablilla', espejoplata: 'Mirar en la plata', mano: 'Pedir un deseo', muneca: 'Clavar un alfiler', pentagrama: 'Prender una vela', radio: 'Preguntar por radio' };
 const USE_BTN = { termo: 'Medir', grab: 'Preguntar', cam: 'Colocar' , foco: 'Foco', te: 'Beber', rosario: 'Alzar', ruda: 'Colgar', copal: 'Copal', vela: 'Dejar', ceniza: 'Regar', cruz: 'Dejar', pan: 'Dejar', limpia: 'Limpia', tarot: 'Carta', tablilla: 'Preguntar', espejoplata: 'Mirar', mano: 'Desear', muneca: 'Alfiler', pentagrama: 'Vela', radio: 'Radio' };
 function contextHint(i) {
   if (i.escaped) return 'En la camioneta: <kbd>Espacio</kbd> o toca la pantalla para ver a otro compañero';
@@ -671,7 +675,7 @@ const kb = (k, btn) => `<kbd>${matchMedia('(pointer: coarse)').matches ? btn : k
 function feedbackEvents() {
   const me = w.opt.role === 'inv' ? w.invs[ME] : null;
   for (const e of w.events) {
-    if (e.type === 'burn' && me && e.f === me.f && Math.hypot(e.x - me.x, e.y - me.y) < 10) tip('burn', `Prender y apagar muchas veces <b>funde el foco</b>. Cámbialo con un <b>foco de repuesto</b> en la mano (${kb('Q', 'Luz')} junto al apagador).`);
+    if (e.type === 'burn' && me && e.f === me.f && Math.hypot(e.x - me.x, e.y - me.y) < 10) tip('burn', `Prender y apagar muchas veces <b>funde el foco</b>. Cámbialo con un <b>foco de repuesto</b>, si encuentras uno (${kb('Q', 'Luz')} junto al apagador).`);
     if (e.type === 'manifest' || e.type === 'fade' || (e.type === 'hunt') || (e.type === 'halluEnd' && me && e.who === me.id) || (e.type === 'dragOut')) glitch(e.type === 'hunt' ? 0.9 : e.type === 'halluEnd' ? 0.6 : 0.45);
     if (e.type === 'toolMsg' && me && e.who === me.id) analogFx.noVoltees = /VOLTEES|DETRÁS/.test(e.text) ? { yaw0: yaw, until: performance.now() + 6000 } : null;
     if (e.type === 'cas' && e.k === 'bucle' && e.who === ME && e.face !== undefined) yaw = e.face; // el cuarto se repite: entras otra vez mirando hacia adentro
@@ -715,20 +719,20 @@ function feedbackTick(dt) {
   const h = handItem(me); if (h && ITEMS[h.kind].tool) tip('tool_' + h.kind, `<b>${ITEMS[h.kind].n}</b>: ${TOOL_TIP[h.kind]}`);
   if (h && ITEMS[h.kind].cursed) tip('cursed', `<b>Objeto maldito.</b> ${ITEMS[h.kind].hint} Puede desatar una <b>cacería maldita</b>.`);
   if (w.team.home) tip('home', `Su cuarto es <b>${ROOMS[w.team.home.f][w.team.home.r].n}</b>. Deja ahí tus herramientas y vigila desde la puerta.`);
-  if (pruebas(w) >= 2) tip('altar', `Cuando estés seguro, nómbrala en el <b>altar de la Capilla</b> con ${kb('E', 'Acción')}. Con 3 evidencias marcadas es segura; con menos, arriesgas.`);
+  if (pruebas(w) >= 2) tip('altar', `Cuando estés seguro, <b>márcala como tu apuesta</b> en la libreta (${kb('Tab', 'Libreta')}) y súbete a la <b>camioneta</b>. Con 3 evidencias es segura; con menos, arriesgas.`);
   if (me.alive && me.san < 40) tip('lowsan', `Con la cordura baja el ánima <b>te encuentra aunque no te vea</b> y caza antes. Toma té o haz una limpia; quédate con luz.`);
   if (me.alive && me.hidden >= 0) tip('hidden', `Escondido no te ve, salvo que tengas <b>un aparato encendido en la mano</b>. Apaga la linterna (${kb('F', 'Linterna')}).`);
   if (fb.tipQ.length && performance.now() > fb.tipUntil) { $('#tip').innerHTML = fb.tipQ.shift() + '<button id="tipok">Entendido</button>'; $('#tip').hidden = false; fb.tipUntil = performance.now() + 9000; $('#tipok').onclick = () => { $('#tip').hidden = true; fb.tipUntil = 0; }; }
   else if (fb.tipUntil && performance.now() > fb.tipUntil) { $('#tip').hidden = true; fb.tipUntil = 0; }
 }
-const TOOL_TIP = { termo: 'sostenlo <b>quieto</b> unos 8 s para que se asiente. Baja más cerca del punto frío; bajo 0 °C es evidencia, de 1 a 3 °C es dudoso.', grab: '<b>pregúntale</b> (Usar) con la luz apagada, a lo más 2 en el cuarto y el ánima cerca. A veces responde; la estática no cuenta.', cam: 'suéltala con <b>G</b> apuntando al cuarto: queda en su tripié. Mira su tele en la base; solo ahí se ve la silueta del ánima.', emf: 'marca 2–4 cerca de un suceso reciente durante 20 s; el <b>5</b> es evidencia. El 4 también puede ser interferencia.', uv: 'alumbra puertas de un cuarto donde el ánima pasa tiempo. Cada puerta se revisa de nuevo tras el intervalo de lectura.', espejo: 'déjalo en su guarida y mira de cerca: vaho solo no cuenta, una mano sí.', gases: 'déjalo donde pasa; la aguja amarilla no cuenta, la roja sí.', foco: 'junto al apagador de un cuarto con el foco fundido, pulsa Q.' };
+const TOOL_TIP = { termo: 'camina con él y mira el número. En su cuarto baja; si pasa de <b>0 °C hacia abajo</b>, es evidencia.', grab: '<b>pregúntale</b> (Usar) con la luz apagada, a lo más 2 en el cuarto y el ánima cerca. A veces responde; la estática no cuenta.', cam: 'suéltala con <b>G</b> apuntando al cuarto: queda en su tripié. Mira su tele en la base; solo ahí se ve la silueta del ánima.', emf: '<b>pita solo</b> donde el ánima tocó algo hace poco, aunque lo lleves guardado. El pitido fuerte y seguido es el <b>5</b>, y es evidencia.', uv: 'alumbra de cerca las <b>puertas de su cuarto</b>. Si tiene esta evidencia, aparecen <b>manos verdes</b> en la madera y <b>pisadas verdes</b> en el piso.', espejo: 'déjalo con <b>G</b> en su cuarto y regresa después. Si el vidrio está <b>empañado con una mano</b>, es evidencia.', gases: 'es una trampa: déjalo con <b>G</b> en su cuarto y regresa. <b>Verde</b>, todavía no pasa. <b>Amarillo</b>, pasó y no hay azufre. <b>Rojo</b>, es evidencia. El color se queda.', foco: 'junto al apagador de un cuarto con el foco fundido, pulsa Q.' };
 // pantalla de cada herramienta: solo la ve quien la sostiene (sin avisos de «evidencia»)
 function toolReadout(me) {
   const it = handItem(me); if (!it || !me.alive) return '';
   const k=it.kind,now=w.t;
   if(NDAToolArt.kinds.includes(k)){
     const state=NDAToolArt.read(k,it,now,{termo:me.termo,held:true}),def=NDAToolComponents.tools[k];
-    const notes={termo:state.label,emf:state.level===5?'Nivel 5':state.level>1?'Actividad · 4 puede ser interferencia':'Acércalo a un suceso',grab:state.label,cam:'G: colocar · imagen en la base',espejo:'G: dejar · vaho solo no cuenta',gases:'G: dejar · observar la aguja',uv:'Apunta a puertas y ceniza'};
+    const notes={termo:state.label,emf:state.label,grab:state.label,cam:'G: colocar · imagen en la base',espejo:'G: dejar en su cuarto',gases:state.label,uv:state.label};
     return `<div class="dev tool-v17 ${k}"><div class="device-meta"><b>${def.name}</b><small>${notes[k]}</small></div><div class="instrument-panel">${NDAToolArt.panel(k,it,now,{termo:me.termo,held:true})}</div></div>`;
   }
   if(NDAItemArt.kinds.includes(k)){
@@ -752,7 +756,7 @@ function updateOverlay() {
   $('#noise').hidden = performance.now() > fb.noiseUntil; analogTick2();
   $('#slit').hidden = !(me.alive && me.hidden >= 0); $('#slit').classList.toggle('lit', me.alive && me.hidden >= 0 && elecOnW(w, me));
   // etiqueta sobre el objeto más cercano
-  if (pa && pa.item && camera.position && THREE.Vector3.prototype.project) { const v = new THREE.Vector3(pa.item.x, pa.item.f * FH + 0.45, pa.item.y).project(camera); const el = $('#itemlabel'); el.hidden = v.z > 1; el.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - v.y) / 2 * innerHeight) + 'px'; el.innerHTML = cardImg(pa.item.kind, 'mci') + ITEMS[pa.item.kind].n; } else $('#itemlabel').hidden = true;
+  if (pa && pa.item && !grabAim && camera.position && THREE.Vector3.prototype.project) { const v = new THREE.Vector3(pa.item.x, pa.item.f * FH + (pa.item.h || 0) + 0.34, pa.item.y).project(camera); const el = $('#itemlabel'); el.hidden = v.z > 1; el.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - v.y) / 2 * innerHeight) + 'px'; el.innerHTML = cardImg(pa.item.kind, 'mci') + ITEMS[pa.item.kind].n; } else $('#itemlabel').hidden = true;
   // brújula: altar con 2 pruebas, salida en la huida
   let tg = null, lbl = '';
   if (me.alive && w.phase === 'huida') { tg = EXIT; lbl = 'Salida'; } else if (me.alive && me.guess && w.phase === 'night') { tg = EXIT; lbl = 'Camioneta'; }
@@ -854,15 +858,16 @@ addEventListener('keydown', e => {
   if (k === 'tab') { toggleJournal(); return; } if (k === 'i') { infoPinned = !infoPinned; return; } if (k === 'm') { if (audio) audio.muted = !audio.muted; musicPlay(!(audio && audio.muted)); $('#mute').textContent = audio && audio.muted ? '🔇' : '🔊'; return; }
   if (k === 'r' && w && w.opt.role === 'inv') { if (!throwing) { throwing = true; throwHold = 0; } return; }
   if (k === 'v' && w && w.opt.role === 'inv' && NET.mode !== 'off') { if (!e.repeat) radioSet(true); return; }
+  if (k === 'c' && w && w.opt.role === 'inv') { if (!e.repeat) crouchToggle(); return; }
   if (!keys.has(k)) pressed.add(k); keys.add(k);
   if (k === 'v' && w && w.opt.role === 'bots') follow++;
   if ((k === '+' || k === '=') && w && w.opt.role === 'bots') speedMult = Math.min(8, speedMult * 2); if (k === '-' && w && w.opt.role === 'bots') speedMult = Math.max(1, speedMult / 2);
 });
 addEventListener('keyup', e => { let k = e.key.toLowerCase(); k = KEYMAP[k] || k; keys.delete(k); if (k === 'v') radioSet(false); if (k === 'r' && throwing) { throwing = false; pressed.add('throw'); } });
 addEventListener('blur', () => keys.clear());
-addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.has = true; if (running && !$('#game').hidden && $('#modal').hidden && !journalOpen && !uiMenuOpen()) { const locked = document.pointerLockElement === (renderer && renderer.domElement); if (!locked && !matchMedia('(pointer: coarse)').matches) return; const k = locked ? 0.0026 : 0.004; yaw += (e.movementX || 0) * k; pitch = clamp(pitch - (e.movementY || 0) * k * 0.7, -0.7, 0.55); } });
+addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.has = true; if (running && !$('#game').hidden && $('#modal').hidden && !journalOpen && !uiMenuOpen()) { const locked = document.pointerLockElement === (renderer && renderer.domElement); if (!locked && !matchMedia('(pointer: coarse)').matches) return; const k = locked ? 0.0026 : 0.004; yaw += (e.movementX || 0) * k; pitch = clamp(pitch - (e.movementY || 0) * k * 0.7, PITCH_MIN, PITCH_MAX); } });
 addEventListener('wheel', e => { if (running && w && w.opt.role === 'inv') pressed.add(e.deltaY > 0 ? 'wheeldown' : 'wheelup'); }, { passive: true });
-function canvasDown(e) { if (!running || !w || journalOpen || !$('#modal').hidden) return; if (w.opt.role === 'inv' && w.invs[ME] && w.invs[ME].escaped) { specIdx++; return; } if (e.pointerType !== 'touch' && !matchMedia('(pointer: coarse)').matches && document.pointerLockElement !== renderer.domElement) { try { const r = renderer.domElement.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) {} } if (e.button === 0) pressed.add(' '); if (e.button === 2 && w.opt.role === 'inv') { throwing = true; throwHold = 0; } }
+function canvasDown(e) { if (!running || !w || journalOpen || !$('#modal').hidden) return; if (w.opt.role === 'inv' && w.invs[ME] && w.invs[ME].escaped) { specIdx++; return; } if (e.pointerType !== 'touch' && !matchMedia('(pointer: coarse)').matches && document.pointerLockElement !== renderer.domElement) { try { const r = renderer.domElement.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) {} } if (e.button === 0) { const me = w.invs[ME]; pressed.add(w.opt.role === 'inv' && grabAim && grabAim.ok && me && me.slots.includes(null) ? 'e' : ' '); } if (e.button === 2 && w.opt.role === 'inv') { throwing = true; throwHold = 0; } }
 function canvasUp(e) { if (e.button === 2 && throwing) { throwing = false; pressed.add('throw'); } }
 
 // ---------- Bucle ----------
@@ -879,7 +884,8 @@ function frame(ts) {
   if (vk === 'all') { mx = 0; my = 0; }
   if (throwing) throwHold += dt;
   const face = yaw;
-  const input = w.opt.role === 'bots' ? null : { mx, my, sprint: keys.has('shift'), press: new Set(pressed), face, throwPower: 2 + Math.min(1, throwHold / 1.0) * 6, place: uiTakePlace() };
+  const input = w.opt.role === 'bots' ? null : { mx, my, sprint: keys.has('shift'), press: new Set(pressed), face, throwPower: 2 + Math.min(1, throwHold / 1.0) * 6, place: uiTakePlace(), crouch: crouching, grab: grabAim && grabAim.ok ? grabAim.it.id : undefined };
+  if (input && input.press.has('e') && NET.mode === 'guest') NET.grabAcc = input.grab;
   if (w.opt.role === 'ghost') w.g.face = face;
   if (input && input.press.has('throw')) throwHold = 0;
   if (['1', '2', '3', '4', 'wheelup', 'wheeldown', 'g', 'e', 'throw', ' '].some(k => pressed.has(k))) showInfo(3);
@@ -887,12 +893,12 @@ function frame(ts) {
   if (NET.mode === 'host' && NET.started) {
     if (input) w.invs[ME].radio = VOICE.radio;
     step(w, dt, netHostInputs(w, ME, input)); netAfterStep(w);
-    NET.sendT -= dt; if (NET.sendT <= 0 || w.over) { NET.sendT = 0.1; netBroadcast(w); }
+    NET.sendT -= dt; if (NET.sendT <= 0 || w.over) { NET.sendT = window.NDA_SALA ? 0.125 : 0.1; netBroadcast(w); }
   } else if (NET.mode === 'guest' && NET.started) {
     const me = w.invs[ME]; w.t += dt;
     if (input) { input.press.forEach(k => NET.pressAcc.add(k)); if (me.alive) netLocalMove(w, me, input, dt); me.radio = VOICE.radio; }
     netSmooth(w, dt, ME);
-    NET.inT -= dt; if ((NET.inT <= 0 || NET.pressAcc.size || netActs.length) && input) { NET.inT = 0.05; netSendInput(input, me, netActs.splice(0)); }
+    NET.inT -= dt; if ((NET.inT <= 0 || NET.pressAcc.size || netActs.length) && input) { NET.inT = window.NDA_SALA ? 0.08 : 0.05; netSendInput(input, me, netActs.splice(0)); }
   } else {
     const n = w.opt.role === 'bots' ? speedMult : 1;
     for (let k = 0; k < n; k++) step(w, dt, k === 0 ? input : { mx, my, sprint: false, press: new Set(), face });
@@ -901,7 +907,8 @@ function frame(ts) {
   if (w.events.some(e => e.type === 'altar' && (e.who === undefined || e.who === ME))) showNaming(false);
   if (w.pendingDawn && $('#modal').hidden && w.opt.role === 'inv') showNaming(true);
   feedbackEvents(); playEvents(); huntAudio(dt); updateListener(); feedbackTick(dt); ambienceTick(dt); updateOverlay(); updatePlacement(ts / 1000);
-  updateScene(ts / 1000, dt); updateCamera(dt);
+  // con el reloj de la partida, no el de la página: con el otro, huellas, marcas y agujas «vencían» antes de dibujarse
+  updateScene(w.t, dt); updateCamera(dt);
   if (shakeAmt > 0) { camera.position.x += (Math.random() - 0.5) * shakeAmt * 0.3; camera.position.y += (Math.random() - 0.5) * shakeAmt * 0.3; shakeAmt = Math.max(0, shakeAmt - dt * 1.5); }
   renderer.render(scene, camera);
   hudT -= dt; if (hudT <= 0) { hudT = 0.12; hud(); }
@@ -925,7 +932,7 @@ setInterval(() => { // si el anfitrión cambia de pestaña, la partida sigue par
   if (!running || !w || NET.mode !== 'host' || !NET.started || !document.hidden) { bgLast = performance.now(); return; }
   const now = performance.now(), dt = Math.min(0.1, (now - bgLast) / 1000); bgLast = now;
   step(w, dt, netHostInputs(w, ME, { mx: 0, my: 0, sprint: false, press: new Set(), face: yaw })); netAfterStep(w); w.events.length = 0;
-  NET.sendT -= dt; if (NET.sendT <= 0 || w.over) { NET.sendT = 0.1; netBroadcast(w); }
+  NET.sendT -= dt; if (NET.sendT <= 0 || w.over) { NET.sendT = window.NDA_SALA ? 0.125 : 0.1; netBroadcast(w); }
 }, 50);
 function radioSet(on) { if (!VOICE.on) return; VOICE.radio = on; if (on) tone(1800, 0.05, 'square', 0.05, null); $('#radioInd') && ($('#radioInd').hidden = !on); }
 function start(netStart) {
@@ -945,7 +952,7 @@ function start(netStart) {
     netApply(w, netStart, ME); w.events.length = 0;
   } else w = newWorld(Object.assign({}, menuOpt));
   if(scene){const geos=new Set(),mats=new Set(),textures=new Set();for(const tv of baseTVs||[])tv.rt?.dispose();casa3d?.tvRT?.dispose();scene.traverse(o=>{if(o.geometry)geos.add(o.geometry);for(const m of(o.material?(Array.isArray(o.material)?o.material:[o.material]):[])){mats.add(m);for(const value of Object.values(m))if(value?.isTexture)textures.add(value);}o.shadow?.map?.dispose();});geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
-  buildHouse(); camPos.set(0, 0, 0); yaw = -Math.PI / 2; pitch = -0.12; if (w.opt.role !== 'bots') setTimeout(nightRoulette, 300);
+  buildHouse(); camPos.set(0, 0, 0); yaw = -Math.PI / 2; pitch = -0.12; crouching = false; crouchK = 0; grabAim = null; if (w.opt.role !== 'bots') setTimeout(nightRoulette, 300);
   follow = 0; speedMult = menuOpt.role === 'bots' && NET.mode === 'off' ? 2 : 1; keys.clear(); pressed.clear(); journalOpen = false; $('#journal').hidden = true;
   $('#menu').hidden = true; $('#modal').hidden = true; $('#game').hidden = false; setupTouch();
   running = true; last = performance.now(); requestAnimationFrame(frame); musicPlay(true); fb.san = null; fb.tipQ = []; fb.tipUntil = 0; $('#tip').hidden = true;
@@ -1017,11 +1024,11 @@ function toMenu() { if (NET.mode !== 'off' && NET.started) netClose(); running =
 function setupTouch() {
   const touch = matchMedia('(pointer: coarse)').matches; $('#touch').hidden = !touch || menuOpt.role === 'bots'; if (!touch) return;
   const btns = menuOpt.role === 'ghost' ? [['q', 'Escalofrío'], ['e', 'Luz'], ['f', 'Portazo'], ['c', 'Mover'], ['t', 'Objeto'], ['v', 'Voz'], ['n', 'Apagón'], ['m', 'Mudanza'], ['g', 'Interfer.'], ['k', 'Aparecer'], ['j', 'Alucinar'], ['p', 'Poseer'], ['y', 'Anomalía'], ['r', 'Habilidad'], ['h', 'Cazar'], ['b', 'Volver'], ['z', 'Piso'], ['x', 'Espanto']]
-    : [[' ', 'Usar'], ['e', 'Acción'], ['shift', 'Correr'], ['throw', 'Aventar'], ['g', 'Dejar'], ['slot', 'Ranura'], ['q', 'Luz'], ['f', 'Linterna'], ['tab', 'Libreta']];
+    : [[' ', 'Usar'], ['e', 'Acción'], ['shift', 'Correr'], ['throw', 'Aventar'], ['g', 'Dejar'], ['slot', 'Ranura'], ['c', 'Agacharse'], ['q', 'Luz'], ['f', 'Linterna'], ['tab', 'Libreta']];
   $('#tbtns').classList.toggle('ghost', menuOpt.role === 'ghost');
   $('#tbtns').innerHTML = btns.map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('');
   $('#tbtns').querySelectorAll('button').forEach(b => { const k = b.dataset.k;
-    b.onpointerdown = e => { e.preventDefault(); if (k === 'slot') { pressed.add('wheeldown'); showInfo(3); return; } if (k === 'tab') { toggleJournal(); return; } if (k === 'throw') { throwing = true; throwHold = 0; return; } pressed.add(k); keys.add(k); };
+    b.onpointerdown = e => { e.preventDefault(); if (k === 'slot') { pressed.add('wheeldown'); showInfo(3); return; } if (k === 'tab') { toggleJournal(); return; } if (k === 'c' && w && w.opt.role === 'inv') { crouchToggle(); return; } if (k === 'throw') { throwing = true; throwHold = 0; return; } pressed.add(k); keys.add(k); };
     b.onpointerup = b.onpointerleave = () => { keys.delete(k); if (k === 'throw' && throwing) { throwing = false; pressed.add('throw'); } }; });
 }
 { const pad = $('#joy'), knob = $('#knob'); let id = null, ox = 0, oy = 0;
@@ -1032,19 +1039,22 @@ function setupTouch() {
 
 function menu() {
   const seg = (name, opts, cur) => `<div class="seg" data-name="${name}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  $('#opts').innerHTML = `<label>Modo</label>${seg('modo', [['libre', 'Noche libre'], ['campana', 'Campaña (prueba)']], menuOpt.modo)}${menuOpt.modo === 'campana' ? `<p class="small">${campStatus(campLoad())} · Empiezas con 5 cuartos; cada ánima liberada da 3 llaves para destapiar más.</p>` : ''}<label>Juegas como</label>${seg('role', [['inv', 'Investigador'], ['ghost', 'Ánima'], ['bots', 'Mirar a los bots']], menuOpt.role)}
+  const camp = menuOpt.modo === 'campana', extras = !camp && menuOpt.reglas === 'completas'; if (camp) menuOpt.role = 'inv';
+  $('#opts').innerHTML = `<label>Modo</label>${seg('modo', [['campana', 'Campaña'], ['libre', 'Noche libre']], menuOpt.modo)}${camp ? `<p class="small">${campStatus(campLoad())}</p><p class="small">Libera a ${CAMP_SIZE} ánimas, una por noche. Cada una deja ${CAMP_KEYS_PER} llaves para destapiar cuartos: más casa, más ayuda y más dónde buscar. Si pasan ${CAMP_FAILS} noches seguidas sin liberar a nadie, la casona gana.</p>` : `<label>Juegas como</label>${seg('role', [['inv', 'Investigador'], ['ghost', 'Ánima'], ['bots', 'Mirar a los bots']], menuOpt.role)}
+    <label>Reglas</label>${seg('reglas', [['esencial', 'Esenciales'], ['completas', 'Completas (v1.8)']], menuOpt.reglas)}<p class="small">${menuOpt.reglas === 'completas' ? 'Con tragamonedas, dinero, objetivos, todos los objetos y objetos malditos.' : 'Encuentra su cuarto, reúne 3 evidencias, apuesta y sal vivo. En la casa solo hay té, rosario y copal.'}</p>`}
     ${menuOpt.role === 'inv' ? `<label>Tu personaje</label><div class="seg chars" data-name="char">${NAMES.map(n => `<button data-v="${n[2]}" class="${menuOpt.char === n[2] ? 'on' : ''}" title="${CHARS[n[2]].rol || 'Investigador'}"><img src="${charImg(n[2])}" alt="">${n[0]}<small>${CHARS[n[2]].rol || 'investigador'}</small></button>`).join('')}</div>` : ''}
-    <label class="chk"><input type="checkbox" id="cursedOn" ${menuOpt.cursed !== 'none' ? 'checked' : ''}> Objetos malditos <small>(experimental)</small></label>${menuOpt.cursed !== 'none' ? seg('cursed', [['random', 'Uno al azar'], ...CURSED.map(k => [k, ITEMS[k].n])], menuOpt.cursed) : ''}
-    ${menuOpt.role === 'inv' ? `<label>Cámara</label>${seg('cam', [['hombro', 'Sobre el hombro'], ['fp', 'Primera persona']], menuOpt.cam)}` : ''}
+    ${extras ? `<label class="chk"><input type="checkbox" id="cursedOn" ${menuOpt.cursed !== 'none' ? 'checked' : ''}> Objetos malditos <small>(experimental)</small></label>${menuOpt.cursed !== 'none' ? seg('cursed', [['random', 'Uno al azar'], ...CURSED.map(k => [k, ITEMS[k].n])], menuOpt.cursed) : ''}` : ''}
+    ${menuOpt.role === 'inv' ? `<label>Cámara</label>${seg('cam', [['fp', 'Primera persona'], ['hombro', 'Sobre el hombro']], menuOpt.cam)}` : ''}
+    ${menuOpt.role === 'inv' ? `<label>Tu voz</label><div class="seg"><button id="vozBtn" class="${VOICE.on ? 'on' : ''}">${VOICE.on ? '🎙 La casona te escucha' : '🎙 Prestarle tu voz a la casona'}</button></div><p class="small">Repite frases tuyas, deformadas, durante la noche. Jugando solo no salen de tu navegador; en línea las oyen los de tu sala.</p>` : ''}
     <label>Investigadores ${menuOpt.role === 'inv' ? '(tú incluido)' : ''}</label>${seg('nInv', [[1, '1 · Duelo'], [2, '2'], [3, '3'], [4, '4']], menuOpt.nInv)}
-    <label>Ánima ${menuOpt.role === 'inv' ? '(al azar es un misterio)' : ''}</label>${seg('ghost', [['random', 'Al azar'], ...GHOSTS.map(G => [G.id, G.n.replace('El Guardián del Entierro', 'Guardián').replace('Espíritu ', '')])], menuOpt.ghost)}
+    ${camp ? '' : `<label>Ánima ${menuOpt.role === 'inv' ? '(al azar es un misterio)' : ''}</label>${seg('ghost', [['random', 'Al azar'], ...GHOSTS.map(G => [G.id, G.n.replace('El Guardián del Entierro', 'Guardián').replace('Espíritu ', '')])], menuOpt.ghost)}
     <label>Duración de la noche</label>${seg('night', [[480, '8 min'], [600, '10 min'], [720, '12 min']], menuOpt.night)}
-    <label>Equipo en la casa</label>${seg('equip', [['escaso', 'Escaso'], ['normal', 'Normal'], ['abundante', 'Abundante']], menuOpt.equip)}
+    <label>Equipo en la casa</label>${seg('equip', [['escaso', 'Escaso'], ['normal', 'Normal'], ['abundante', 'Abundante']], menuOpt.equip)}`}
     ${menuOpt.role !== 'bots' ? `<label>Libreta</label>${seg('libreta', [['manual', 'Tú la llenas'], ['auto', 'Los bots anotan lo que ven']], menuOpt.libreta)}` : ''}
     <label>Dificultad</label>${seg('diff', [['facil', 'Fácil'], ['normal', 'Normal'], ['pesadilla', 'Pesadilla']], menuOpt.diff)}
     <label>Calidad gráfica</label>${seg('quality', [['auto','Automática'], ['low','Ligera'], ['balanced','Equilibrada'], ['high','Alta']], NDAVisualQuality.preference)}
     <label>Consejos en pantalla</label>${seg('tips', [['si', 'Sí'], ['no', 'No'], ['reset', 'Volver a mostrarlos']], menuOpt.tips)}`;
-  $('#opts').querySelectorAll('.seg button').forEach(b => b.onclick = () => { const n = b.parentElement.dataset.name;if(n==='quality'){NDAVisualQuality.select(b.dataset.v);NDAVisualQuality.apply(renderer,flash);menu();return;} menuOpt[n] = ['nInv', 'night'].includes(n) ? +b.dataset.v : b.dataset.v; if (n === 'tips' && b.dataset.v === 'reset') { fb.tips.clear(); try { localStorage.removeItem('nda_tips'); } catch (e) {} menuOpt.tips = 'si'; } menu(); });
+  $('#opts').querySelectorAll('.seg[data-name] button').forEach(b => b.onclick = () => { const n = b.parentElement.dataset.name;if(n==='quality'){NDAVisualQuality.select(b.dataset.v);NDAVisualQuality.apply(renderer,flash);menu();return;} menuOpt[n] = ['nInv', 'night'].includes(n) ? +b.dataset.v : b.dataset.v; if (n === 'tips' && b.dataset.v === 'reset') { fb.tips.clear(); try { localStorage.removeItem('nda_tips'); } catch (e) {} menuOpt.tips = 'si'; } menu(); });
   $('#catalog').innerHTML = `<table><thead><tr><th>Ánima</th><th>Visión cerca / lejos · oído</th><th>Velocidad · caza → tope</th><th>Caza cuando</th><th>Pasiva</th><th>Habilidad</th><th>Sello</th><th>Espanto</th></tr></thead><tbody>` +
     GHOSTS.map(G => `<tr><td><b>${G.n}</b><small>${G.ev.map(k => EV[k].n).join(' · ')}</small></td><td>${G.id === 'cucuy' ? 'oscuro 6/16, luz 3/4' : G.id === 'guardian' ? 'en su cuarto 8/20, fuera 3/6' : `${G.near} / ${G.farMin ? G.farMin + '–' : ''}${G.far} m`} · ${G.hear} m</td><td>${G.id === 'guardian' ? '1,8 / 2,6' : G.speed} · ${G.huntStart} → ${G.top}</td><td>${huntRuleTxt(G)}</td><td>${G.passive ? `<b>${G.passive.n}</b><small>${G.passive.d}</small>` : '—'}</td><td>${G.special ? `<b>${G.special.n}</b><small>${G.special.d}</small>` : '—'}</td><td>${G.sello.n}<small>se confunde con: ${G.sello.parecido}</small></td><td><b>${G.espanto.n}</b><small>${G.espanto.d}</small></td></tr>`).join('') + '</tbody></table>';
 }
@@ -1055,7 +1065,7 @@ $('#mute').onclick = () => { if (!audio) return; audio.muted = !audio.muted; $('
 $('#quit').onclick = toMenu; $('#jbtn').onclick = toggleJournal; $('#mini').onclick = () => { infoPinned = !infoPinned; };
 { let lid = null, lx = 0, ly = 0; const st = $('#stage');
   st.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || lid !== null) return; lid = e.pointerId; lx = e.clientX; ly = e.clientY; });
-  st.addEventListener('pointermove', e => { if (e.pointerId !== lid) return; yaw += (e.clientX - lx) * 0.006; pitch = clamp(pitch - (e.clientY - ly) * 0.004, -0.7, 0.55); lx = e.clientX; ly = e.clientY; });
+  st.addEventListener('pointermove', e => { if (e.pointerId !== lid) return; yaw += (e.clientX - lx) * 0.006; pitch = clamp(pitch - (e.clientY - ly) * 0.004, PITCH_MIN, PITCH_MAX); lx = e.clientX; ly = e.clientY; });
   const end = e => { if (e.pointerId === lid) lid = null; }; st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end); }
 $('#simBtn').onclick = () => {
   const per = +$('#simN').value, nInv = +$('#simInv').value; const res = GHOSTS.map(G => ({ G, g: 0, n: 0, time: 0, d: 0, h: 0, causes: {} })); let k = 0; const total = per * res.length; $('#simBtn').disabled = true;
@@ -1083,8 +1093,7 @@ $('#onHost').onclick = () => { netHost(onName(), menuOpt.char); onStatus('Creand
 $('#onJoin').onclick = () => { const c = $('#onCode').value.trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(c)) { onStatus('El código son 4 letras.', false); return; } netJoin(c, onName(), menuOpt.char); onStatus('Conectando…'); };
 $('#onLeave').onclick = () => { netClose(); onLobby([]); onStatus('Saliste de la sala.'); };
 $('#onStart').onclick = () => { if (NET.mode !== 'host') return; if (!audio) initAudio(); else if (audio.ctx.state === 'suspended') audio.ctx.resume(); const lab = $('#onLab') && $('#onLab').checked; if (lab) start.skipSlot = true; try { start(); } finally { start.skipSlot = false; } };
-$('#onMic').onclick = async () => { if (!audio) initAudio(); const ok = await VOICE.enable(); $('#onMic').classList.toggle('on', ok); $('#onMic').textContent = ok ? '🎙 Micrófono activo' : '🎙 Activar micrófono'; if (!ok) onStatus(VOICE.err + ' En celular, ábrelo en Chrome o Safari (no dentro de WhatsApp) y revisa el permiso del sitio.', false); };
+$('#onMic').onclick = async () => { if (!audio) initAudio(); const ok = await VOICE.enable(); $('#onMic').classList.toggle('on', ok); $('#onMic').textContent = ok ? '🎙 Micrófono activo' : '🎙 Activar micrófono'; if (!ok) onStatus(VOICE.err + (window.NDA_SALA ? '' : ' En celular, ábrelo en Chrome o Safari (no dentro de WhatsApp) y revisa el permiso del sitio.'), false); };
 // si cambias de personaje dentro de la sala, avísale al anfitrión
 document.addEventListener('click', e => { const b = e.target.closest('.seg[data-name="char"] button'); if (!b) return; setTimeout(() => { if (NET.mode === 'guest' && NET.hostConn && NET.hostConn.open) NET.hostConn.send({ t: 'char', char: menuOpt.char, name: onName() }); if (NET.mode === 'host' && NET.lobby[0]) { NET.lobby[0].char = menuOpt.char; NET.lobby[0].name = onName(); netLobbyChanged(); } }, 0); });
-menu();
-window.__game = { get w() { return w; }, setYaw(v) { yaw = v; }, get scene() { return scene; }, get art(){return houseArtState;},quality:NDAVisualQuality,start, menuOpt, step, get ME() { return ME; }, NET, VOICE };
+window.__game = { get w() { return w; }, setYaw(v, p) { yaw = v; if (p !== undefined) pitch = clamp(p, PITCH_MIN, PITCH_MAX); }, get scene() { return scene; }, get art(){return houseArtState;},quality:NDAVisualQuality,start, menuOpt, step, get ME() { return ME; }, NET, VOICE };

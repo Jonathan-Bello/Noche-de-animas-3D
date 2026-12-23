@@ -1,5 +1,5 @@
 // ================= Campaña (prueba P1 del GDD v2): cuartos tapiados y guarida sorteada con pesos =================
-// opt.camp = { open:[códigos de módulo abiertos], last: código abierto más reciente, prev: código de la guarida anterior (si el ánima se quedó) }
+// opt.camp = { ghost: ánima de esta noche, open:[códigos de módulo abiertos], last: código abierto más reciente, prev: código de la guarida anterior (si el ánima se quedó) }
 const CAMP_INITIAL = ['B08', 'B04', 'B11', 'B13', 'B14', 'B12']; // Comedor, Cocina, Despacho, Portería, Botica (en vez de Despensa seca: solo se entra por la Biblioteca), Zaguán
 const CAMP_MOD = new Map((NDALayout.roomModules || []).map(m => [m.id, m]));
 const campModOf = (f, r) => (ROOMS[f][r] && ROOMS[f][r].code) || null;
@@ -20,6 +20,7 @@ const _newWorldCamp = newWorld;
 newWorld = function (opt) {
   ROOM_LIST.splice(0, ROOM_LIST.length, ...CAMP_FULL_RL); HOME_CHOICES.splice(0, HOME_CHOICES.length, ...CAMP_FULL_HC);
   const camp = opt && opt.camp; if (!camp) return _newWorldCamp(opt);
+  if (camp.ghost) opt = Object.assign({}, opt, { ghost: camp.ghost }); // la campaña manda sobre el ánima elegida en el menú
   const open = new Set(camp.open); const keep = r => campRoomOpen(open, r.f, r.r);
   const rl = CAMP_FULL_RL.filter(keep), hc = CAMP_FULL_HC.filter(keep);
   ROOM_LIST.splice(0, ROOM_LIST.length, ...rl); HOME_CHOICES.splice(0, HOME_CHOICES.length, ...hc);
@@ -45,7 +46,11 @@ const _rebuildMasksCamp = rebuildMasks;
 rebuildMasks = function (w) { _rebuildMasksCamp(w); campMasks(w); };
 // que ninguna regla ni anomalía abra una puerta tapiada
 const _rulesTickCamp = rulesTick;
-rulesTick = function (w, dt) { _rulesTickCamp(w, dt); if (w.camp) for (const d of w.camp.sealedDoors) { d.closed = true; d.locked = true; } };
+rulesTick = function (w, dt) { _rulesTickCamp(w, dt); if (!w.camp) return; for (const d of w.camp.sealedDoors) { d.closed = true; d.locked = true; } };
+// con la planta alta cerrada nadie sube: en plena cacería un empujón podía dejarlos en la escalera de servicio
+const _stepCamp = step;
+step = function (w, dt, input) { _stepCamp(w, dt, input); if (!w.camp || w.camp.open.has('B07')) return;
+  for (const e of [w.g, ...w.invs]) if (e.f === 1) { const c = e === w.g ? ROOM_CENTER[w.g.home.f][w.g.home.r] : ROOM_CENTER[0][RID[0].corredor]; e.f = 0; e.x = c.x; e.y = c.y; snapWalkable(w, e); } };
 const _interactCamp = interact;
 interact = function (w, i) {
   if (w.camp && i && !i.bot) { const d = w.camp.sealedDoors.find(d => d.f === i.f && d2(d, i) < 1.6 && angDiff(Math.atan2(d.y - i.y, d.x - i.x), i.face) < 0.8);
@@ -68,4 +73,3 @@ function campOffers(openArr, seed) {
   if (!open.has('B07')) sh.push('B07'); return sh;
 }
 const campRoomName = code => { const lr = LAYOUT_ROOMS.get(code); return lr ? ROOMS[lr.f][lr.r].n : code; };
-const campComplement = code => { const m = CAMP_MOD.get(code); const c = m && m.complement; const TXT = { escapeExit: 'segunda salida', upperFloor: 'abre la planta alta', 'lightLimit+1': '+1 al límite de luces' }; return c && c.length ? c.map(k => (ITEMS[k] && ITEMS[k].n) || TXT[k] || k).join(', ') : ''; };

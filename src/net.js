@@ -22,7 +22,7 @@ function netHost(name, char) {
   NET.peer.on('open', id => { NET.id = id; NET.lobby = [{ peer: id, name, char }]; netLobbyChanged(); netStatus(`Sala ${NET.code} creada. Comparte el código.`, true); });
   NET.peer.on('connection', c => netGuestConn(c));
   NET.peer.on('call', call => VOICE.answer(call));
-  NET.peer.on('error', e => { if (e.type === 'unavailable-id') { netStatus('Ese código ya existe; vuelve a crear la sala.', false); return; } netStatus('Error de red: ' + e.type, false); });
+  NET.peer.on('error', e => { if (e.type === 'unavailable-id') { netStatus('Ese código ya existe; vuelve a crear la sala.', false); return; } netStatus(e.msg || 'Error de red: ' + e.type, false); });
   NET.peer.on('disconnected', () => { try { NET.peer.reconnect(); } catch (e) {} });
 }
 function netJoin(code, name, char) {
@@ -34,12 +34,15 @@ function netJoin(code, name, char) {
     const c = NET.peer.connect('nda3d-' + code, { reliable: true, metadata: { name, char, layout:NDALayout.version } }); NET.hostConn = c;
     c.on('open', () => netStatus(`Dentro de la sala ${code}. Espera a que el anfitrión empiece.`, true));
     c.on('data', d => netGuestData(d));
-    c.on('close', () => { netStatus('El anfitrión cerró la sala.', false); if (NET.cb.end) NET.cb.end('El anfitrión salió de la partida.'); });
+    c.on('close', () => { const why = NET.why; NET.why = ''; netStatus(why || 'El anfitrión cerró la sala.', false); if (NET.cb.end) NET.cb.end(why || 'El anfitrión salió de la partida.'); });
   });
   NET.peer.on('call', call => VOICE.answer(call));
-  NET.peer.on('error', e => netStatus(e.type === 'peer-unavailable' ? 'No existe una sala con ese código.' : 'Error de red: ' + e.type, false));
+  NET.peer.on('error', e => netStatus(e.type === 'peer-unavailable' ? 'No existe una sala con ese código.' : e.msg || 'Error de red: ' + e.type, false));
   NET.peer.on('disconnected', () => { try { NET.peer.reconnect(); } catch (e) {} });
 }
+// lo que escribe otro jugador entra al menú y al HUD: sin marcas de HTML y solo personajes que existen
+const netNombre = (v, si) => String(v || si).replace(/[<>&"'`]/g, '').slice(0, 16) || si;
+const netPersonaje = (v, si) => NAMES.some(n => n[2] === v) ? v : si;
 function netClose() {
   VOICE.stopAll();
   try { if (NET.peer) NET.peer.destroy(); } catch (e) {}
@@ -57,7 +60,7 @@ function netGuestConn(c) {
     if(c.metadata?.layout!==NDALayout.version){c.send({t:'full',why:'La sala usa otra versión de la casona. Actualicen el juego y vuelvan a entrar.'});setTimeout(()=>c.close(),300);return;}
     if (NET.started || NET.lobby.length >= 4) { c.send({ t: 'full', why: NET.started ? 'La partida ya empezó.' : 'La sala está llena (4 investigadores).' }); setTimeout(() => c.close(), 300); return; }
     NET.conns.set(c.peer, c); const m = c.metadata || {};
-    NET.lobby.push({ peer: c.peer, name: String(m.name || 'Investigador').slice(0, 16), char: m.char || 'ines' }); netLobbyChanged();
+    NET.lobby.push({ peer: c.peer, name: netNombre(m.name, 'Investigador'), char: netPersonaje(m.char, 'ines') }); netLobbyChanged();
   });
   c.on('data', d => netHostData(c, d));
   c.on('close', () => {
@@ -68,14 +71,14 @@ function netGuestConn(c) {
 }
 function netHostData(c, d) {
   if (!d || typeof d !== 'object') return;
-  if (d.t === 'in') { const prev = NET.inputs.get(c.peer); const acc = prev ? prev.press : new Set(); (d.press || []).forEach(k => acc.add(k)); NET.inputs.set(c.peer, Object.assign({}, d, { pl: d.pl || (prev && prev.pl) || null, press: acc, acts: (prev && prev.acts || []).concat(d.acts || []) })); }
+  if (d.t === 'in') { const prev = NET.inputs.get(c.peer); const acc = prev ? prev.press : new Set(); (d.press || []).forEach(k => acc.add(k)); NET.inputs.set(c.peer, Object.assign({}, d, { pl: d.pl || (prev && prev.pl) || null, press: acc, gr: d.gr !== undefined ? d.gr : prev && prev.gr, jr: d.jr || (prev && prev.jr) || null, acts: (prev && prev.acts || []).concat(d.acts || []) })); }
   if (d.t === 'clip' && typeof d.d === 'string' && d.d.length < 60000) { const W_ = window.__game && window.__game.w, inv = W_ && W_.invs.find(i => i.peer === c.peer); if (inv) { VOICE.gotClip(inv.id, d.tag, d.d); for (const o of NET.conns.values()) if (o.open && o !== c) o.send({ t: 'clip', who: inv.id, tag: d.tag, d: d.d }); } }
-  if (d.t === 'char') { const p = NET.lobby.find(p => p.peer === c.peer); if (p) { p.char = d.char; p.name = String(d.name || p.name).slice(0, 16); netLobbyChanged(); } }
+  if (d.t === 'char') { const p = NET.lobby.find(p => p.peer === c.peer); if (p) { p.char = netPersonaje(d.char, p.char); p.name = netNombre(d.name, p.name); netLobbyChanged(); } }
 }
 function netGuestData(d) {
   if (!d || typeof d !== 'object') return;
   if (d.t === 'lobby') { NET.lobby = d.p; if (NET.cb.lobby) NET.cb.lobby(NET.lobby); }
-  else if (d.t === 'full') netStatus(d.why, false);
+  else if (d.t === 'full') { NET.why = String(d.why || ''); netStatus(NET.why, false); }
   else if(d.t==='start'&&d.s?.layout!==NDALayout.version){netStatus('Actualiza el juego: esta sala usa otra versión de la casona.',false);return;}
   else if (d.t === 'start') { NET.started = true; if (NET.cb.start) NET.cb.start(d); }
   else if (d.t === 'snap') { if (NET.cb.snap) NET.cb.snap(d); }
@@ -83,7 +86,7 @@ function netGuestData(d) {
 }
 
 // ---------- serializar el mundo ----------
-const NET_SKIP = new Set(['ghostMask', 'invMask', 'doorTile', 'events', 'log', 'opt', 'roster', 'say', 'ev', 'noise', 'sub', 'fxAdd', 'haunt', 'lines', 'conf', 'discard', 'discardG', 'team', 'botConf', 'bitacora','layoutPackingMisses']);
+const NET_SKIP = new Set(['ghostMask', 'invMask', 'doorTile', 'events', 'log', 'opt', 'roster', 'say', 'ev', 'noise', 'sub', 'fxAdd', 'haunt', 'lines', 'conf', 'discard', 'discardG', 'team', 'botConf', 'bitacora','layoutPackingMisses', 'camp']); // camp: cada quien arma los cuartos tapiados con opt.camp
 function netEnc(w, full) {
   const invs = new Set(w.invs), its = new Set(w.items), dr = new Map(w.doors.map((d, k) => [d, k]));
   const R = v => Math.round(v * 1000) / 1000;
@@ -169,7 +172,7 @@ function netLocalMove(w, i, inp, dt) {
     const k = Math.max(0, 1 - CFG.decel * dt / Math.max(0.01, Math.hypot(i.vx, i.vy))); i.vx *= k; i.vy *= k; if (Math.hypot(i.vx, i.vy) > 0.01) tryMove(w, i, i.vx * dt, i.vy * dt);
     i.stam = Math.min(100, i.stam + CFG.stamRest * dt);
   } else {
-    let sp = CFG.walk; const running = inp.sprint && !i.tired && i.stam > 0;
+    let sp = CFG.walk; i.crouch = !!inp.crouch; const running = inp.sprint && !i.crouch && !i.tired && i.stam > 0; if (i.crouch) sp *= CFG.crouch;
     if (running) { sp = CFG.sprint; i.stam = Math.max(0, i.stam - CFG.stamDrain * dt); } else i.stam = Math.min(100, i.stam + CFG.stamWalk * dt);
     if (i.stam <= 0) i.tired = true; if (i.tired && i.stam >= CFG.stamMin) i.tired = false;
     if (w.t < (i.slowUntil || 0)) sp *= 0.7;
@@ -198,7 +201,7 @@ function netHostInputs(w, localIdx, localInput) {
     const poseOk = d.pe === i.pe && i.alive && i.hidden < 0 && !i.possessed;
     if (poseOk && typeof d.x === 'number') { i.x = d.x; i.y = d.y; i.vx = d.vx || 0; i.vy = d.vy || 0; i.stam = d.stam; i.tired = !!d.tired; i._ax = d.x; i._ay = d.y; i._af = i.f; } else { i._ax = i.x; i._ay = i.y; i._af = i.f; }
     i.radio = !!d.radio; i.loud = !!d.loud; i.talking = !!d.talk; if (d.guess !== undefined) i.guess = d.guess; if (d.jr) i.journal = d.jr;
-    by[i.id] = { mx: i.alive ? 0 : d.mx || 0, my: i.alive ? 0 : d.my || 0, sprint: !!d.sprint, moving: !!d.moving, face: d.face, press: d.press || new Set(), throwPower: d.tp, place: d.pl || null }; d.pl = null;
+    by[i.id] = { mx: i.alive ? 0 : d.mx || 0, my: i.alive ? 0 : d.my || 0, sprint: !!d.sprint, moving: !!d.moving, face: d.face, press: d.press || new Set(), throwPower: d.tp, place: d.pl || null, crouch: !!d.cr, grab: d.gr }; d.pl = null; d.gr = undefined;
     for (const a of d.acts || []) netAct(w, i, a);
     d.press = new Set(); d.acts = [];
   }
@@ -220,8 +223,8 @@ function netBroadcast(w) {
 }
 function netSendInput(inp, me, acts) {
   const c = NET.hostConn; if (!c || !c.open) return;
-  c.send({ t: 'in', pl: inp.place || undefined, x: me.x, y: me.y, vx: me.vx, vy: me.vy, stam: me.stam, tired: me.tired, face: inp.face, sprint: inp.sprint, moving: !!(inp.mx || inp.my), mx: inp.mx, my: inp.my, tp: inp.throwPower, radio: !!me.radio, loud: !!me.loud, talk: !!me.talking, guess: NET.myGuess, jr: NET.journalOut || null, press: [...NET.pressAcc], acts, pe: NET.localPe });
-  NET.pressAcc.clear(); NET.journalOut = null;
+  c.send({ t: 'in', pl: inp.place || undefined, cr: !!inp.crouch, gr: NET.grabAcc, x: me.x, y: me.y, vx: me.vx, vy: me.vy, stam: me.stam, tired: me.tired, face: inp.face, sprint: inp.sprint, moving: !!(inp.mx || inp.my), mx: inp.mx, my: inp.my, tp: inp.throwPower, radio: !!me.radio, loud: !!me.loud, talk: !!me.talking, guess: NET.myGuess, jr: NET.journalOut || null, press: [...NET.pressAcc], acts, pe: NET.localPe });
+  NET.pressAcc.clear(); NET.grabAcc = undefined; NET.journalOut = null;
 }
 
 // ---------- Voz por cercanía ----------
@@ -233,6 +236,7 @@ const VOICE = {
   ac() { if (!this.ctx) this.ctx = (window.__audioCtx && window.__audioCtx()) || new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; },
   async enable() {
     if (this.stream) return true;
+    if (window.NDA_SALA) { this.err = 'La voz no funciona en esta versión: usen una llamada aparte.'; return false; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { this.err = 'Este navegador no permite el micrófono aquí.'; return false; }
     try { this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
     catch (e) { this.err = 'Micrófono bloqueado (' + e.name + ').'; return false; }
