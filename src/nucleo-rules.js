@@ -5,7 +5,7 @@
 // «completas» deja el juego como estaba en la v1.8: tragamonedas, dinero, objetivos y todos los objetos.
 const esCore = opt => !!opt && !opt.lab && (!!opt.camp || opt.reglas !== 'completas');
 
-const CORE_EQUIP = { te: [3, 3, 4, 5], rosario: [2, 2, 2, 3], copal: [2, 1, 2, 2], ceniza: [2, 2, 2, 2] }; // en solitario nadie más te cubre: lleva más
+const CORE_EQUIP = { te: [5, 3, 4, 5], rosario: [3, 2, 2, 3], copal: [3, 1, 2, 2], ceniza: [2, 2, 2, 2] }; // en solitario nadie más te cubre: lleva más
 // lo que cada cuarto agrega a la noche cuando está destapado (en la campaña)
 const CAMP_PRIZE = {
   B02: { te: 1 }, B03: { rosario: 1, cruz: 1 }, B05: { ruda: 1 }, B06: { limpia: 1 }, B09: { pan: 1 }, B10: { foco: 1, focos: 1 },
@@ -22,7 +22,8 @@ const CFG_CORE = { huntFirst: 150, huntGap: 75, darkDrain: 0.2, hallDrain: 0.08,
   // la guarida se siente fría en todo el cuarto y el termómetro se asienta antes: encontrarla abre la noche, no la consume
   termo: Object.assign({}, CFG.termo, { settle: 5, min: 0.65, zero: 40 }) };
 // en solitario toda cacería va contra la misma persona: empiezan más tarde y dan más respiro
-const CFG_CORE_SOLO = { huntFirst: 200, huntGap: 110, soloThr: 12 };
+const CFG_CORE_SOLO = { huntFirst: 260, huntGap: 140, soloThr: 18 };
+const CORE_SOLO_NIGHT = 1.3; // y una sola persona hace el trabajo de todo el equipo: la noche dura 30 % más (10 min pasan a 13)
 const CORE_HOME_TRACE = 60; // rastro que ya hay en la guarida cuando llega el equipo
 const ITEM_PLACES_V18 = Object.fromEntries(Object.entries(ITEM_PLACES).map(([k, v]) => [k, v.slice()]));
 
@@ -39,7 +40,7 @@ newWorld = function (opt) {
     for (const code of opt.camp.open) if (CAMP_PRIZE[code]) prizes.push(code);
   }
   CFG.equip = equip;
-  const w = _newWorldCore(Object.assign({}, opt, { mods: {}, cursed: 'none', equip: opt.equip }));
+  const w = _newWorldCore(Object.assign({}, opt, { mods: {}, cursed: 'none', equip: opt.equip }, opt.nInv === 1 && opt.night ? { night: Math.round(opt.night * CORE_SOLO_NIGHT) } : null));
   w.core = true; w.mods = {}; w.obj = [];
   w.items = w.items.filter(it => it.kind !== 'fotocam');
   w.rastro[w.g.home.f][w.g.home.r] = CORE_HOME_TRACE;

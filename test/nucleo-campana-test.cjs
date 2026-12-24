@@ -4,7 +4,7 @@ const read=p=>fs.readFileSync(path.join(__dirname,'../src',p),'utf8');
 let seed=37;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
 const rules=['rules3.js','rules4.js','decor-runtime.js','layout-rules.js','decor-rules.js','rules5.js','campaign-rules.js','ux-rules.js','nucleo-rules.js','lab.js','agarre-rules.js','pruebas-rules.js'];
 const source='const NDALayout='+read('layout-v11.json')+';\n'+read('stair-layout.js')+'\n'+read('placement-layout.js')+'\n'+read('logic2.js').replace('/*LAYOUT_RUNTIME*/',read('layout-runtime.js'))+'\n'+rules.map(read).join('\n');
-const a=new Function('module',source+';return {GHOSTS,puertasDe,HOME_CHOICES,ghostEvent,trailTick,newItem,dropItem,interact,standDist,d2,walkableT,tileAt,ROOM_CENTER,newWorld,step,campResult,CAMP_INITIAL,CAMP_PRIZE,campComplement,campRoomOpen,CFG,roomAt,LAYOUT_ROOMS,SURFACES};')({exports:{}});
+const a=new Function('module',source+';return {los,GHOSTS,puertasDe,HOME_CHOICES,ghostEvent,trailTick,newItem,dropItem,interact,standDist,d2,walkableT,tileAt,ROOM_CENTER,newWorld,step,campResult,CAMP_INITIAL,CAMP_PRIZE,campComplement,campRoomOpen,CFG,roomAt,LAYOUT_ROOMS,SURFACES};')({exports:{}});
 const world=o=>a.newWorld({role:'bots',nInv:2,ghost:'pena',night:600,diff:'normal',equip:'normal',...o});
 const camp=open=>({ghost:'pena',open,last:null,prev:null});
 const count=(w,k)=>w.items.filter(i=>i.kind===k).length;
@@ -16,7 +16,7 @@ assert(!full.core&&full.obj.length>0);
 assert.strictEqual(a.CFG.soloThr,10,'completas restaura los números de la v1.8');
 
 // en solitario las cacerías empiezan más tarde, y la mesa siguiente no hereda esos números
-world({nInv:1});assert.strictEqual(a.CFG.huntFirst,200);world({nInv:3});assert.strictEqual(a.CFG.huntFirst,150);
+{const s1=world({nInv:1,night:600});assert.strictEqual(a.CFG.huntFirst,260);assert.strictEqual(s1.opt.night,780);const s3=world({nInv:3,night:600});assert.strictEqual(a.CFG.huntFirst,150);assert.strictEqual(s3.opt.night,600);}
 
 // cada cuarto destapado agrega lo que promete, y nada queda tras una puerta tapiada
 const base=world({camp:camp(a.CAMP_INITIAL.slice())}),more=world({camp:camp([...a.CAMP_INITIAL,'B05'])});
@@ -41,16 +41,16 @@ const idle={mx:0,my:0,press:new Set()},run=(w,sec,each,inp)=>{for(let t=0;t<sec;
 const night=ghost=>{const w=a.newWorld({role:'inv',nInv:1,ghost,night:600,diff:'normal',equip:'normal',reglas:'esencial'}),i=w.invs[0],c=w.cold[w.g.home.f][w.g.home.r];Object.assign(i,{f:w.g.home.f,x:c.x,y:c.y,flash:true});return{w,i};};
 const give=(w,i,kind,s=0)=>{const it=a.newItem(kind,i);it.holder=i;i.slots[s]=it;w.items.push(it);return it;};
 // toda la casa empieza a la misma temperatura; el termómetro solo mide mientras se mantiene, también caminando
-{const{w,i}=night('aparecido');assert(w.temp.every(f=>f.every(v=>v===18)),'la casa empieza pareja');give(w,i,'termo');const h=w.g.home;w.temp[h.f][h.r]=-5;const x0=i.x;let k=0;const mueve=()=>{w.temp[h.f][h.r]=-5;i.x=x0+Math.sin(k++*.25)*.9;};
+{const{w,i}=night('aparecido');assert(w.temp.every(f=>f.every(v=>v===18)),'la casa empieza pareja');give(w,i,'termo');const h=w.g.home;w.temp[h.f][h.r]=-5;const x0=i.x;let k=0;const mueve=()=>{w.temp[h.f][h.r]=-5;const nx=x0+Math.sin(k++*.25)*.9;if(a.roomAt(i.f,nx,i.y)===h.r)i.x=nx;};
  run(w,8,mueve);assert(!w.obs.BC&&!i.termo,'sin apretar no mide');run(w,8,mueve,{use:true});assert(w.obs.BC,'el termómetro debe leer bajo cero al caminar');}
 // su cuarto se enfría con el ánima dentro; un cuarto de paso nunca llega a cero
-{const{w}=night('aparecido');const h=w.g.home,otro=a.ROOM_CENTER[0].findIndex((c,r)=>c&&!(h.f===0&&h.r===r)&&a.roomAt(0,c.x,c.y)===r);const c=w.cold[h.f][h.r],o=a.ROOM_CENTER[0][otro];
- run(w,150,()=>Object.assign(w.g,{f:h.f,x:c.x,y:c.y}));assert(w.temp[h.f][h.r]<0);run(w,150,()=>Object.assign(w.g,{f:0,x:o.x,y:o.y}));assert(w.temp[0][otro]>5&&w.temp[0][otro]<14);}
+{const{w}=night('aparecido');const h=w.g.home,otro=a.ROOM_CENTER[0].findIndex((c,r)=>c&&!(h.f===0&&h.r===r)&&a.roomAt(0,c.x,c.y)===r);const c=a.ROOM_CENTER[h.f][h.r],o=a.ROOM_CENTER[0][otro];
+ run(w,150,()=>Object.assign(w.g,{f:h.f,x:c.x,y:c.y,stunUntil:w.t+1}));assert(w.temp[h.f][h.r]<0);run(w,150,()=>Object.assign(w.g,{f:0,x:o.x,y:o.y,stunUntil:w.t+1}));assert(w.temp[0][otro]>5&&w.temp[0][otro]<14);}
 // el EMF avisa guardado en otra ranura
 {const{w,i}=night('aparecido');const it=give(w,i,'emf',2);i.hand=0;run(w,1,()=>w.emfSrc.push({f:i.f,x:i.x,y:i.y,lvl:5,until:w.t+1}));assert.equal(it.emfLvl,5);assert(w.obs.LU);}
 // el azufre se junta solo con el cuarto cerrado; con una puerta abierta se escapa, y en rojo se queda
 for(const[ghost,red]of[['bruja',true],['aparecido',false]]){const{w,i}=night(ghost);const it=give(w,i,'gases');a.dropItem(w,i,0);const p=a.puertasDe(w,it.f,a.roomAt(it.f,it.x,it.y)).n.map(k=>w.doors[k]);assert(p.length,'su cuarto tiene puerta');
- const con=cerrada=>()=>{p.forEach((d,k)=>{d.closed=cerrada||k>0;});Object.assign(w.g,{f:it.f,x:it.x,y:it.y});};run(w,40,con(false));assert(!it.gasAcc,'abierto no se junta');
+ const con=cerrada=>()=>{p.forEach((d,k)=>{d.closed=cerrada||k>0;});Object.assign(w.g,{f:it.f,x:it.x,y:it.y,stunUntil:w.t+1});};run(w,40,con(false));assert(!it.gasAcc,'abierto no se junta');
  run(w,8,con(true));assert.equal(it.gasAcc>.2,red);run(w,12,con(false));assert(!it.gasAcc,'abrir lo vacía');run(w,20,con(true));assert.equal(!!it.gasRojo,red);run(w,12,con(false));assert.equal(!!it.gasRojo,red,'el rojo se queda');assert.equal(!!w.obs.AZ,red);}
 for(const h of a.HOME_CHOICES){const c=a.puertasDe(night('bruja').w,h.f,h.r);assert(c.n.length&&!c.arco,'toda guarida se puede cerrar');}
 // la mano queda solo en la puerta que el ánima movió, y las pisadas solo tras pisar ceniza
@@ -58,11 +58,11 @@ for(const h of a.HOME_CHOICES){const c=a.puertasDe(night('bruja').w,h.f,h.r);ass
  for(const[def,hay]of[[con,true],[sin,false]]){w.g.def=def;const d=w.doors.find(d=>!d.ext);d.printsUntil=0;Object.assign(w.g,{f:d.f,x:d.x,y:d.y});Math.random=()=>.72;a.ghostEvent(w,w.g,'door',{door:d});assert(!(d.printsUntil>w.t),'cruzar no deja mano');a.ghostEvent(w,w.g,'portazo',{door:d});Math.random=R;assert.equal(d.printsUntil>w.t,hay);
   w.trails=[];w.ashes=[{f:w.g.f,x:w.g.x,y:w.g.y,until:w.t+99,stepped:true,prints:hay,printsUntil:w.t+99,t:w.t}];a.trailTick(w);assert.equal(w.trails.length,hay?1:0);}}
 // el espejo enseña al ánima solo si le das la espalda y tiene esa evidencia
-for(const[ev,espalda]of[[true,true],[true,false],[false,true]]){const def=a.GHOSTS.find(g=>g.ev.includes('ES')===ev),{w,i}=night(def.id);give(w,i,'espejo');i.hand=0;let p=null;for(let t=0;t<6.28&&!p;t+=.2){const q={x:i.x+Math.cos(t)*1.5,y:i.y+Math.sin(t)*1.5};if([.4,.7,1].every(s=>a.walkableT(a.tileAt(i.f,i.x+(q.x-i.x)*s,i.y+(q.y-i.y)*s))))p=q;}
+for(const[ev,espalda]of[[true,true],[true,false],[false,true]]){const def=a.GHOSTS.find(g=>g.ev.includes('ES')===ev),{w,i}=night(def.id);give(w,i,'espejo');i.hand=0;let p=null;for(let t=0;t<6.28&&!p;t+=.2){const q={x:i.x+Math.cos(t)*1.5,y:i.y+Math.sin(t)*1.5};if([.4,.7,1].every(s=>a.walkableT(a.tileAt(i.f,i.x+(q.x-i.x)*s,i.y+(q.y-i.y)*s)))&&a.los(i.f,i.x,i.y,q.x,q.y))p=q;}
  const f=Math.atan2(p.y-i.y,p.x-i.x)+(espalda?Math.PI:0),x=i.x,y=i.y;run(w,30,()=>{Object.assign(w.g,{f:i.f,...p,state:'libre'});Object.assign(i,{x,y,face:f});});assert.equal(!!w.obs.ES,ev&&espalda,`espejo ${ev} ${espalda}`);}
 
 // ---------- agarrar lo que se apunta ----------
-{const{w,i}=night('aparecido');w.items=[];const cerca=a.newItem('te',i),lejos=a.newItem('rosario',i);let q=null;for(let t=0;t<6.28&&!q;t+=.1){const p={x:i.x+Math.cos(t)*1.8,y:i.y+Math.sin(t)*1.8};if([.5,1].every(s=>a.walkableT(a.tileAt(i.f,i.x+(p.x-i.x)*s,i.y+(p.y-i.y)*s))))q=p;}
+{const{w,i}=night('aparecido');w.items=[];const cerca=a.newItem('te',i),lejos=a.newItem('rosario',i);let q=null;for(let t=0;t<6.28&&!q;t+=.1){const p={x:i.x+Math.cos(t)*1.8,y:i.y+Math.sin(t)*1.8};if([.1,.2,.3,.4,.5,.6,.7,.8,.9,1].every(s=>a.walkableT(a.tileAt(i.f,i.x+(p.x-i.x)*s,i.y+(p.y-i.y)*s))))q=p;}
  Object.assign(cerca,{x:i.x+.2,y:i.y});Object.assign(lejos,q);w.items.push(cerca,lejos);i.grabId=lejos.id;assert.equal(a.interact(w,i),'tomar');assert(i.slots.includes(lejos)&&!cerca.holder,'se toma el que apuntas, no el más cercano');
  lejos.holder=null;i.slots.fill(null);Object.assign(lejos,{x:i.x+5,y:i.y});i.grabId=lejos.id;a.interact(w,i);assert(!lejos.holder,'no se agarra desde lejos');}
 // todo lo que la casa reparte se alcanza de pie desde el piso
