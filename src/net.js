@@ -86,7 +86,7 @@ function netGuestData(d) {
 }
 
 // ---------- serializar el mundo ----------
-const NET_SKIP = new Set(['ghostMask', 'invMask', 'doorTile', 'events', 'log', 'opt', 'roster', 'say', 'ev', 'noise', 'sub', 'fxAdd', 'haunt', 'lines', 'conf', 'discard', 'discardG', 'team', 'botConf', 'bitacora','layoutPackingMisses', 'camp']); // camp: cada quien arma los cuartos tapiados con opt.camp
+const NET_SKIP = new Set(['ghostMask', 'invMask', 'doorTile', 'events', 'log', 'opt', 'roster', 'say', 'ev', 'noise', 'sub', 'fxAdd', 'haunt', 'lines', 'conf', 'discard', 'discardG', 'team', 'botConf', 'bitacora','layoutPackingMisses', 'temp', 'puertaOida', 'gasBotAt', 'camp']); // camp: cada quien arma los cuartos tapiados con opt.camp
 function netEnc(w, full) {
   const invs = new Set(w.invs), its = new Set(w.items), dr = new Map(w.doors.map((d, k) => [d, k]));
   const R = v => Math.round(v * 1000) / 1000;
@@ -201,7 +201,7 @@ function netHostInputs(w, localIdx, localInput) {
     const poseOk = d.pe === i.pe && i.alive && i.hidden < 0 && !i.possessed;
     if (poseOk && typeof d.x === 'number') { i.x = d.x; i.y = d.y; i.vx = d.vx || 0; i.vy = d.vy || 0; i.stam = d.stam; i.tired = !!d.tired; i._ax = d.x; i._ay = d.y; i._af = i.f; } else { i._ax = i.x; i._ay = i.y; i._af = i.f; }
     i.radio = !!d.radio; i.loud = !!d.loud; i.talking = !!d.talk; if (d.guess !== undefined) i.guess = d.guess; if (d.jr) i.journal = d.jr;
-    by[i.id] = { mx: i.alive ? 0 : d.mx || 0, my: i.alive ? 0 : d.my || 0, sprint: !!d.sprint, moving: !!d.moving, face: d.face, press: d.press || new Set(), throwPower: d.tp, place: d.pl || null, crouch: !!d.cr, grab: d.gr }; d.pl = null; d.gr = undefined;
+    by[i.id] = { mx: i.alive ? 0 : d.mx || 0, my: i.alive ? 0 : d.my || 0, sprint: !!d.sprint, moving: !!d.moving, face: d.face, press: d.press || new Set(), throwPower: d.tp, place: d.pl || null, crouch: !!d.cr, use: !!d.us, grab: d.gr }; d.pl = null; d.gr = undefined;
     for (const a of d.acts || []) netAct(w, i, a);
     d.press = new Set(); d.acts = [];
   }
@@ -223,7 +223,7 @@ function netBroadcast(w) {
 }
 function netSendInput(inp, me, acts) {
   const c = NET.hostConn; if (!c || !c.open) return;
-  c.send({ t: 'in', pl: inp.place || undefined, cr: !!inp.crouch, gr: NET.grabAcc, x: me.x, y: me.y, vx: me.vx, vy: me.vy, stam: me.stam, tired: me.tired, face: inp.face, sprint: inp.sprint, moving: !!(inp.mx || inp.my), mx: inp.mx, my: inp.my, tp: inp.throwPower, radio: !!me.radio, loud: !!me.loud, talk: !!me.talking, guess: NET.myGuess, jr: NET.journalOut || null, press: [...NET.pressAcc], acts, pe: NET.localPe });
+  c.send({ t: 'in', pl: inp.place || undefined, cr: !!inp.crouch, us: !!inp.use, gr: NET.grabAcc, x: me.x, y: me.y, vx: me.vx, vy: me.vy, stam: me.stam, tired: me.tired, face: inp.face, sprint: inp.sprint, moving: !!(inp.mx || inp.my), mx: inp.mx, my: inp.my, tp: inp.throwPower, radio: !!me.radio, loud: !!me.loud, talk: !!me.talking, guess: NET.myGuess, jr: NET.journalOut || null, press: [...NET.pressAcc], acts, pe: NET.localPe });
   NET.pressAcc.clear(); NET.grabAcc = undefined; NET.journalOut = null;
 }
 

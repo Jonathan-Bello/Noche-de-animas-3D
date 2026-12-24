@@ -26,14 +26,14 @@ La versión 1 era un Phasmophobia mexicano: noches sueltas, dinero y muchos obje
 | Cómo se nombra al ánima | El documento decía altar en una parte y libreta en otra | Siempre en la libreta, y se sale en la camioneta |
 | Objetos al empezar | Todos | Té, rosario y copal |
 | Guarida | Podía mudarse a media noche | Fija toda la noche |
-| Duración de la noche | 10 o 15 minutos, según la sección | 10 minutos |
+| Duración de la noche | 10 o 15 minutos, según la sección | 10 minutos; 13 en solitario |
 | Se quitó de la base | | Tragamonedas, dinero, objetivos secundarios, fotos, objetos malditos y posesión |
 
 Lo que se quitó no se borró. Sigue en el menú, en «Reglas: Completas (v1.8)», para comparar las dos versiones.
 
 ## La noche
 
-Una noche dura 10 minutos y siempre sigue los mismos tres pasos.
+Una noche dura 10 minutos (13 en solitario) y siempre sigue los mismos tres pasos.
 
 1. **Encontrar su cuarto.** El ánima vive en un solo cuarto. Ahí hace frío y se mueven cosas.
 2. **Reunir sus 3 evidencias.** Cada herramienta busca una, y cada ánima tiene tres. Las herramientas no mienten.
@@ -48,7 +48,7 @@ El ánima queda libre si al menos una persona sale viva con el nombre correcto.
 | Defensa | Romper la línea de vista y esconderse. El rosario ciega unos segundos y el copal corta el paso. |
 | Luz | La instalación aguanta pocos focos a la vez. Uno de más bota los fusibles. |
 | La casona | Asusta por su cuenta, y nada de lo que hace cuenta como evidencia. |
-| Alba | A los 10 minutos la salida se traba 90 segundos y el ánima caza. |
+| Alba | Al terminar la noche, la salida se traba 90 segundos y el ánima caza. |
 
 ## Las herramientas
 
@@ -56,15 +56,23 @@ Se juega en primera persona. Cada prueba tiene que verse u oírse sin adivinar: 
 
 | Herramienta | Cómo se ve su prueba | Cuándo sale | Tiempo medido, mediana y 80 % |
 | --- | --- | --- | --- |
-| Termómetro | El número baja de 0 °C | A menos de 2.5 m del punto frío de su cuarto, si el ánima lo ha usado hace poco. Se mide caminando | 16 s y 38 s |
+| Termómetro | El número baja de 0 °C | Solo en su cuarto, cuando ya se enfrió: hacia los 2 minutos y medio de la noche (mediana). Mide mientras se mantiene el clic, también caminando | Depende de cuánto lleve enfriándose |
 | EMF | Pitido fuerte y seguido, nivel 5 | A menos de 3 m de donde tocó algo en los últimos 20 s. Cada toque en su cuarto tiene 50 % de ser 5 | 12 s y 35 s |
-| Lámpara UV | Manos verdes en la puerta y pisadas en el piso | Siempre, en las puertas de los cuartos que usa, a menos de 5 m | menos de 1 s |
+| Lámpara UV | Mano verde en la puerta, o pisadas verdes que salen de la ceniza | Mano: 75 % cada vez que el ánima mueve una puerta (abre, cierra o azota); dura 30 s. Pisadas: siempre que pise ceniza; duran 60 s. Se ven a menos de 5 m | Primera mano: entre 1 y 1.5 minutos |
 | Grabadora | Una voz contesta | 50 % por pregunta, a oscuras, con dos personas o menos en el cuarto y el ánima a 6 m o menos | 11 s y 22 s |
-| Espejo | Vidrio empañado con una mano | Se deja en su cuarto. Un intento por cada 8 s que el ánima pase ahí: 33 %, 67 % y 100 % | 28 s y 50 s |
-| Medidor de gas | Foco rojo que se queda | Se deja en su cuarto. Basta con que el ánima pase 4 s ahí. Amarillo: pasó y no hay azufre | 25 s |
+| Espejo | El ánima aparece detrás de ti en el reflejo | Se lleva en la mano y se le da la espalda, a menos de 7 m. Se refleja 4 s de cada 9 a 15 | 23 s |
+| Medidor de gas | La aguja sube hasta el rojo, con cuatro pitidos graves, y se queda | En un cuarto con todas las puertas cerradas y el ánima adentro 15 s en total. Con una puerta abierta se vacía en 8 s. Sin azufre, la aguja no se mueve | 55 s si vas cerrando las puertas; 2 minutos si no las atiendes |
 | Cámara | Silueta clara en la tele de la base | Cuando el ánima se mueve frente a la cámara | 4 s y 19 s |
 
-Los tiempos salen de 126 noches simuladas por herramienta, con ánimas que sí tienen esa prueba y el jugador ya en el cuarto correcto. El simulador imita el uso de una persona, pero no es una persona. En el espejo y el medidor incluyen regresar a revisar cada 25 segundos.
+Los tiempos de lámpara, espejo y medidor salen de 60 noches simuladas por herramienta desde el inicio de la noche, con ánimas que sí tienen esa prueba y una persona ideal que ya está en el cuarto correcto. Los de EMF, grabadora y cámara son de la medición anterior, de 126 noches. El simulador no es una persona.
+
+**Qué se tomó de Phasmophobia:** la mano en la puerta es su evidencia ultravioleta; las pisadas en ceniza, las de su sal; la cámara hace el papel del proyector D.O.T.S. El espejo y el medidor de gas son propios: uno obliga a darle la espalda al ánima y el otro, a encerrarse o encerrarla.
+
+**Engaño, para después:** el ánima podría tirar los aparatos puestos. No fabricaría pruebas falsas.
+
+**Temperatura:** toda la casa empieza a 18 °C. Un cuarto por donde pasa el ánima se enfría hasta unos 7 °C y se recupera en un par de minutos. Su cuarto es el único que sigue bajando, y solo pasa de 0 °C si el ánima tiene esa prueba. Los cuartos de paso son pistas falsas honestas: el ánima sí estuvo ahí. En simulaciones, su cuarto es el más frío de la casa el 71 % de las veces al minuto y el 96 % a los tres minutos.
+
+**Huellas:** la mano sale en la puerta que el ánima movió, no en la que solo cruzó. Mueve alguna cerca de 1.4 veces por minuto, y se oye. A menos de 18 metros en línea recta, 8 de cada 10 rutas a la puerta miden 20 metros o menos, así que 30 segundos alcanzan si corres al oírla. La ceniza no es equipo: hay dos puños repartidos dentro de la casona.
 
 **Agarrar y moverse:** se agarra lo que está en la mira, con clic o E, desde 2.2 metros. Con C se camina agachado, que solo baja la vista: no esconde ni hace más silencioso. Los objetos al azar salen solo sobre muebles, a menos de un metro de donde cabe una persona.
 
@@ -148,14 +156,14 @@ Estas cifras vienen de bots, no de personas. Sirven para comparar versiones, no 
 
 | Investigadores | Campañas simuladas | Ganadas | Meta |
 | --- | --- | --- | --- |
-| 1 | 40 | 48 % | 30 a 50 % |
+| 1 | 44 | 43 % | 30 a 50 % |
 | 2 | 40 | 85 % | 40 a 60 % |
 | 3 | 40 | 100 % | 60 a 75 % |
 | 4 | 40 | 95 % | 60 a 75 % |
 
-Los bots conservan la libreta de una noche a la siguiente, igual que una persona. Estas campañas se midieron después de reparar las herramientas; las noches sueltas de arriba son anteriores. Con 2 o más investigadores la campaña les resulta fácil. Las metas son una propuesta y no conviene ajustar más hasta jugar con personas.
+Los bots conservan la libreta de una noche a la siguiente, igual que una persona. La fila de 1 investigador se midió con las herramientas y los números actuales. Las de 2 a 4 son de antes de rehacer las huellas, el espejo y el medidor de gas, y las noches sueltas de arriba son aún anteriores. Con 2 o más investigadores la campaña les resulta fácil. Las metas son una propuesta y no conviene ajustar más hasta jugar con personas.
 
-**En solitario** las cacerías empiezan a los 200 segundos en vez de 150, hay 110 segundos entre una y otra en vez de 75, y se empieza con 3 tés, 2 rosarios y 2 copales. Parte de la dificultad es de los bots: leen el dato de cada herramienta, no lo que se ve en pantalla.
+**En solitario** una persona hace el trabajo de todo el equipo. La noche dura 30 % más, las cacerías empiezan a los 260 segundos en vez de 150 y hay 140 segundos entre una y otra en vez de 75. En la casa hay 5 tés, 3 rosarios y 3 copales. Antes de este ajuste los bots ganaban 9 de 45 campañas. Los bots leen el dato de cada herramienta, no lo que se ve en pantalla.
 
 ## Para después
 

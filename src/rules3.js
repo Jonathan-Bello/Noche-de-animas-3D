@@ -126,7 +126,8 @@ gHallu = () => false;        // el doble también
 function gHuellas(w, g) {    // huellas descalzas que avanzan hacia alguien que está solo
   if (!can(g, 'hue') || g.hunt || w.t < (g.ready.hue || 0)) return false;
   const v = exposedInvs(w).find(i => i.f === g.f && isolated(w, i) && d2(i, g) < 14); if (!v) return false;
-  g.ready.hue = w.t + 60; const n = 6; for (let k = 1; k <= n; k++) { const p = { f: v.f, x: g.x + (v.x - g.x) * k / (n + 1), y: g.y + (v.y - g.y) * k / (n + 1) }; w.ashes.push({ f: p.f, x: p.x, y: p.y, until: w.t + 90, stepped: true, prints: true, printsUntil: w.t + 90, t: w.t }); }
+  g.ready.hue = w.t + 60; const n = 6; for (let k = 1; k <= n; k++) { const p = { f: v.f, x: g.x + (v.x - g.x) * k / (n + 1), y: g.y + (v.y - g.y) * k / (n + 1) }; w.ashes.push({ f: p.f, x: p.x, y: p.y, until: w.t + 90, stepped: true, prints: false, printsUntil: w.t + 90, t: w.t }); } // susto: no cuenta como evidencia
+ 
   w.haunt(v, 4); w.ev('huellas', { f: v.f, x: v.x, y: v.y, who: v.id }); return true;
 }
 

@@ -43,10 +43,10 @@ function vmPatch() { if (!renderer || VM.patchedFor === renderer) return; const 
 function vmSet(kind) {
   if (VM.g) { VM.pivot.remove(VM.g); NDAToolArt.dispose(VM.g); VM.g = null; } if (VM.screen) { VM.pivot.remove(VM.screen); VM.screen = null; }
   VM.kind = kind; if (!kind) return; const g = NDAToolArt.create(kind); if (!g) return; VM.g = g;
-  const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), k = (kind === 'espejo' ? 0.24 : 0.13) / Math.max(size.x, size.y, size.z, 0.01);
+  const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), k = (kind === 'espejo' ? 0.3 : 0.13) / Math.max(size.x, size.y, size.z, 0.01);
   g.scale.setScalar(k); g.position.copy(c).multiplyScalar(-k); VM.pivot.add(g); VM.size = size.clone().multiplyScalar(k);
   if (kind === 'cam') { if (!VM.rt) VM.rt = new THREE.WebGLRenderTarget(256, 192); VM.screen = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 0.06), new THREE.MeshBasicMaterial({ map: VM.rt.texture, color: 0xc8ffd0 })); VM.screen.position.set(-VM.size.x / 2 - 0.05, 0.015, 0.01); VM.screen.rotation.y = 0.35; VM.pivot.add(VM.screen); }
-  if (kind === 'espejo') { if (!VM.mirrorRT) VM.mirrorRT = new THREE.WebGLRenderTarget(192, 192); const glass = g.userData.tool.glass; if (glass) { glass.material = glass.material.clone(); glass.material.map = VM.mirrorRT.texture; g.userData.tool.materials.set('reflejo', glass.material); glass.material.needsUpdate = true; } }
+  if (kind === 'espejo') { if (!VM.mirrorRT) VM.mirrorRT = new THREE.WebGLRenderTarget(256, 256); const glass = g.userData.tool.glass; if (glass) { glass.material = glass.material.clone(); glass.material.map = VM.mirrorRT.texture; g.userData.tool.materials.set('reflejo', glass.material); glass.material.needsUpdate = true; } }
 }
 function vmUpdate(t) {
   vmPatch(); const me = uiMe(); const it = me && me.alive && me.hidden < 0 ? handItem(me) : null; const kind = it && NDAToolArt.kinds.includes(it.kind) ? it.kind : null;
@@ -62,7 +62,7 @@ function vmUpdate(t) {
 // el panel de abajo ya no dibuja la pantalla: solo dice qué es y qué hacer (la lectura está en el aparato)
 const _toolReadoutUx = toolReadout;
 toolReadout = function (me) { const it = handItem(me); if (it && me.alive && NDAToolArt.kinds.includes(it.kind) && VM.g && w.opt.role === 'inv') { const s = NDAToolArt.read(it.kind, it, w.t, { termo: me.termo, held: true }); const name = (NDAToolComponents.tools[it.kind] || {}).name || ITEMS[it.kind].n;
-  const tip = { cam: '', espejo: 'Mantén G para dejarlo', gases: 'Mantén G para dejarlo', emf: 'Pita solo, en cualquier ranura', termo: 'Camina y mira si baja', grab: 'Espacio: preguntar (a oscuras)', uv: 'También en la ceniza' }[it.kind] || '';
+  const tip = { cam: '', espejo: 'Dale la espalda al ánima', gases: 'G: dejarlo y cerrar', emf: 'Pita solo, en cualquier ranura', termo: 'Mantén el clic y camina', grab: 'Espacio: preguntar (a oscuras)', uv: 'Puertas movidas y ceniza' }[it.kind] || '';
   return `<div class="dev vmnote"><b>${name}</b><small>${s.message || s.label}${tip ? ' · ' + tip : ''}</small></div>`; } return _toolReadoutUx(me); };
 
 // ---------- colocar como en Phasmophobia: mantener G, sombra del objeto y aro del área de efecto ----------

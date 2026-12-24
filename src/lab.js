@@ -41,9 +41,9 @@ const LAB = [
   ['g_caceria', 'Cacería de prueba (15 s)', 'Focos rojos, latido y pasos del ánima. Aquí no mueres.', 'anima'],
   ['e_emf', 'Evidencia: EMF 5', 'Toma el EMF de este puesto: pita fuerte en 5 un rato.', 'evid', 'emf'],
   ['e_grab', 'Evidencia: grabadora', 'Toma la grabadora y pregunta (clic) a oscuras: contesta.', 'evid', 'grab'],
-  ['e_termo', 'Evidencia: bajo cero', 'Toma el termómetro y camina junto al letrero: baja de 0 °C.', 'evid', 'termo'],
-  ['e_espejo', 'Evidencia: mano en el espejo', 'Mira el espejo de este puesto de cerca.', 'evid', 'espejo'],
-  ['e_uv', 'Evidencia: ceniza con UV', 'Toma la UV y alumbra la puerta más cercana: manos y pisadas verdes.', 'evid', 'uv'],
+  ['e_termo', 'Evidencia: bajo cero', 'Toma el termómetro y mantén el clic junto al letrero: baja de 0 °C.', 'evid', 'termo'],
+  ['e_espejo', 'Evidencia: reflejo en el espejo', 'Toma el espejo: el ánima aparece detrás de ti por ratos.', 'evid', 'espejo'],
+  ['e_uv', 'Evidencia: huellas con UV', 'Toma la UV: hay una mano en la puerta más cercana y pisadas que salen de la ceniza.', 'evid', 'uv'],
   ['e_gases', 'Evidencia: azufre', 'El sensor de gases de este puesto se pone en rojo.', 'evid', 'gases'],
   ['frases', 'Tus frases grabadas', 'Te dice cuántas frases tuyas tiene la casa y de qué tipo (pregunta, llamado, grito…).', 'voz'],
 ];
@@ -95,15 +95,15 @@ function labFire(w, i, s) {
   else if (k === 'g_apagon') { labGhostAt(w, s, i); ok = _gApagon(w, g); }
   else if (k === 'g_manifest') { labGhostAt(w, s, i); ok = gManifest(w, g); }
   else if (k === 'g_huellas') { labGhostAt(w, s, i); const a = Math.random() * 6.28; Object.assign(g, { x: i.x + Math.cos(a) * 5, y: i.y + Math.sin(a) * 5 }); if (!walkableT(tileAt(g.f, g.x, g.y))) Object.assign(g, { x: s.x, y: s.y + 2 });
-    for (let n = 1; n <= 6; n++) { const p = { f: i.f, x: g.x + (i.x - g.x) * n / 7, y: g.y + (i.y - g.y) * n / 7 }; w.ashes.push({ f: p.f, x: p.x, y: p.y, until: w.t + 90, stepped: true, prints: true, printsUntil: w.t + 90, t: w.t }); }
+    for (let n = 1; n <= 6; n++) { const p = { f: i.f, x: g.x + (i.x - g.x) * n / 7, y: g.y + (i.y - g.y) * n / 7 }; w.ashes.push({ f: p.f, x: p.x, y: p.y, until: w.t + 90, stepped: true, prints: false, printsUntil: w.t + 90, t: w.t }); }
     w.ev('huellas', { f: i.f, x: i.x, y: i.y, who: i.id }); }
   else if (k === 'g_tecolote') w.ev('tecolote', { f: s.f, x: s.x + 6, y: s.y });
   else if (k === 'g_caceria') { labGhostAt(w, s, i); const p = { f: s.f, x: s.x + 5, y: s.y }; if (walkableT(tileAt(p.f, p.x, p.y))) Object.assign(g, p); g.hunt = { until: w.t + 15, t0: w.t, lab: true }; g.seenT = 0; w.labHold = w.t + 16; w.ev('hunt', {}); w.say('🧪 Cacería de prueba: 15 s. Aquí no mueres.', 'a'); }
   else if (k === 'e_emf') { w.emfSrc.push({ f: s.f, x: s.x + 0.6, y: s.y + 0.4, lvl: 5, until: w.t + 25 }); }
   else if (k === 'e_grab') { labGhostAt(w, s, i); w.labVoiceUntil = w.t + 25; const r = roomOf(i); if (r >= 0) w.lights[i.f][r] = 0; }
   else if (k === 'e_termo') { const r = roomAt(s.f, s.x, s.y); w.rastro[s.f][r] = 100; w.cold[s.f][r] = { f: s.f, x: s.x, y: s.y }; w.labColdUntil = w.t + 60; w.labColdRoom = [s.f, r]; }
-  else if (k === 'e_espejo') { const it = w.items.find(t => t.lab === 'e_espejo'); if (it) it.markUntil = Infinity; }
-  else if (k === 'e_uv') { const d = w.doors.filter(d => d.f === s.f).sort((a, b) => d2(a, s) - d2(b, s))[0]; if (d) d.printsUntil = w.t + 60; }
+  else if (k === 'e_espejo') { labGhostAt(w, s, i); w.labHold = w.t + 25; w.labReflUntil = w.t + 25; w.labRefl = i.id; g.reflejoNext = 0; }
+  else if (k === 'e_uv') { const d = w.doors.filter(d => d.f === s.f).sort((a, b) => d2(a, s) - d2(b, s))[0]; if (d) { d.printsUntil = w.t + 60; scatterAsh(w, s); Object.assign(w.ashes[w.ashes.length - 1], { stepped: true, prints: true, siguio: true, printsUntil: w.t + 60 }); const p = []; for (let n = 0; n < 8; n++) p.push(s.x + (d.x - s.x) * n / 8, s.y + (d.y - s.y) * n / 8); w.trails.push({ id: ++w.trailId, f: s.f, until: w.t + 60, glow: 0, p }); } }
   else if (k === 'e_gases') { const it = w.items.find(t => t.lab === 'e_gases'); if (it) { it.redUntil = Infinity; it.yellowUntil = 0; } }
   w.ev('lab', { id: k, who: i.id, ok, why: w.cas.retryWhy || '', f: s.f, x: s.x, y: s.y });
   if (w.bitacora) blog(w, 'casa', `🧪 ${i.name} probó «${L[1]}»: ${ok ? 'funcionó' : 'NO funcionó' + (w.cas.retryWhy ? ' (' + w.cas.retryWhy + ')' : '')}`, s);
@@ -122,5 +122,9 @@ step = function (w, dt, input) {
   w.cas.next = 1e9; w.opt.night = 1e9; w.invs.forEach(i => { if (i.alive) i.san = Math.max(i.san, 60); });
   const g = w.g; if (g.hunt && !g.hunt.lab) g.hunt = null; if (g.hunt && g.hunt.lab && w.t > g.hunt.until) { g.hunt = null; w.ev('huntEnd'); }
   if (w.t > (w.labHold || 0)) Object.assign(g, { f: 1, x: 29.5, y: 19.5, stunUntil: w.t + 1 }); // fuera de vista, sobre el patio
+  // siempre detrás de quien trae el espejo, sin pisar la escalera (cambiaría de piso)
+  if (w.t < (w.labReflUntil || 0)) { const i = w.invs[w.labRefl]; let p = null;
+    if (i) for (const d of [2.6, 2, 1.4, 0.9]) for (const o of [0, 0.3, -0.3]) { const a = i.face + Math.PI + o, q = { x: i.x + Math.cos(a) * d, y: i.y + Math.sin(a) * d }, t = tileAt(i.f, q.x, q.y); if (!p && walkableT(t) && t !== T.STAIR && los(i.f, i.x, i.y, q.x, q.y)) p = q; }
+    if (p) Object.assign(g, { f: i.f, x: p.x, y: p.y, face: i.face, hunt: null, state: 'libre', stunUntil: w.t + 1 }); }
   if (w.labColdUntil && w.t > w.labColdUntil) { const [f, r] = w.labColdRoom; w.rastro[f][r] = 0; w.labColdUntil = 0; }
 };

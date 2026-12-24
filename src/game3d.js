@@ -394,7 +394,7 @@ function updateScene(t, dt) {
     im.halo.visible=!(it.kind==='rosario'&&w.doors.some(d=>d.rosarioItem===it));im.halo.material.opacity = 0.2 + Math.sin(t * 3 + it.id) * 0.12;
     if (it.kind === 'emf') { const on = t < it.emfUntil; im.ind.visible = on; im.ind.material.color.setHex(it.emfLvl >= 5 ? 0xff2020 : it.emfLvl >= 4 ? 0xff9020 : 0x40ff60); }
     NDAToolArt.update(im.m,it,t,false,{hung:it.kind==='rosario'&&w.doors.some(d=>d.rosarioItem===it)});
-    if (it.kind === 'gases') { im.ind.visible = t < it.redUntil || t < (it.yellowUntil || 0); im.ind.material.color.setHex(t < it.redUntil ? 0xff2020 : 0xffb020); }
+    if (it.kind === 'gases') { im.ind.visible = !!it.gasRojo || t < it.redUntil || (it.gasAcc || 0) > 0; im.ind.material.color.setHex(it.gasRojo || t < it.redUntil ? 0xff2020 : 0xffb020); }
     if (it.kind === 'cam') { im.ind.visible = Math.sin(t * 2) > 0.6; im.ind.material.color.setHex(0xff2020); }
     if (it.kind === 'grab') im.ind.visible = false;
     if (it.kind === 'vela' && im.flame) im.flame.visible = it.lit;
@@ -434,7 +434,7 @@ function updateFx(t, vf) {
       else { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12, 1), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.8 })); s.position.y = 1.2; m.add(s); }
       scene.add(m); fxMeshes.set(key, m); }
     const age = t - f.t; m.visible = f.f === vf || vf === 1; m.position.set(f.x, f.f * FH, f.y);if(f.kind==='ruda'){const d=w.doors.find(d=>d.f===f.f&&Math.hypot(d.x-f.x,d.y-f.y)<.2);if(d){m.position.x=d.x+(d.o==='V'?.60:-d.tiles.length/2-.10);m.position.z=d.y+(d.o==='V'?-d.tiles.length/2-.10:.60);m.rotation.y=d.o==='V'?Math.PI/2:0;}}
-    if (f.ash && m.userData.disc) { if (f.ash.stepped) m.userData.disc.scale.set(1.5, 0.7, 1); m.userData.prints.visible = !!f.ash.prints && (w.t < (f.ash.glowUntil || 0) || viewKind() !== 'inv'); }
+    if (f.ash && m.userData.disc) { if (f.ash.stepped) m.userData.disc.scale.set(1.5, 0.7, 1); m.userData.prints.visible = !!f.ash.prints && viewKind() !== 'inv'; }
     m.children.forEach(c => { if (c.userData.v) { c.position.y = Math.max(0.05, 2.2 - age * c.userData.v); c.rotation.z += 0.05; } if (c.userData.a !== undefined) { c.position.set(Math.cos(age * 4 + c.userData.a) * 0.8, 0.8 + Math.sin(age * 3 + c.userData.a) * 0.3, Math.sin(age * 4 + c.userData.a) * 0.8); c.rotation.x += 0.1; } if (f.kind === 'llanto') { c.scale.setScalar(1 + age * 6); c.material.opacity = Math.max(0, 0.8 - age * 0.5); } });
   });
   for (const [k, m] of fxMeshes) if (!alive_.has(k)) { scene.remove(m);if(m.userData.inventory)NDAItemArt.dispose(m.userData.inventory,m);fxMeshes.delete(k); }
@@ -646,7 +646,7 @@ function primaryAction(i) {
 }
 const grabPrompt = (i, it) => { const free = i.slots.includes(null), lee = ['espejo', 'gases', 'emf'].includes(it.kind) && !(it.f === 0 && it.y >= 39) ? NDAToolArt.read(it.kind, it, w.t, {}) : null; // un aparato puesto dice su lectura al mirarlo
   return { k: 'E', txt: (free ? 'o clic: tomar ' : 'Ranuras llenas (G para dejar algo): ') + ITEMS[it.kind].n + (lee ? ` <b class="lee ${lee.tone}">${lee.label}</b>` : ''), btn: 'Tomar', item: it }; };
-const USE_VERB = { termo: 'Mide solo: camina', grab: 'Preguntar en voz alta', cam: 'Apuntar (suéltala con G)', foco: 'Cambiar el foco (Q en el apagador)', te: 'Tomar el té', rosario: 'Alzar el rosario', ruda: 'Colgar la ruda en la puerta', copal: 'Encender copal', vela: 'Dejar la veladora', ceniza: 'Regar la ceniza', cruz: 'Dejar la cruz', pan: 'Dejar el pan', limpia: 'Hacer la limpia', tarot: 'Sacar una carta', tablilla: 'Preguntar a la tablilla', espejoplata: 'Mirar en la plata', mano: 'Pedir un deseo', muneca: 'Clavar un alfiler', pentagrama: 'Prender una vela', radio: 'Preguntar por radio' };
+const USE_VERB = { termo: 'Mantener: medir la temperatura', grab: 'Preguntar en voz alta', cam: 'Apuntar (suéltala con G)', foco: 'Cambiar el foco (Q en el apagador)', te: 'Tomar el té', rosario: 'Alzar el rosario', ruda: 'Colgar la ruda en la puerta', copal: 'Encender copal', vela: 'Dejar la veladora', ceniza: 'Regar la ceniza', cruz: 'Dejar la cruz', pan: 'Dejar el pan', limpia: 'Hacer la limpia', tarot: 'Sacar una carta', tablilla: 'Preguntar a la tablilla', espejoplata: 'Mirar en la plata', mano: 'Pedir un deseo', muneca: 'Clavar un alfiler', pentagrama: 'Prender una vela', radio: 'Preguntar por radio' };
 const USE_BTN = { termo: 'Medir', grab: 'Preguntar', cam: 'Colocar' , foco: 'Foco', te: 'Beber', rosario: 'Alzar', ruda: 'Colgar', copal: 'Copal', vela: 'Dejar', ceniza: 'Regar', cruz: 'Dejar', pan: 'Dejar', limpia: 'Limpia', tarot: 'Carta', tablilla: 'Preguntar', espejoplata: 'Mirar', mano: 'Desear', muneca: 'Alfiler', pentagrama: 'Vela', radio: 'Radio' };
 function contextHint(i) {
   if (i.escaped) return 'En la camioneta: <kbd>Espacio</kbd> o toca la pantalla para ver a otro compañero';
@@ -715,7 +715,7 @@ function feedbackTick(dt) {
   fb.sanT += dt; if (fb.san === null) fb.san = me.san;
   if (fb.sanT >= 0.5) { const d = me.san - fb.san; if (me.alive && d <= -2.5) { floater(`−${Math.round(-d)} cordura`, 'bad'); $('#vignette').classList.remove('hurt'); void $('#vignette').offsetWidth; $('#vignette').classList.add('hurt'); } if (me.alive && d >= 2.5) floater(`+${Math.round(d)} cordura`, 'good'); fb.san = me.san; fb.sanT = 0; }
   // consejos por situación
-  if (w.t > 2) tip('start', `Toma las <b>herramientas del maletín</b> (${kb('E', 'Acción')}). Leen el <b>rastro</b> que deja el ánima donde pasa tiempo, y a veces fallan. Encuentra el cuarto frío y <b>provócala</b>: luz apagada, pocos en el cuarto y la grabadora en la mano.`);
+  if (w.t > 2) tip('start', `Toma las <b>herramientas del maletín</b> (${kb('E', 'Acción')}). Leen lo que el ánima deja al pasar. Encuentra el cuarto frío y <b>provócala</b>: luz apagada, pocos en el cuarto y la grabadora en la mano.`);
   const h = handItem(me); if (h && ITEMS[h.kind].tool) tip('tool_' + h.kind, `<b>${ITEMS[h.kind].n}</b>: ${TOOL_TIP[h.kind]}`);
   if (h && ITEMS[h.kind].cursed) tip('cursed', `<b>Objeto maldito.</b> ${ITEMS[h.kind].hint} Puede desatar una <b>cacería maldita</b>.`);
   if (w.team.home) tip('home', `Su cuarto es <b>${ROOMS[w.team.home.f][w.team.home.r].n}</b>. Deja ahí tus herramientas y vigila desde la puerta.`);
@@ -725,14 +725,14 @@ function feedbackTick(dt) {
   if (fb.tipQ.length && performance.now() > fb.tipUntil) { $('#tip').innerHTML = fb.tipQ.shift() + '<button id="tipok">Entendido</button>'; $('#tip').hidden = false; fb.tipUntil = performance.now() + 9000; $('#tipok').onclick = () => { $('#tip').hidden = true; fb.tipUntil = 0; }; }
   else if (fb.tipUntil && performance.now() > fb.tipUntil) { $('#tip').hidden = true; fb.tipUntil = 0; }
 }
-const TOOL_TIP = { termo: 'camina con él y mira el número. En su cuarto baja; si pasa de <b>0 °C hacia abajo</b>, es evidencia.', grab: '<b>pregúntale</b> (Usar) con la luz apagada, a lo más 2 en el cuarto y el ánima cerca. A veces responde; la estática no cuenta.', cam: 'suéltala con <b>G</b> apuntando al cuarto: queda en su tripié. Mira su tele en la base; solo ahí se ve la silueta del ánima.', emf: '<b>pita solo</b> donde el ánima tocó algo hace poco, aunque lo lleves guardado. El pitido fuerte y seguido es el <b>5</b>, y es evidencia.', uv: 'alumbra de cerca las <b>puertas de su cuarto</b>. Si tiene esta evidencia, aparecen <b>manos verdes</b> en la madera y <b>pisadas verdes</b> en el piso.', espejo: 'déjalo con <b>G</b> en su cuarto y regresa después. Si el vidrio está <b>empañado con una mano</b>, es evidencia.', gases: 'es una trampa: déjalo con <b>G</b> en su cuarto y regresa. <b>Verde</b>, todavía no pasa. <b>Amarillo</b>, pasó y no hay azufre. <b>Rojo</b>, es evidencia. El color se queda.', foco: 'junto al apagador de un cuarto con el foco fundido, pulsa Q.' };
+const TOOL_TIP = { termo: '<b>mantén el clic</b> y camina: mide mientras lo aprietas. La casa empieza a 18 °C y se enfría por donde pasa el ánima; el cuarto que <b>sigue bajando</b> es el suyo. Bajo <b>0 °C</b> es evidencia.', grab: '<b>pregúntale</b> (Usar) con la luz apagada, a lo más 2 en el cuarto y el ánima cerca. A veces responde; la estática no cuenta.', cam: 'suéltala con <b>G</b> apuntando al cuarto: queda en su tripié. Mira su tele en la base; solo ahí se ve la silueta del ánima.', emf: '<b>pita solo</b> donde el ánima tocó algo hace poco, aunque lo lleves guardado. El pitido fuerte y seguido es el <b>5</b>, y es evidencia.', uv: 'cuando oigas que <b>se mueve una puerta</b>, corre a alumbrarla: puede tener una <b>mano</b>. Para ver <b>pisadas</b>, riega <b>ceniza</b> donde pase y vuelve con la lámpara. La mano dura 30 segundos.', espejo: 'muestra lo que hay <b>detrás de ti</b>. Entra a su cuarto y <b>dale la espalda</b> al ánima. Si tiene esta evidencia, por ratos <b>aparece en el reflejo</b>.', gases: 'el azufre <b>se junta en un cuarto cerrado</b>. Déjalo con <b>G</b> en su cuarto y <b>cierra todas las puertas</b>. Si la aguja sube, el ánima está adentro y huele a azufre; si alguien abre, se escapa. En <b>rojo</b> es evidencia y ahí se queda.', foco: 'junto al apagador de un cuarto con el foco fundido, pulsa Q.' };
 // pantalla de cada herramienta: solo la ve quien la sostiene (sin avisos de «evidencia»)
 function toolReadout(me) {
   const it = handItem(me); if (!it || !me.alive) return '';
   const k=it.kind,now=w.t;
   if(NDAToolArt.kinds.includes(k)){
     const state=NDAToolArt.read(k,it,now,{termo:me.termo,held:true}),def=NDAToolComponents.tools[k];
-    const notes={termo:state.label,emf:state.label,grab:state.label,cam:'G: colocar · imagen en la base',espejo:'G: dejar en su cuarto',gases:state.label,uv:state.label};
+    const notes={termo:state.label,emf:state.label,grab:state.label,cam:'G: colocar · imagen en la base',espejo:state.label,gases:state.label,uv:state.label};
     return `<div class="dev tool-v17 ${k}"><div class="device-meta"><b>${def.name}</b><small>${notes[k]}</small></div><div class="instrument-panel">${NDAToolArt.panel(k,it,now,{termo:me.termo,held:true})}</div></div>`;
   }
   if(NDAItemArt.kinds.includes(k)){
@@ -868,7 +868,8 @@ addEventListener('keyup', e => { let k = e.key.toLowerCase(); k = KEYMAP[k] || k
 addEventListener('blur', () => keys.clear());
 addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.has = true; if (running && !$('#game').hidden && $('#modal').hidden && !journalOpen && !uiMenuOpen()) { const locked = document.pointerLockElement === (renderer && renderer.domElement); if (!locked && !matchMedia('(pointer: coarse)').matches) return; const k = locked ? 0.0026 : 0.004; yaw += (e.movementX || 0) * k; pitch = clamp(pitch - (e.movementY || 0) * k * 0.7, PITCH_MIN, PITCH_MAX); } });
 addEventListener('wheel', e => { if (running && w && w.opt.role === 'inv') pressed.add(e.deltaY > 0 ? 'wheeldown' : 'wheelup'); }, { passive: true });
-function canvasDown(e) { if (!running || !w || journalOpen || !$('#modal').hidden) return; if (w.opt.role === 'inv' && w.invs[ME] && w.invs[ME].escaped) { specIdx++; return; } if (e.pointerType !== 'touch' && !matchMedia('(pointer: coarse)').matches && document.pointerLockElement !== renderer.domElement) { try { const r = renderer.domElement.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) {} } if (e.button === 0) { const me = w.invs[ME]; pressed.add(w.opt.role === 'inv' && grabAim && grabAim.ok && me && me.slots.includes(null) ? 'e' : ' '); } if (e.button === 2 && w.opt.role === 'inv') { throwing = true; throwHold = 0; } }
+let useHeld = false; addEventListener('mouseup', e => { if (e.button === 0) useHeld = false; }); addEventListener('blur', () => { useHeld = false; });
+function canvasDown(e) { if (!running || !w || journalOpen || !$('#modal').hidden) return; if (w.opt.role === 'inv' && w.invs[ME] && w.invs[ME].escaped) { specIdx++; return; } if (e.pointerType !== 'touch' && !matchMedia('(pointer: coarse)').matches && document.pointerLockElement !== renderer.domElement) { try { const r = renderer.domElement.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) {} } if (e.button === 0) { const me = w.invs[ME], toma = w.opt.role === 'inv' && grabAim && grabAim.ok && me && me.slots.includes(null); pressed.add(toma ? 'e' : ' '); useHeld = !toma; } if (e.button === 2 && w.opt.role === 'inv') { throwing = true; throwHold = 0; } }
 function canvasUp(e) { if (e.button === 2 && throwing) { throwing = false; pressed.add('throw'); } }
 
 // ---------- Bucle ----------
@@ -885,7 +886,7 @@ function frame(ts) {
   if (vk === 'all') { mx = 0; my = 0; }
   if (throwing) throwHold += dt;
   const face = yaw;
-  const input = w.opt.role === 'bots' ? null : { mx, my, sprint: keys.has('shift'), press: new Set(pressed), face, throwPower: 2 + Math.min(1, throwHold / 1.0) * 6, place: uiTakePlace(), crouch: crouching, grab: grabAim && grabAim.ok ? grabAim.it.id : undefined };
+  const input = w.opt.role === 'bots' ? null : { mx, my, sprint: keys.has('shift'), press: new Set(pressed), face, throwPower: 2 + Math.min(1, throwHold / 1.0) * 6, place: uiTakePlace(), crouch: crouching, use: useHeld || keys.has(' '), grab: grabAim && grabAim.ok ? grabAim.it.id : undefined };
   if (input && input.press.has('e') && NET.mode === 'guest') NET.grabAcc = input.grab;
   if (w.opt.role === 'ghost') w.g.face = face;
   if (input && input.press.has('throw')) throwHold = 0;
@@ -1047,7 +1048,7 @@ function menu() {
     ${extras ? `<label class="chk"><input type="checkbox" id="cursedOn" ${menuOpt.cursed !== 'none' ? 'checked' : ''}> Objetos malditos <small>(experimental)</small></label>${menuOpt.cursed !== 'none' ? seg('cursed', [['random', 'Uno al azar'], ...CURSED.map(k => [k, ITEMS[k].n])], menuOpt.cursed) : ''}` : ''}
     ${menuOpt.role === 'inv' ? `<label>Cámara</label>${seg('cam', [['fp', 'Primera persona'], ['hombro', 'Sobre el hombro']], menuOpt.cam)}` : ''}
     ${menuOpt.role === 'inv' ? `<label>Tu voz</label><div class="seg"><button id="vozBtn" class="${VOICE.on ? 'on' : ''}">${VOICE.on ? '🎙 La casona te escucha' : '🎙 Prestarle tu voz a la casona'}</button></div><p class="small">Repite frases tuyas, deformadas, durante la noche. Jugando solo no salen de tu navegador; en línea las oyen los de tu sala.</p>` : ''}
-    <label>Investigadores ${menuOpt.role === 'inv' ? '(tú incluido)' : ''}</label>${seg('nInv', [[1, '1 · Duelo'], [2, '2'], [3, '3'], [4, '4']], menuOpt.nInv)}
+    <label>Investigadores ${menuOpt.role === 'inv' ? '(tú incluido)' : ''}</label>${seg('nInv', [[1, '1 · Duelo'], [2, '2'], [3, '3'], [4, '4']], menuOpt.nInv)}${menuOpt.nInv === 1 && (camp || menuOpt.reglas !== 'completas') ? '<p class="small">Sin equipo, la noche dura 30 % más, las cacerías tardan en llegar y hay más té, rosario y copal en la casa.</p>' : ''}
     ${camp ? '' : `<label>Ánima ${menuOpt.role === 'inv' ? '(al azar es un misterio)' : ''}</label>${seg('ghost', [['random', 'Al azar'], ...GHOSTS.map(G => [G.id, G.n.replace('El Guardián del Entierro', 'Guardián').replace('Espíritu ', '')])], menuOpt.ghost)}
     <label>Duración de la noche</label>${seg('night', [[480, '8 min'], [600, '10 min'], [720, '12 min']], menuOpt.night)}
     <label>Equipo en la casa</label>${seg('equip', [['escaso', 'Escaso'], ['normal', 'Normal'], ['abundante', 'Abundante']], menuOpt.equip)}`}
