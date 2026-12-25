@@ -87,7 +87,7 @@ function musicPlay(on) { ambience(on); return; try { if (!music) { music = new A
 const keys = new Set(), pressed = new Set();
 let mouse = { x: 0, y: 0, has: false }, throwHold = 0, throwing = false;
 const joy = { x: 0, y: 0 };
-let menuOpt = { role: 'inv', nInv: 3, ghost: 'random', night: 600, equip: 'normal', diff: 'normal', cursed: 'none', char: 'ines', tips: 'si', cam: 'fp', libreta: 'manual', modo: 'campana', reglas: 'esencial' };
+let menuOpt = { role: 'inv', nInv: 3, ghost: 'random', night: 600, equip: 'normal', diff: 'normal', cursed: 'none', char: 'ines', tips: 'si', cam: 'fp', fx: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'suave' : 'todos', libreta: 'manual', modo: 'campana', reglas: 'esencial' };
 
 // Escultura vectorial: todo mate y de caras planas, sin la textura de grano (GDD §9.3)
 function LambertFlat(o) { o = Object.assign({}, o || {}); if (o.map && o.map === paper) delete o.map; return new THREE.MeshStandardMaterial(Object.assign({ flatShading: true, roughness: 0.95, metalness: 0 }, o)); }
@@ -873,6 +873,7 @@ function canvasDown(e) { if (!running || !w || journalOpen || !$('#modal').hidde
 function canvasUp(e) { if (e.button === 2 && throwing) { throwing = false; pressed.add('throw'); } }
 
 // ---------- Bucle ----------
+let renderView = () => renderer.render(scene, camera);
 let last = 0, hudT = 0;
 function frame(ts) {
   if (!running) return; requestAnimationFrame(frame);
@@ -912,7 +913,7 @@ function frame(ts) {
   // con el reloj de la partida, no el de la página: con el otro, huellas, marcas y agujas «vencían» antes de dibujarse
   updateScene(w.t, dt); updateCamera(dt);
   if (shakeAmt > 0) { camera.position.x += (Math.random() - 0.5) * shakeAmt * 0.3; camera.position.y += (Math.random() - 0.5) * shakeAmt * 0.3; shakeAmt = Math.max(0, shakeAmt - dt * 1.5); }
-  renderer.render(scene, camera);
+  renderView();
   hudT -= dt; if (hudT <= 0) { hudT = 0.12; hud(); }
   $('#throwbar').hidden = !throwing; if (throwing) $('#throwbar i').style.width = Math.min(100, throwHold * 100) + '%';
   if (w.over) { running = false; showEnd(); }
@@ -1055,6 +1056,7 @@ function menu() {
     ${menuOpt.role !== 'bots' ? `<label>Libreta</label>${seg('libreta', [['manual', 'Tú la llenas'], ['auto', 'Los bots anotan lo que ven']], menuOpt.libreta)}` : ''}
     <label>Dificultad</label>${seg('diff', [['facil', 'Fácil'], ['normal', 'Normal'], ['pesadilla', 'Pesadilla']], menuOpt.diff)}
     <label>Calidad gráfica</label>${seg('quality', [['auto','Automática'], ['low','Ligera'], ['balanced','Equilibrada'], ['high','Alta']], NDAVisualQuality.preference)}
+    <label>Efectos de pantalla</label>${seg('fx', [['todos', 'Completos'], ['suave', 'Suaves: sin sacudidas ni destellos']], menuOpt.fx)}
     <label>Consejos en pantalla</label>${seg('tips', [['si', 'Sí'], ['no', 'No'], ['reset', 'Volver a mostrarlos']], menuOpt.tips)}`;
   $('#opts').querySelectorAll('.seg[data-name] button').forEach(b => b.onclick = () => { const n = b.parentElement.dataset.name;if(n==='quality'){NDAVisualQuality.select(b.dataset.v);NDAVisualQuality.apply(renderer,flash);menu();return;} menuOpt[n] = ['nInv', 'night'].includes(n) ? +b.dataset.v : b.dataset.v; if (n === 'tips' && b.dataset.v === 'reset') { fb.tips.clear(); try { localStorage.removeItem('nda_tips'); } catch (e) {} menuOpt.tips = 'si'; } menu(); });
   $('#catalog').innerHTML = `<table><thead><tr><th>Ánima</th><th>Visión cerca / lejos · oído</th><th>Velocidad · caza → tope</th><th>Caza cuando</th><th>Pasiva</th><th>Habilidad</th><th>Sello</th><th>Espanto</th></tr></thead><tbody>` +

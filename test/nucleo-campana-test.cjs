@@ -2,9 +2,9 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert');
 const read=p=>fs.readFileSync(path.join(__dirname,'../src',p),'utf8');
 let seed=37;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-const rules=['rules3.js','rules4.js','decor-runtime.js','layout-rules.js','decor-rules.js','rules5.js','campaign-rules.js','ux-rules.js','nucleo-rules.js','lab.js','agarre-rules.js','pruebas-rules.js'];
+const rules=['rules3.js','rules4.js','decor-runtime.js','layout-rules.js','decor-rules.js','rules5.js','campaign-rules.js','ux-rules.js','nucleo-rules.js','lab.js','agarre-rules.js','pruebas-rules.js','ruptura-rules.js'];
 const source='const NDALayout='+read('layout-v11.json')+';\n'+read('stair-layout.js')+'\n'+read('placement-layout.js')+'\n'+read('logic2.js').replace('/*LAYOUT_RUNTIME*/',read('layout-runtime.js'))+'\n'+rules.map(read).join('\n');
-const a=new Function('module',source+';return {los,GHOSTS,puertasDe,HOME_CHOICES,ghostEvent,trailTick,newItem,dropItem,interact,standDist,d2,walkableT,tileAt,ROOM_CENTER,newWorld,step,campResult,CAMP_INITIAL,CAMP_PRIZE,campComplement,campRoomOpen,CFG,roomAt,LAYOUT_ROOMS,SURFACES};')({exports:{}});
+const a=new Function('module',source+';return {los,GHOSTS,puertasDe,HOME_CHOICES,ghostEvent,trailTick,newItem,dropItem,interact,standDist,d2,walkableT,tileAt,ROOM_CENTER,newWorld,step,campResult,CAMP_INITIAL,CAMP_PRIZE,campComplement,campRoomOpen,ruptMax,collides,roomOf,CFG,roomAt,LAYOUT_ROOMS,SURFACES};')({exports:{}});
 const world=o=>a.newWorld({role:'bots',nInv:2,ghost:'pena',night:600,diff:'normal',equip:'normal',...o});
 const camp=open=>({ghost:'pena',open,last:null,prev:null});
 const count=(w,k)=>w.items.filter(i=>i.kind===k).length;
@@ -67,4 +67,14 @@ for(const[ev,espalda]of[[true,true],[true,false],[false,true]]){const def=a.GHOS
  lejos.holder=null;i.slots.fill(null);Object.assign(lejos,{x:i.x+5,y:i.y});i.grabId=lejos.id;a.interact(w,i);assert(!lejos.holder,'no se agarra desde lejos');}
 // todo lo que la casa reparte se alcanza de pie desde el piso
 for(let k=0;k<30;k++){const w=world({nInv:1+k%4,reglas:k%2?'completas':'esencial'});for(const it of w.items)if(!it.holder&&!(it.f===0&&it.y>=39))assert(a.standDist(it.f,it.x,it.y)<=1.05,'fuera de alcance: '+it.kind);}
+// ---------- la casona se rompe: siempre de regreso a un lugar válido, sin cacería, sin pistas y sin castigar ----------
+{let hubo=new Set(),noches=0;for(let n=0;n<10;n++){const open=n%2?[...a.CAMP_INITIAL,'B02','B03','B04']:a.CAMP_INITIAL.slice(),w=a.newWorld({role:'inv',nInv:1,ghost:a.GHOSTS[n].id,night:600,diff:'normal',equip:'normal',reglas:'esencial',camp:camp(open)}),i=w.invs[0],c=w.cold[w.g.home.f][w.g.home.r];Object.assign(i,{f:w.g.home.f,x:c.x,y:c.y});w.ruptS.next=5;w.ruptS.n=-3;let ang=0,ev=0,usadas=[];
+ for(let k=0;k<7000&&!w.over;k++){const obs0=JSON.stringify(Object.keys(w.obs)),r0=i.rupt;i.san=100;w.g.huntReady=n%3?1e9:0;w.g.state='descanso';w.g.restUntil=1e9;if(k%40===0)ang=Math.random()*6.28;if(w.ruptS.next>w.t+15)w.ruptS.next=w.t+15;
+  a.step(w,.1,{mx:Math.cos(ang),my:Math.sin(ang),face:ang,press:new Set()});
+  if(i.rupt&&i.rupt!==r0){hubo.add(i.rupt.k);usadas.push(i.rupt.k);ev++;}
+  if(i.rupt){assert(!w.g.hunt,'no caza mientras se rompe');assert(i.alive);}
+  if(r0&&!i.rupt){assert(a.walkableT(a.tileAt(i.f,i.x,i.y)),'fuera de lugar tras '+r0.k);assert(!a.collides(w,i,i.x,i.y),'atorado tras '+r0.k);if(r0.k==='pared')assert(a.campRoomOpen(w.camp.open,i.f,a.roomOf(i)),'cuarto tapiado');assert(!(i.stunUntil>w.t));}}
+ assert.equal(new Set(usadas).size,usadas.length,'no se repite en la noche');noches++;}
+ console.log('Rupturas vistas:',[...hubo].join(', '));assert.equal(hubo.size,5,'faltó alguna ruptura');}
+{const w=world({camp:camp(a.CAMP_INITIAL.slice())});w.ruptS.next=0;for(let k=0;k<300;k++)a.step(w,.1,{mx:0,my:0,press:new Set()});assert(!w.stats.rupt,'los bots no rompen la casa');}
 console.log('Reglas esenciales, premios por cuarto, llaves, derrota y planta alta cerrada: correctos.');
