@@ -10,27 +10,9 @@ const _buildHouse4 = buildHouse;
 buildHouse = function () {
   _buildHouse4();
   const B = {}, bb = k => (B[k] = B[k] || new BoxBatch()), grid = grids[0], out = new THREE.Group(); scene.add(out);
-  // suelo y calle más allá del mapa
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), LambertFlat({ color: 0x12170f })); ground.rotation.x = -Math.PI / 2; ground.position.set(30, -0.03, 40); out.add(ground);
-  const street = new THREE.Mesh(new THREE.PlaneGeometry(220, 5), LambertFlat({ color: 0x2b2826, map: paper })); street.rotation.x = -Math.PI / 2; street.position.set(30, -0.01, 60.5); out.add(street);
-  // The v11 registry owns the facade, openings, shrubs, fence and roof.
-  const farol=new THREE.PointLight(0xffb860,6,11,1);farol.position.set(30,2.6,41.3);scene.add(farol);
-  const work=new THREE.PointLight(0xdfe6ff,9,13,1);work.position.set(13.4,3.1,53.2);scene.add(work);
+  // suelo, camino, jardín, camioneta y cielo: exterior3d.js. Las luces de afuera las reparte luz3d.js.
+  NDAExterior.build(out); NDAEnseres.tapetes(floorGroups); NDAEnseres.planta(out);
   irLight=new THREE.PointLight(0xffffff,0,9,1);scene.add(irLight);
-  // la camioneta de los investigadores
-  { const g = new THREE.Group(); g.position.set(NDALayout.exterior.van.position[0], 0, NDALayout.exterior.van.position[1]); out.add(g); const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
-    const cream = lamB(0xd9cfb4), wine = lamB(COL.wine), dark = LambertFlat({ color: 0x0b0d14, emissive: 0x04050a }), tire = lamB(0x141212);
-    add(new THREE.BoxGeometry(4.4, 1.9, 2.3), cream, -0.3, 1.35, 0); add(new THREE.BoxGeometry(4.42, 0.28, 2.32), wine, -0.3, 0.75, 0);
-    add(new THREE.BoxGeometry(1.1, 1.05, 2.2), cream, 2.45, 0.95, 0); add(new THREE.BoxGeometry(0.06, 0.7, 1.9), dark, 2.0, 1.95, 0);
-    [-1.155, 1.155].forEach(z => { add(new THREE.BoxGeometry(2.6, 0.6, 0.03), dark, -0.6, 1.85, z); add(new THREE.BoxGeometry(0.9, 0.6, 0.03), dark, 1.3, 1.85, z); });
-    [[-1.6, -1.1], [-1.6, 1.1], [1.9, -1.1], [1.9, 1.1]].forEach(([x, z]) => { const t = add(new THREE.CylinderGeometry(0.4, 0.4, 0.28, 12), tire, x, 0.4, z); t.rotation.x = Math.PI / 2; });
-    [-0.7, 0.7].forEach(z => add(new THREE.BoxGeometry(0.06, 0.16, 0.3), LambertFlat({ color: 0xffeeb0, emissive: 0xffd070 }), 3.02, 0.95, z));
-    // puertas traseras abiertas y luz adentro
-    [-1, 1].forEach(sd => { const piv = new THREE.Group(); piv.position.set(-2.5, 0, sd * 1.15); g.add(piv); const d = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.8, 1.12), cream); d.position.set(0, 1.35, -sd * 0.56); piv.add(d); piv.rotation.y = sd * 1.9; });
-    add(new THREE.PlaneGeometry(2.1, 1.7), LambertFlat({ color: 0x3a2a14, emissive: 0x2a1a08, side: THREE.DoubleSide }), -2.49, 1.35, 0).rotation.y = Math.PI / 2;
-    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const x = cv.getContext('2d'); x.fillStyle = '#d9cfb4'; x.fillRect(0, 0, 512, 96); x.fillStyle = '#5a0f1e'; x.font = 'bold 40px serif'; x.fillText('ÁNIMAS · INVESTIGACIÓN', 12, 46); x.font = '26px serif'; x.fillText('paranormal  ·  día y noche', 70, 84);
-    [-1.16, 1.16].forEach(z => { const p = add(new THREE.PlaneGeometry(2.8, 0.52), new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(cv) }), -0.6, 1.2, z * 1.002); p.rotation.y = z < 0 ? Math.PI : 0; });
-    const inner = new THREE.PointLight(0xffc070, 2.5, 5, 1); inner.position.set(-2.9, 1.6, 0); g.add(inner); }
   // la ciudad colonial de fondo (no se puede ir)
   { const rnd = seeded(1977), C = {}, cb = k => (C[k] = C[k] || new BoxBatch()), cols = [0xb07a3a, 0x9a3f2c, 0x2f4f7a, 0x9a2f5e, 0xc0963a, 0xb8aea0, 0x4f7a5a];
     const block = (x0, x1, z, dir) => { let x = x0; while (x < x1) { const wd = Math.min(3 + rnd() * 4, x1 - x), h = 3.2 + rnd() * 3.5, d = 6, c = Math.floor(rnd() * cols.length); cb('c' + c).add(x + wd / 2, h / 2, z + dir * d / 2, Math.max(.01, wd - 0.1), h, d);
@@ -45,16 +27,15 @@ buildHouse = function () {
     cb('winL').add(ch.x, 6, ch.z - 1.02, 1.6, 2.4, 0.06);
     // faroles de la calle
     for (let x = -20; x < 82; x += 9) { cb('iron').add(x, 1.8, 59.2, 0.1, 3.6, 0.1); cb('winL').add(x, 3.6, 59.2, 0.35, 0.4, 0.35); }
-    const cm = { roof: lamB(0x5a2a1e), win: LambertFlat({ color: 0x0b0c12 }), winL: LambertFlat({ color: 0xffc070, emissive: 0xc07820 }), iron: lamB(0x161414) }; cols.forEach((c, k) => cm['c' + k] = lamB(c));
-    Object.entries(C).forEach(([k, b]) => out.add(b.mesh(cm[k])));
+    const viejo = (c, kind, f) => NDASurf.mat(new THREE.Color(c).multiplyScalar(f), kind), cm = { roof: viejo(0x5a2a1e, 2, .5), win: LambertFlat({ color: 0x050608 }), winL: LambertFlat({ color: 0xffc070, emissive: 0xa86018 }), iron: viejo(0x302c31, 9, 1) }; cols.forEach((c, k) => cm['c' + k] = viejo(c, 19, .42)); const clase = { roof: 2, iron: 9, win: 0, winL: 0 };
+    Object.entries(C).forEach(([k, b]) => { const m = b.mesh(cm[k]); NDASurf.tag(m.geometry, k in clase ? clase[k] : 19); out.add(m); });
     const dome = new THREE.Mesh(new THREE.SphereGeometry(3, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), lamB(0xc0963a)); dome.position.set(ch.x, 10.5, ch.z + 9); out.add(dome);
     [[ch.x - 3.6, 18.6], [ch.x + 3.6, 18.6], [ch.x, 13.8]].forEach(([x, y], k) => { const cr = new THREE.Group(); cr.position.set(x, y, k === 2 ? ch.z + 9 : ch.z); const a = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.1, 0.12), lamB(0x161414)), b = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.12, 0.12), lamB(0x161414)); b.position.y = 0.2; cr.add(a, b); out.add(cr); });
-    const moon = new THREE.Mesh(new THREE.CircleGeometry(2.2, 24), new THREE.MeshBasicMaterial({ color: 0xf3e6cf, fog: false })); moon.position.set(64, 22, 96); moon.lookAt(30, 2, 45); out.add(moon); }
+  }
   // la mesa de las teles: una tele vieja por cámara, con su imagen de visión nocturna
   baseTVs = BASE_TVS.map(p => {
     const g = new THREE.Group(); g.position.set(p.x, 0.82, p.y); out.add(g);
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.7, 0.62), lamB(0x4a3424)); body.position.y = 0.35; body.castShadow = true; g.add(body);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.48, 0.3), lamB(0x2a2420)); back.position.set(0, 0.35, -0.42); g.add(back);
+    const L = new NDASurf.Lote(false), R = new NDASurf.Lote(true), q = NDAEnseres.tele(L, R, 0.86, 0.68, 0.70, [0x6a4428, 0x4c4a3a, 0x5a2a22][p.k % 3]); g.add(L.mesh(), R.mesh());
     const rt = new THREE.WebGLRenderTarget(160, 120);
     const mat = new THREE.ShaderMaterial({ uniforms: { tex: { value: rt.texture }, t: { value: 0 }, sig: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `uniform sampler2D tex; uniform float t, sig; varying vec2 vUv; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -62,11 +43,9 @@ buildHouse = function () {
           if (sig < 0.5) c = vec3(n * 0.75);
           else { uv.x += (h(vec2(floor(uv.y * 40.0), floor(t * 10.0))) - 0.5) * 0.006; float l = dot(texture2D(tex, uv).rgb, vec3(0.3, 0.59, 0.11)); l = pow(clamp(l * 3.4, 0.0, 1.0), 0.75); c = vec3(0.3, 1.0, 0.4) * l + n * 0.1; }
           c *= 0.86 + 0.14 * sin(vUv.y * 300.0); float v = length(vUv - 0.5); c *= 1.0 - v * v * 1.5; gl_FragColor = vec4(c, 1.0); }` });
-    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.47), mat); scr.position.set(0, 0.37, 0.315); g.add(scr);
-    [0.34, 0.34].forEach((x, k) => { const kn = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 8), lamB(0x161414)); kn.rotation.x = Math.PI / 2; kn.position.set(x, 0.5 - k * 0.14, 0.32); g.add(kn); });
-    [-1, 1].forEach(sd => { const a = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.6, 4), lamB(0x9a9a9a)); a.position.set(sd * 0.12, 0.95, -0.05); a.rotation.z = -sd * 0.5; g.add(a); });
+    const scr = new THREE.Mesh(NDAEnseres.vidrio(q.w, q.h, 0.03), mat); scr.position.set(q.x, q.y, q.z); g.add(scr);
     const cv = document.createElement('canvas'); cv.width = 128; cv.height = 32; const x = cv.getContext('2d'); x.fillStyle = '#e8dcb8'; x.fillRect(0, 0, 128, 32); x.fillStyle = '#5a0f1e'; x.font = 'bold 22px monospace'; x.fillText('CÁM ' + (p.k + 1), 14, 24);
-    const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.075), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) })); tag.position.set(-0.2, 0.06, 0.315); g.add(tag);
+    const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.075), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) })); tag.position.set(-0.22, 0.055, 0.30); g.add(tag);
     return { g, rt, mat, k: p.k };
   });
   camRig = new THREE.PerspectiveCamera(72, 4 / 3, 0.1, 26);
@@ -79,15 +58,11 @@ buildHouse = function () {
 };
 
 // ---------- aparatos repartidos por la casona: teles, radios y teléfonos viejos ----------
+// de espaldas al muro más cercano: la pantalla da al cuarto
+function aparatoGiro(d) { let b = 0, bd = -1; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; let n = 0; while (n < 7 && tileAt(d.f, d.x + Math.sin(a) * n, d.y + Math.cos(a) * n) !== T.WALL) n += 0.25; if (n > bd) { bd = n; b = a; } } return b; }
 function buildDevices() {
   devMeshes = (w.devices || []).map((d, k) => {
-    const g = new THREE.Group(); g.position.set(d.x, d.f * FH + (d.h || 0), d.y); g.rotation.y = (k * 1.7) % 6.28; scene.add(g); let scr = null;
-    if (d.kind === 'tv') { const b = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.56, 0.5), lamB(0x3a2a1a)); b.position.y = 0.28; g.add(b); scr = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.4), new THREE.MeshBasicMaterial({ color: 0x0a0a0a })); scr.position.set(0, 0.3, 0.255); g.add(scr);
-      [-1, 1].forEach(sd => { const a = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.5, 4), lamB(0x9a9a9a)); a.position.set(sd * 0.1, 0.75, 0); a.rotation.z = -sd * 0.5; g.add(a); }); }
-    else if (d.kind === 'radio') { const b = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.32, 0.22), lamB(0x6a4428)); b.position.y = 0.16; g.add(b); const sp = new THREE.Mesh(new THREE.CircleGeometry(0.1, 14), lamB(0x2a1a10)); sp.position.set(-0.1, 0.17, 0.115); g.add(sp);
-      const dial = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.06), LambertFlat({ color: 0xe8c070, emissive: 0x302008 })); dial.position.set(0.12, 0.2, 0.115); g.add(dial); scr = dial; }
-    else { const b = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.12, 0.22), lamB(0x161414)); b.position.y = 0.06; g.add(b); const dl = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 12), lamB(0xb8aea0)); dl.position.set(0, 0.13, 0.03); g.add(dl);
-      const hs = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.06), lamB(0x161414)); hs.position.set(0, 0.17, -0.06); g.add(hs); scr = hs; }
+    const { g, scr } = NDAEnseres.aparato(d.kind); g.position.set(d.x, d.f * FH + (d.h || 0), d.y); g.rotation.y = aparatoGiro(d); scene.add(g);
     return { d, g, scr, k };
   });
 }

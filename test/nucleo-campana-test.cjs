@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert');
 const read=p=>fs.readFileSync(path.join(__dirname,'../src',p),'utf8');
 let seed=37;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-const rules=['rules3.js','rules4.js','decor-runtime.js','layout-rules.js','decor-rules.js','rules5.js','campaign-rules.js','ux-rules.js','nucleo-rules.js','lab.js','agarre-rules.js','pruebas-rules.js','ruptura-rules.js'];
+const rules=['rules3.js','rules4.js','decor-runtime.js','layout-rules.js','decor-rules.js','rules5.js','campaign-rules.js','ux-rules.js','nucleo-rules.js','lab.js','agarre-rules.js','pruebas-rules.js','ruptura-rules.js','velas-rules.js'];
 const source='const NDALayout='+read('layout-v11.json')+';\n'+read('stair-layout.js')+'\n'+read('placement-layout.js')+'\n'+read('logic2.js').replace('/*LAYOUT_RUNTIME*/',read('layout-runtime.js'))+'\n'+rules.map(read).join('\n');
 const a=new Function('module',source+';return {los,GHOSTS,puertasDe,HOME_CHOICES,ghostEvent,trailTick,newItem,dropItem,interact,standDist,d2,walkableT,tileAt,ROOM_CENTER,newWorld,step,campResult,CAMP_INITIAL,CAMP_PRIZE,campComplement,campRoomOpen,ruptMax,ruptEmpuja,ruptEnd,FL,W,collides,roomOf,CFG,roomAt,LAYOUT_ROOMS,SURFACES};')({exports:{}});
 const world=o=>a.newWorld({role:'bots',nInv:2,ghost:'pena',night:600,diff:'normal',equip:'normal',...o});

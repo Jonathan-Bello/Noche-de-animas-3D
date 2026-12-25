@@ -1693,13 +1693,13 @@
           "id": "lente",
           "shape": "cylinder",
           "size": [
-            0.053,
-            0.053,
+            0.056,
+            0.056,
             0.012,
             8
           ],
           "position": [
-            0.255,
+            0.262,
             0,
             0
           ],
@@ -1708,7 +1708,7 @@
             0,
             1.5707963267948966
           ],
-          "color": "#315c5b",
+          "color": "#274c58",
           "group": "body"
         },
         {
@@ -2028,6 +2028,414 @@
           ],
           "color": "#232b30",
           "group": "folded"
+        },
+        {
+          "id": "visor_tubo",
+          "shape": "cylinder",
+          "size": [
+            0.024,
+            0.024,
+            0.13,
+            8
+          ],
+          "position": [
+            -0.06,
+            0.075,
+            -0.105
+          ],
+          "rotation": [
+            0,
+            0,
+            1.5707963267948966
+          ],
+          "color": "#151e22",
+          "group": "body"
+        },
+        {
+          "id": "visor_goma",
+          "shape": "cylinder",
+          "size": [
+            0.034,
+            0.026,
+            0.035,
+            8
+          ],
+          "position": [
+            -0.14,
+            0.075,
+            -0.105
+          ],
+          "rotation": [
+            0,
+            0,
+            1.5707963267948966
+          ],
+          "color": "#0f1417",
+          "group": "body"
+        },
+        {
+          "id": "visor_brazo",
+          "shape": "box",
+          "size": [
+            0.03,
+            0.03,
+            0.05
+          ],
+          "position": [
+            -0.02,
+            0.075,
+            -0.09
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#232b30",
+          "group": "body"
+        },
+        {
+          "id": "microfono",
+          "shape": "cylinder",
+          "size": [
+            0.021,
+            0.021,
+            0.12,
+            8
+          ],
+          "position": [
+            0.17,
+            0.125,
+            -0.045
+          ],
+          "rotation": [
+            0,
+            0,
+            1.5707963267948966
+          ],
+          "color": "#3a3f42",
+          "group": "body"
+        },
+        {
+          "id": "micro_soporte",
+          "shape": "box",
+          "size": [
+            0.03,
+            0.03,
+            0.03
+          ],
+          "position": [
+            0.12,
+            0.115,
+            -0.045
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#232b30",
+          "group": "body"
+        },
+        {
+          "id": "objetivo_aro_1",
+          "shape": "cylinder",
+          "size": [
+            0.077,
+            0.077,
+            0.016,
+            8
+          ],
+          "position": [
+            0.168,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            1.5707963267948966
+          ],
+          "color": "#8d8a80",
+          "group": "body"
+        },
+        {
+          "id": "objetivo_aro_2",
+          "shape": "cylinder",
+          "size": [
+            0.076,
+            0.076,
+            0.024,
+            8
+          ],
+          "position": [
+            0.215,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            1.5707963267948966
+          ],
+          "color": "#2f383d",
+          "group": "body"
+        },
+        {
+          "id": "parasol",
+          "shape": "cylinder",
+          "size": [
+            0.078,
+            0.07,
+            0.03,
+            8
+          ],
+          "position": [
+            0.255,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            1.5707963267948966
+          ],
+          "color": "#0f1417",
+          "group": "body"
+        },
+        {
+          "id": "tapa_cinta",
+          "shape": "box",
+          "size": [
+            0.17,
+            0.115,
+            0.012
+          ],
+          "position": [
+            0.02,
+            -0.005,
+            -0.09
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#2f383d",
+          "group": "body"
+        },
+        {
+          "id": "ventana_cinta",
+          "shape": "box",
+          "size": [
+            0.09,
+            0.045,
+            0.006
+          ],
+          "position": [
+            0.02,
+            0.012,
+            -0.098
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#0b0e10",
+          "group": "body"
+        },
+        {
+          "id": "bateria",
+          "shape": "box",
+          "size": [
+            0.035,
+            0.13,
+            0.1
+          ],
+          "position": [
+            -0.166,
+            -0.01,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#151e22",
+          "group": "body"
+        },
+        {
+          "id": "franja",
+          "shape": "box",
+          "size": [
+            0.302,
+            0.012,
+            0.172
+          ],
+          "position": [
+            0,
+            0.06,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#b18a3f",
+          "group": "body"
+        },
+        {
+          "id": "correa",
+          "shape": "box",
+          "size": [
+            0.13,
+            0.05,
+            0.012
+          ],
+          "position": [
+            0.05,
+            -0.045,
+            0.092
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#6b2030",
+          "group": "body"
+        },
+        {
+          "id": "tripie_estrella",
+          "shape": "cylinder",
+          "size": [
+            0.03,
+            0.03,
+            0.03,
+            8
+          ],
+          "position": [
+            0,
+            0.4,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#8d8a80",
+          "group": "stand"
+        },
+        {
+          "id": "tripie_manivela",
+          "shape": "cylinder",
+          "size": [
+            0.007,
+            0.007,
+            0.2,
+            8
+          ],
+          "position": [
+            -0.12,
+            1.15,
+            0.02
+          ],
+          "rotation": [
+            0,
+            0,
+            1.15
+          ],
+          "color": "#8d8a80",
+          "group": "stand"
+        },
+        {
+          "id": "tripie_puno",
+          "shape": "cylinder",
+          "size": [
+            0.014,
+            0.014,
+            0.07,
+            8
+          ],
+          "position": [
+            -0.225,
+            1.1,
+            0.02
+          ],
+          "rotation": [
+            0,
+            0,
+            1.15
+          ],
+          "color": "#151e22",
+          "group": "stand"
+        },
+        {
+          "id": "tirante_0",
+          "shape": "box",
+          "size": [
+            0.2,
+            0.01,
+            0.014
+          ],
+          "position": [
+            0.115,
+            0.44,
+            0.0
+          ],
+          "rotation": [
+            0,
+            -0.0,
+            -0.35
+          ],
+          "color": "#8d8a80",
+          "group": "stand"
+        },
+        {
+          "id": "tirante_1",
+          "shape": "box",
+          "size": [
+            0.2,
+            0.01,
+            0.014
+          ],
+          "position": [
+            -0.057499999999999975,
+            0.44,
+            0.09959292143521045
+          ],
+          "rotation": [
+            0,
+            -2.0943951023931953,
+            -0.35
+          ],
+          "color": "#8d8a80",
+          "group": "stand"
+        },
+        {
+          "id": "tirante_2",
+          "shape": "box",
+          "size": [
+            0.2,
+            0.01,
+            0.014
+          ],
+          "position": [
+            -0.05750000000000005,
+            0.44,
+            -0.09959292143521042
+          ],
+          "rotation": [
+            0,
+            -4.1887902047863905,
+            -0.35
+          ],
+          "color": "#8d8a80",
+          "group": "stand"
         }
       ],
       "grip": {
