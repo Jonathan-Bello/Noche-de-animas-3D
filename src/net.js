@@ -86,7 +86,7 @@ function netGuestData(d) {
 }
 
 // ---------- serializar el mundo ----------
-const NET_SKIP = new Set(['ghostMask', 'invMask', 'doorTile', 'events', 'log', 'opt', 'roster', 'say', 'ev', 'noise', 'sub', 'fxAdd', 'haunt', 'lines', 'conf', 'discard', 'discardG', 'team', 'botConf', 'bitacora','layoutPackingMisses', 'temp', 'puertaOida', 'gasBotAt', 'camp']); // camp: cada quien arma los cuartos tapiados con opt.camp
+const NET_SKIP = new Set(['ghostMask', 'invMask', 'doorTile', 'events', 'log', 'opt', 'roster', 'say', 'ev', 'noise', 'sub', 'fxAdd', 'haunt', 'lines', 'conf', 'discard', 'discardG', 'team', 'botConf', 'bitacora','layoutPackingMisses', 'temp', 'puertaOida', 'gasBotAt', 'ruptS', 'ruptArm', 'camp']); // camp: cada quien arma los cuartos tapiados con opt.camp
 function netEnc(w, full) {
   const invs = new Set(w.invs), its = new Set(w.items), dr = new Map(w.doors.map((d, k) => [d, k]));
   const R = v => Math.round(v * 1000) / 1000;
@@ -166,6 +166,7 @@ function netSmooth(w, dt, meIdx) {
 }
 // invitado: mueve su propio cuerpo con las mismas reglas que el motor
 function netLocalMove(w, i, inp, dt) {
+  inp = ruptInput(w, i, inp);
   if (!i.alive || i.escaped || i.hidden >= 0 || i.possessed || w.t < (i.stunUntil || 0)) return false;
   i.vx = i.vx || 0; i.vy = i.vy || 0;
   if (!(inp.mx || inp.my)) {
@@ -210,6 +211,7 @@ function netHostInputs(w, localIdx, localInput) {
 function netAct(w, i, a) {
   if (!a || typeof a !== 'object') return;
   if (a.k === 'name' && GT[a.id]) nameGhost(w, i, a.id);
+  if (a.k === 'ruptFin' && i.rupt && i.rupt.k === 'otro' && w.t - i.rupt.t0 > 14) ruptEnd(w, i);
   if (a.k === 'haunt' && i.alive) w.haunt(i, Math.min(15, +a.v || 0));
 }
 // anfitrión: si el motor movió a alguien (escalera, escondite, posesión), sube su época para que su navegador lo acepte

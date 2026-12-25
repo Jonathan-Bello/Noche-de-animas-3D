@@ -34,7 +34,7 @@ newWorld = function (opt) {
   STAIR_PATHS.forEach((paths, k) => { const ok = k === 0 ? open.has('B07') : open.has('B07') && open.has('A04'); if (ok) return; w.camp.stairsShut = (w.camp.stairsShut || []).concat(k);
     for (const [x, y] of paths.flat()) for (const f of [0, 1]) { const n = f * FL + y * W + x; gT.push(n); iT.push(n); } });
   for (const f of [0, 1]) for (let n = 0; n < FL; n++) { const r = roomGrid[f][n]; if (r >= 0 && !campRoomOpen(open, f, r)) gT.push(f * FL + n); }
-  w.camp.gT = Int32Array.from(gT); w.camp.iT = Int32Array.from(iT); campMasks(w);
+  w.camp.gS = new Set(gT); w.camp.gT = Int32Array.from(gT); w.camp.iT = Int32Array.from(iT); campMasks(w);
   // escondites solo en cuartos abiertos
   for (const k of [...w.spotsActive]) { const s = SPOTS[k]; if (s && !campRoomOpen(open, s.f, s.room)) w.spotsActive.delete(k); }
   // guarida sorteada con los pesos de la campaña
@@ -51,6 +51,11 @@ rulesTick = function (w, dt) { _rulesTickCamp(w, dt); if (!w.camp) return; for (
 const _stepCamp = step;
 step = function (w, dt, input) { _stepCamp(w, dt, input); if (!w.camp || w.camp.open.has('B07')) return;
   for (const e of [w.g, ...w.invs]) if (e.f === 1) { const c = e === w.g ? ROOM_CENTER[w.g.home.f][w.g.home.r] : ROOM_CENTER[0][RID[0].corredor]; e.f = 0; e.x = c.x; e.y = c.y; snapWalkable(w, e); } };
+// la escalera de servicio cerrada comparte piso con su cuarto: el ánima se quedaba ahí como si la detuviera el copal
+const _stepEscalon = step;
+step = function (w, dt, input) { _stepEscalon(w, dt, input); if (!w.camp) return; const g = w.g, veda = (x, y) => w.camp.gS.has(g.f * FL + (y | 0) * W + (x | 0)); if (!veda(g.x, g.y)) return; let b = null, bd = 99;
+  for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) { const x = (g.x | 0) + dx + 0.5, y = (g.y | 0) + dy + 0.5, d = Math.hypot(x - g.x, y - g.y); if (d < bd && walkableT(tileAt(g.f, x, y)) && !veda(x, y) && !collides(w, g, x, y) && roomAt(g.f, x, y) >= 0) { bd = d; b = { x, y }; } }
+  if (b) { g.x = b.x; g.y = b.y; } };
 const _interactCamp = interact;
 interact = function (w, i) {
   if (w.camp && i && !i.bot) { const d = w.camp.sealedDoors.find(d => d.f === i.f && d2(d, i) < 1.6 && angDiff(Math.atan2(d.y - i.y, d.x - i.x), i.face) < 0.8);

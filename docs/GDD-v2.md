@@ -26,14 +26,14 @@ La versión 1 era un Phasmophobia mexicano: noches sueltas, dinero y muchos obje
 | Cómo se nombra al ánima | El documento decía altar en una parte y libreta en otra | Siempre en la libreta, y se sale en la camioneta |
 | Objetos al empezar | Todos | Té, rosario y copal |
 | Guarida | Podía mudarse a media noche | Fija toda la noche |
-| Duración de la noche | 10 o 15 minutos, según la sección | 10 minutos; 13 en solitario |
+| Duración de la noche | 10 o 15 minutos, según la sección | 13, 10, 8.5 o 7.5 minutos con 1, 2, 3 o 4 investigadores |
 | Se quitó de la base | | Tragamonedas, dinero, objetivos secundarios, fotos, objetos malditos y posesión |
 
 Lo que se quitó no se borró. Sigue en el menú, en «Reglas: Completas (v1.8)», para comparar las dos versiones.
 
 ## La noche
 
-Una noche dura 10 minutos (13 en solitario) y siempre sigue los mismos tres pasos.
+Una noche dura 13 minutos en solitario, 10 en pareja, 8.5 con 3 investigadores y 7.5 con 4. Cada cuarto destapado la alarga unos 14 segundos (18 en solitario). Siempre sigue los mismos tres pasos.
 
 1. **Encontrar su cuarto.** El ánima vive en un solo cuarto. Ahí hace frío y se mueven cosas.
 2. **Reunir sus 3 evidencias.** Cada herramienta busca una, y cada ánima tiene tres. Las herramientas no mienten.
@@ -47,7 +47,7 @@ El ánima queda libre si al menos una persona sale viva con el nombre correcto.
 | Cacería | Empieza cuando la cordura del equipo es baja. Si te alcanza, mueres. |
 | Defensa | Romper la línea de vista y esconderse. El rosario ciega unos segundos y el copal corta el paso. |
 | Luz | La instalación aguanta pocos focos a la vez. Uno de más bota los fusibles. |
-| La casona | Asusta por su cuenta, y nada de lo que hace cuenta como evidencia. |
+| La casona | Asusta por su cuenta, y nada de lo que hace cuenta como evidencia. Si pasan de 32 a 50 segundos sin nada, hace un ruido suelto. |
 | Alba | Al terminar la noche, la salida se traba 90 segundos y el ánima caza. |
 
 ## Las herramientas
@@ -120,6 +120,26 @@ Hay un solo mapa. La campaña empieza con Comedor, Cocina, Despacho, Portería, 
 
 El Desván y el Coro no se abren todavía. Están reservados para la noche final.
 
+## Cuando el juego se rompe
+
+A veces la casona parece fallar como programa. La intención es que el jugador crea que él rompió el juego y tarde en saber si es a propósito.
+
+| Momento | Qué pasa |
+| --- | --- |
+| Cruzas el muro | Empujas una pared y cede; sales en el cuarto de junto |
+| El otro lado | Un pasillo de la casona que se repite igual, con focos que se apagan detrás de ti y algo que te sigue |
+| El piso | Deja de sostenerte y ves la casona desde abajo, en alambre |
+| Caminas sin ti | Tu cuerpo avanza y voltea solo durante 5 segundos |
+| El juego se traba | Imagen y sonido se quedan pegados 3 segundos; al volver miras hacia el otro lado |
+
+**Reglas:**
+
+- Ocurre una vez por noche hasta con 8 cuartos abiertos, y dos veces después.
+- El primero siempre es el muro, porque lo provoca el jugador. Los demás no se repiten hasta verlos todos.
+- Nunca pasa en una cacería, no da pistas y no mata. Quita 4 puntos de cordura.
+- Nunca finge borrar la partida guardada.
+- «Efectos suaves» le quita sacudidas y destellos.
+
 ## Sonido
 
 El sonido debe servir para ubicarse, no solo para asustar.
@@ -135,6 +155,7 @@ El estilo es retro, con pocos polígonos y color por pieza, pero la luz da volum
 
 - Los muros tienen grano, mugre y salitre.
 - La linterna y los focos tienen haz, y el polvo solo se ve donde le da la luz.
+- La linterna rebota en los muros, así que los muebles se adivinan fuera del haz.
 - El patio tiene luna, bruma y pétalos de cempasúchil.
 - En la cacería los focos se ponen rojos.
 - La calidad ligera quita casi todo lo anterior para equipos modestos.
@@ -156,14 +177,14 @@ Estas cifras vienen de bots, no de personas. Sirven para comparar versiones, no 
 
 | Investigadores | Campañas simuladas | Ganadas | Meta |
 | --- | --- | --- | --- |
-| 1 | 44 | 43 % | 30 a 50 % |
-| 2 | 40 | 85 % | 40 a 60 % |
-| 3 | 40 | 100 % | 60 a 75 % |
-| 4 | 40 | 95 % | 60 a 75 % |
+| 1 | 52 | 50 % | 30 a 50 % |
+| 2 | 52 | 65 % | 40 a 60 % |
+| 3 | 18 | 94 % | 60 a 75 % |
+| 4 | 17 | 100 % | 60 a 75 % |
 
-Los bots conservan la libreta de una noche a la siguiente, igual que una persona. La fila de 1 investigador se midió con las herramientas y los números actuales. Las de 2 a 4 son de antes de rehacer las huellas, el espejo y el medidor de gas, y las noches sueltas de arriba son aún anteriores. Con 2 o más investigadores la campaña les resulta fácil. Las metas son una propuesta y no conviene ajustar más hasta jugar con personas.
+Las campañas se midieron el 25 de diciembre con la versión 2.2; las noches sueltas de arriba son anteriores. Los bots conservan la libreta de una noche a la siguiente, igual que una persona, pero leen el dato de cada herramienta y no la pantalla. Con 3 o 4 investigadores les resulta fácil aunque la noche ya es más corta y las cacerías llegan antes. El detalle está en el [plan de evaluación](https://claude.ai/artifact/EpabU4WeS4sw8FeFhJWoWK).
 
-**En solitario** una persona hace el trabajo de todo el equipo. La noche dura 30 % más, las cacerías empiezan a los 260 segundos en vez de 150 y hay 140 segundos entre una y otra en vez de 75. En la casa hay 5 tés, 3 rosarios y 3 copales. Antes de este ajuste los bots ganaban 9 de 45 campañas. Los bots leen el dato de cada herramienta, no lo que se ve en pantalla.
+**En solitario** una persona hace el trabajo de todo el equipo. Por eso la noche es más larga, las cacerías empiezan a los 260 segundos en vez de 150 y hay 140 segundos entre una y otra en vez de 75. En la casa hay 5 tés, 3 rosarios y 3 copales.
 
 ## Para después
 
@@ -189,6 +210,6 @@ La siguiente prueba es con personas: 3 jugadores, una campaña y tres preguntas 
 
 ## Preguntas abiertas
 
-- **¿Con dos o más investigadores la campaña quedó demasiado fácil?** Los bots ganan 85 % o más. Recomiendo no tocarla hasta que la jueguen personas. En solitario ya se decidió que debe poder ganarse.
+- **¿Con 3 o 4 investigadores la campaña es demasiado fácil?** Los bots ganan 94 % o más. Recomiendo no endurecerla hasta que la jueguen personas.
 - **¿Tres fracasos seguidos es la derrota correcta?** Es fácil de entender, pero un equipo puede alargar la campaña si alterna victorias y fracasos.
 - **¿El juego pasa algún día a Unity?** Por ahora sigue en el navegador para probarlo. Recomiendo decidirlo después de la prueba con personas.

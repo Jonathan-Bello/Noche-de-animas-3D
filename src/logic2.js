@@ -976,16 +976,17 @@ function ghostMotive(w, g) {
   const inHomeInvs = alive(w).filter(i => i.f === home.f && roomOf(i) === home.r).length;
   const toolsHome = w.items.filter(it => !it.holder && TOOLS.includes(it.kind) && it.f === home.f && roomAt(it.f, it.x, it.y) === home.r).length;
   const hcM = ROOM_CENTER[home.f][home.r], TERR = 12; // territorial: solo acecha a quien se mete cerca de su guarida
-  const prey = alive(w).filter(i => i.hidden < 0 && i.f === home.f && Math.hypot(i.x - hcM.x, i.y - hcM.y) < TERR).map(i => ({ i, s: (isolated(w, i) ? 2 : 0) + (litAt(w, i) ? 0 : 1.5) + (100 - i.san) / 40 + (i.f === g.f ? 1 : 0) - (i.f === g.f ? d2(i, g) / 12 : 2) + (i.f === ALTAR_POS.f && d2(i, ALTAR_POS) < 3 && i.ai.stillT && w.t > i.ai.stillT ? 1.5 : 0) })).sort((a, b) => b.s - a.s)[0];
+  const prey = alive(w).filter(i => i.hidden < 0 && !(i.f === 0 && i.y >= 39) && i.f === home.f && Math.hypot(i.x - hcM.x, i.y - hcM.y) < TERR).map(i => ({ i, s: (isolated(w, i) ? 2 : 0) + (litAt(w, i) ? 0 : 1.5) + (100 - i.san) / 40 + (i.f === g.f ? 1 : 0) - (i.f === g.f ? d2(i, g) / 12 : 2) + (i.f === ALTAR_POS.f && d2(i, ALTAR_POS) < 3 && i.ai.stillT && w.t > i.ai.stillT ? 1.5 : 0) })).sort((a, b) => b.s - a.s)[0];
   const S = { rondar: 0.7 + (inHome(g) ? -Math.min(0.4, (ai.restless || 0) / 120) : 0), acechar: g.lastAsk && w.t - g.lastAsk.t < 12 && g.lastAsk.f === home.f && Math.hypot(g.lastAsk.x - hcM.x, g.lastAsk.y - hcM.y) < TERR + 4 ? 1.1 : 0, alimentarse: prey && hunger > 0.5 ? (hunger - 0.5) * 2.4 + prey.s * 0.08 : 0, enganar: (inHomeInvs >= 2 ? 0.6 : 0) + toolsHome * 0.15 + (pruebas(w) >= 2 ? 0.4 : 0), cazar: canHunt(w, g) ? 0.5 + hunger + (g.urge || 0) / 60 : 0 };
   return { state: Object.keys(S).sort((a, b) => S[b] - S[a])[0], prey: prey && prey.i, S };
 }
 function botGhost(w, g, dt) {
   const ai = g.ai, sp = ghostSpeed(w, g);
   if (g.returning) return;
-  let seen = null, sd = 1e9; for (const i of alive(w)) if (g.perceived.has(i)) { const d = d2(i, g); if (d < sd) { sd = d; seen = i; } }
+  const fuera = i => w.phase === 'night' && i.f === 0 && i.y >= 39; // a la base no puede salir: quedarse viéndola dejaba en paz a los de adentro
+  let seen = null, sd = 1e9; for (const i of alive(w)) if (g.perceived.has(i) && !fuera(i)) { const d = d2(i, g); if (d < sd) { sd = d; seen = i; } }
   if (seen) { if (!ai.target || w.t - ai.target.t > 3) ai.seenSince = w.t; ai.target = { f: seen.f, x: seen.x, y: seen.y, t: w.t, who: seen }; }
-  const heard = g.heard.length ? g.heard[g.heard.length - 1] : null;
+  const oido = g.heard.length ? g.heard[g.heard.length - 1] : null, heard = oido && !fuera(oido) ? oido : null;
   if (w.phase === 'huida') {
     if (!g.espantoUsed && (seen && sd < 10 || alive(w).some(i => i.f === 0 && d2(i, ZAG) < 6))) gEspanto(w, g);
     if (g.def.special && g.def.special.bot(w, g)) gSpecial(w, g);
@@ -1105,7 +1106,7 @@ function step(w, dt, input) {
     if (d) { ghostEvent(w, g, 'door', { door: d }); if (d.closed && !ethereal(g)) { d.closed = false; d.anim = 1; d.movio = w.t; w.noise(d, 10, 'door'); w.ev('doorToggle', { f: d.f, x: d.x, y: d.y, closed: false }); }
       if (d.rosario && g.hunt && !w.noHoly) { d.rosario = false; const it = d.rosarioItem; d.rosarioItem = null; if (it) w.items.splice(w.items.indexOf(it), 1); activateRosary(w, { name: 'El rosario colgado' }); } }
     // atrapada en humo de copal
-    if (w.ghostMask[nowTile]) { g.stunUntil = w.t + CFG.copal.stun; }
+    if (w.ghostMask[nowTile] && !(w.camp && w.camp.gS.has(nowTile))) { g.stunUntil = w.t + CFG.copal.stun; }
   }
   // ocupación de cuartos (termómetro)
   { const key = g.f + ':' + roomOf(g); for (const k in g.occ) g.occ[k] *= Math.pow(0.5, dt / 20); g.occ[key] = (g.occ[key] || 0) + dt;

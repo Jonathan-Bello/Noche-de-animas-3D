@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<title>Noche de Ánimas · Demo 3D v2.0</title>
+<title>Noche de Ánimas · Demo 3D v2.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Grenze:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -206,7 +206,7 @@ img.idc{width:30px;height:45px;object-fit:cover;border-radius:3px;vertical-align
   <div class="picado"></div>
   <div class="wrap">
     <div class="hero"><img class="logo" src="assets/a/logo.webp" alt="Noche de Ánimas"><h1 hidden>Noche de Ánimas</h1>
-    <p class="sub">Demo 3D v2.0 · Descubre qué ánima vive en la casona, nómbrala y sal con vida. Cada ánima liberada abre más casa.</p></div>
+    <p class="sub">Demo 3D v2.2 · Descubre qué ánima vive en la casona, nómbrala y sal con vida. Cada ánima liberada abre más casa.</p></div>
     <div class="card"><h2>Nueva noche</h2><div id="opts"></div><button id="play">Entrar a la casona</button></div>
     <div class="card" id="online"><h2>Jugar en línea</h2>
       <p class="small">Hasta 4 investigadores; el ánima es un bot. Quien crea la sala es el anfitrión: su navegador corre la partida, así que debe quedarse hasta el final. Usa audífonos. Tu personaje es el que elijas arriba, en «Nueva noche».</p>
@@ -1384,16 +1384,17 @@ function ghostMotive(w, g) {
   const inHomeInvs = alive(w).filter(i => i.f === home.f && roomOf(i) === home.r).length;
   const toolsHome = w.items.filter(it => !it.holder && TOOLS.includes(it.kind) && it.f === home.f && roomAt(it.f, it.x, it.y) === home.r).length;
   const hcM = ROOM_CENTER[home.f][home.r], TERR = 12; // territorial: solo acecha a quien se mete cerca de su guarida
-  const prey = alive(w).filter(i => i.hidden < 0 && i.f === home.f && Math.hypot(i.x - hcM.x, i.y - hcM.y) < TERR).map(i => ({ i, s: (isolated(w, i) ? 2 : 0) + (litAt(w, i) ? 0 : 1.5) + (100 - i.san) / 40 + (i.f === g.f ? 1 : 0) - (i.f === g.f ? d2(i, g) / 12 : 2) + (i.f === ALTAR_POS.f && d2(i, ALTAR_POS) < 3 && i.ai.stillT && w.t > i.ai.stillT ? 1.5 : 0) })).sort((a, b) => b.s - a.s)[0];
+  const prey = alive(w).filter(i => i.hidden < 0 && !(i.f === 0 && i.y >= 39) && i.f === home.f && Math.hypot(i.x - hcM.x, i.y - hcM.y) < TERR).map(i => ({ i, s: (isolated(w, i) ? 2 : 0) + (litAt(w, i) ? 0 : 1.5) + (100 - i.san) / 40 + (i.f === g.f ? 1 : 0) - (i.f === g.f ? d2(i, g) / 12 : 2) + (i.f === ALTAR_POS.f && d2(i, ALTAR_POS) < 3 && i.ai.stillT && w.t > i.ai.stillT ? 1.5 : 0) })).sort((a, b) => b.s - a.s)[0];
   const S = { rondar: 0.7 + (inHome(g) ? -Math.min(0.4, (ai.restless || 0) / 120) : 0), acechar: g.lastAsk && w.t - g.lastAsk.t < 12 && g.lastAsk.f === home.f && Math.hypot(g.lastAsk.x - hcM.x, g.lastAsk.y - hcM.y) < TERR + 4 ? 1.1 : 0, alimentarse: prey && hunger > 0.5 ? (hunger - 0.5) * 2.4 + prey.s * 0.08 : 0, enganar: (inHomeInvs >= 2 ? 0.6 : 0) + toolsHome * 0.15 + (pruebas(w) >= 2 ? 0.4 : 0), cazar: canHunt(w, g) ? 0.5 + hunger + (g.urge || 0) / 60 : 0 };
   return { state: Object.keys(S).sort((a, b) => S[b] - S[a])[0], prey: prey && prey.i, S };
 }
 function botGhost(w, g, dt) {
   const ai = g.ai, sp = ghostSpeed(w, g);
   if (g.returning) return;
-  let seen = null, sd = 1e9; for (const i of alive(w)) if (g.perceived.has(i)) { const d = d2(i, g); if (d < sd) { sd = d; seen = i; } }
+  const fuera = i => w.phase === 'night' && i.f === 0 && i.y >= 39; // a la base no puede salir: quedarse viéndola dejaba en paz a los de adentro
+  let seen = null, sd = 1e9; for (const i of alive(w)) if (g.perceived.has(i) && !fuera(i)) { const d = d2(i, g); if (d < sd) { sd = d; seen = i; } }
   if (seen) { if (!ai.target || w.t - ai.target.t > 3) ai.seenSince = w.t; ai.target = { f: seen.f, x: seen.x, y: seen.y, t: w.t, who: seen }; }
-  const heard = g.heard.length ? g.heard[g.heard.length - 1] : null;
+  const oido = g.heard.length ? g.heard[g.heard.length - 1] : null, heard = oido && !fuera(oido) ? oido : null;
   if (w.phase === 'huida') {
     if (!g.espantoUsed && (seen && sd < 10 || alive(w).some(i => i.f === 0 && d2(i, ZAG) < 6))) gEspanto(w, g);
     if (g.def.special && g.def.special.bot(w, g)) gSpecial(w, g);
@@ -1513,7 +1514,7 @@ function step(w, dt, input) {
     if (d) { ghostEvent(w, g, 'door', { door: d }); if (d.closed && !ethereal(g)) { d.closed = false; d.anim = 1; d.movio = w.t; w.noise(d, 10, 'door'); w.ev('doorToggle', { f: d.f, x: d.x, y: d.y, closed: false }); }
       if (d.rosario && g.hunt && !w.noHoly) { d.rosario = false; const it = d.rosarioItem; d.rosarioItem = null; if (it) w.items.splice(w.items.indexOf(it), 1); activateRosary(w, { name: 'El rosario colgado' }); } }
     // atrapada en humo de copal
-    if (w.ghostMask[nowTile]) { g.stunUntil = w.t + CFG.copal.stun; }
+    if (w.ghostMask[nowTile] && !(w.camp && w.camp.gS.has(nowTile))) { g.stunUntil = w.t + CFG.copal.stun; }
   }
   // ocupación de cuartos (termómetro)
   { const key = g.f + ':' + roomOf(g); for (const k in g.occ) g.occ[k] *= Math.pow(0.5, dt / 20); g.occ[key] = (g.occ[key] || 0) + dt;
@@ -2866,7 +2867,7 @@ newWorld = function (opt) {
   STAIR_PATHS.forEach((paths, k) => { const ok = k === 0 ? open.has('B07') : open.has('B07') && open.has('A04'); if (ok) return; w.camp.stairsShut = (w.camp.stairsShut || []).concat(k);
     for (const [x, y] of paths.flat()) for (const f of [0, 1]) { const n = f * FL + y * W + x; gT.push(n); iT.push(n); } });
   for (const f of [0, 1]) for (let n = 0; n < FL; n++) { const r = roomGrid[f][n]; if (r >= 0 && !campRoomOpen(open, f, r)) gT.push(f * FL + n); }
-  w.camp.gT = Int32Array.from(gT); w.camp.iT = Int32Array.from(iT); campMasks(w);
+  w.camp.gS = new Set(gT); w.camp.gT = Int32Array.from(gT); w.camp.iT = Int32Array.from(iT); campMasks(w);
   // escondites solo en cuartos abiertos
   for (const k of [...w.spotsActive]) { const s = SPOTS[k]; if (s && !campRoomOpen(open, s.f, s.room)) w.spotsActive.delete(k); }
   // guarida sorteada con los pesos de la campaña
@@ -2883,6 +2884,11 @@ rulesTick = function (w, dt) { _rulesTickCamp(w, dt); if (!w.camp) return; for (
 const _stepCamp = step;
 step = function (w, dt, input) { _stepCamp(w, dt, input); if (!w.camp || w.camp.open.has('B07')) return;
   for (const e of [w.g, ...w.invs]) if (e.f === 1) { const c = e === w.g ? ROOM_CENTER[w.g.home.f][w.g.home.r] : ROOM_CENTER[0][RID[0].corredor]; e.f = 0; e.x = c.x; e.y = c.y; snapWalkable(w, e); } };
+// la escalera de servicio cerrada comparte piso con su cuarto: el ánima se quedaba ahí como si la detuviera el copal
+const _stepEscalon = step;
+step = function (w, dt, input) { _stepEscalon(w, dt, input); if (!w.camp) return; const g = w.g, veda = (x, y) => w.camp.gS.has(g.f * FL + (y | 0) * W + (x | 0)); if (!veda(g.x, g.y)) return; let b = null, bd = 99;
+  for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) { const x = (g.x | 0) + dx + 0.5, y = (g.y | 0) + dy + 0.5, d = Math.hypot(x - g.x, y - g.y); if (d < bd && walkableT(tileAt(g.f, x, y)) && !veda(x, y) && !collides(w, g, x, y) && roomAt(g.f, x, y) >= 0) { bd = d; b = { x, y }; } }
+  if (b) { g.x = b.x; g.y = b.y; } };
 const _interactCamp = interact;
 interact = function (w, i) {
   if (w.camp && i && !i.bot) { const d = w.camp.sealedDoors.find(d => d.f === i.f && d2(d, i) < 1.6 && angDiff(Math.atan2(d.y - i.y, d.x - i.x), i.face) < 0.8);
@@ -2963,7 +2969,11 @@ const CFG_CORE = { huntFirst: 150, huntGap: 75, darkDrain: 0.2, hallDrain: 0.08,
   termo: Object.assign({}, CFG.termo, { settle: 5, min: 0.65, zero: 40 }) };
 // en solitario toda cacería va contra la misma persona: empiezan más tarde y dan más respiro
 const CFG_CORE_SOLO = { huntFirst: 260, huntGap: 140, soloThr: 18 };
-const CORE_SOLO_NIGHT = 1.3; // y una sola persona hace el trabajo de todo el equipo: la noche dura 30 % más (10 min pasan a 13)
+// cuánto dura la noche según cuántos son: una sola persona hace el trabajo de todo el equipo, y entre cuatro se busca en paralelo
+const CORE_NIGHT = { 1: 1.3, 2: 1, 3: 0.85, 4: 0.75 };
+const CFG_CORE_MESA = { 3: { huntFirst: 130, huntGap: 60 }, 4: { huntFirst: 115, huntGap: 50 } }; // y al ánima le sobra a quién buscar
+const CORE_ROOM_SEC = 14; // cada cuarto destapado de más agrega estos segundos: una casa grande tarda más en recorrerse
+const coreNight = opt => Math.round(((opt.night || 600) + (opt.camp ? Math.max(0, new Set(opt.camp.open).size - CAMP_INITIAL.length) * CORE_ROOM_SEC : 0)) * (CORE_NIGHT[clamp(opt.nInv || 1, 1, 4)] || 1));
 const CORE_HOME_TRACE = 60; // rastro que ya hay en la guarida cuando llega el equipo
 const ITEM_PLACES_V18 = Object.fromEntries(Object.entries(ITEM_PLACES).map(([k, v]) => [k, v.slice()]));
 
@@ -2971,7 +2981,7 @@ const _newWorldCore = newWorld;
 newWorld = function (opt) {
   const core = esCore(opt); Object.assign(CFG, CFG_V18); Object.assign(ITEM_PLACES, ITEM_PLACES_V18); CFG0.huntGap = CFG_V18.huntGap;
   if (!core) return _newWorldCore(opt);
-  Object.assign(CFG, CFG_CORE, opt.nInv === 1 ? CFG_CORE_SOLO : null); CFG0.huntGap = CFG.huntGap;
+  Object.assign(CFG, CFG_CORE, opt.nInv === 1 ? CFG_CORE_SOLO : CFG_CORE_MESA[opt.nInv]); CFG0.huntGap = CFG.huntGap;
   const open = opt.camp ? new Set(opt.camp.open) : null, equip = Object.fromEntries(Object.entries(CORE_EQUIP).map(([k, a]) => [k, a.slice()])), prizes = [];
   if (open) {
     const isOpen = ([f, id]) => campRoomOpen(open, f, RID[f][id]), anyRoom = CAMP_FULL_HC.filter(h => campRoomOpen(open, h.f, h.r) && SURFACES[h.f][h.r].length).map(h => [h.f, ROOMS[h.f][h.r].id]);
@@ -2980,8 +2990,8 @@ newWorld = function (opt) {
     for (const code of opt.camp.open) if (CAMP_PRIZE[code]) prizes.push(code);
   }
   CFG.equip = equip;
-  const w = _newWorldCore(Object.assign({}, opt, { mods: {}, cursed: 'none', equip: opt.equip }, opt.nInv === 1 && opt.night ? { night: Math.round(opt.night * CORE_SOLO_NIGHT) } : null));
-  w.core = true; w.mods = {}; w.obj = [];
+  const w = _newWorldCore(Object.assign({}, opt, { mods: {}, cursed: 'none', equip: opt.equip }, opt.night ? { night: coreNight(opt) } : null));
+  w.core = true; w.mods = {}; w.obj = []; w.calma = { t: 0, max: rnd(...CORE_CALMA) };
   w.items = w.items.filter(it => it.kind !== 'fotocam');
   w.rastro[w.g.home.f][w.g.home.r] = CORE_HOME_TRACE;
   // el premio de cada cuarto destapado está en ese cuarto
@@ -3018,6 +3028,18 @@ function campResult(c, r) { // r = { id, freed, home, t }; cambia y devuelve la 
   c.night++; c.offers = c.keys && !c.done ? campOffers(c.open, c.night * 7919 + c.open.length) : null; return c;
 }
 
+// ---------- El silencio también cansa ----------
+// Si pasa demasiado rato sin que se oiga ni se vea nada cerca, la casa hace un ruido suelto. No es pista: no sale del ánima.
+const CORE_CALMA = [32, 50], CALMA_SE_NOTA = new Set(['cas', 'rupt', 'susurro', 'lamento', 'huellas', 'hunt', 'huntEnd', 'mover', 'throw', 'lightsoff', 'portazo', 'death', 'chill', 'manifest', 'apagon', 'special', 'espanto', 'reloj', 'halluEnd', 'possess']);
+const _stepCalma = step;
+step = function (w, dt, input) {
+  const n0 = w.events.length; _stepCalma(w, dt, input); const C = w.calma; if (!C || w.lab || w.over || w.phase !== 'night') return;
+  for (let k = Math.min(n0, w.events.length); k < w.events.length; k++) { const e = w.events[k]; if (CALMA_SE_NOTA.has(e.type) && (e.x === undefined || w.invs.some(i => i.alive && i.f === e.f && d2(i, e) < 14))) C.t = 0; }
+  if (w.g.hunt) C.t = 0; C.t += dt; if (C.t < C.max) return;
+  const v = alive(w).filter(i => !isOutside(i)); C.t = 0; C.max = rnd(...CORE_CALMA); if (!v.length) { C.t = C.max - 4; return; }
+  const n1 = w.events.length; casDo(w, pick(['pasos', 'ambiente', 'ambiente', 'eco']), pick(v)); if (w.events.length === n1) C.t = C.max - 3; // no encontró dónde: vuelve a intentar
+};
+
 // ================= Laboratorio: la casona como cuarto de pruebas =================
 // Cada cuarto tiene puestos con un letrero. Te acercas y pulsas E: el suceso ocurre ahí mismo, a tu lado,
 // para oírlo y verlo aislado. Sin cacerías solas, sin muertes y sin que la casa tire dados por su cuenta.
@@ -3048,6 +3070,11 @@ const LAB = [
   ['ecoya', 'Eco inmediato', 'Repite al instante tu última frase, entrecortada como wifi.', 'casa'],
   ['anomalia', 'Anomalía', 'Algo fuera de lugar en el cuarto; se queda.', 'casa'],
   ['leyenda', 'Grito de La Llorona', '«¡Ay, mis hijos!» con coro (en la noche real es 1 entre 64).', 'casa'],
+  ['r_pared', 'Se rompe: cruzas el muro', 'El muro de enfrente cede y sales en el cuarto de junto.', 'casa'],
+  ['r_otro', 'Se rompe: el otro lado', 'Caes en un pasillo que no existe. Camina hacia la luz o espera: te regresa solo.', 'casa'],
+  ['r_piso', 'Se rompe: el piso', 'El piso no te sostiene y ves la casona desde abajo.', 'casa'],
+  ['r_solo', 'Se rompe: caminas sin ti', 'Tu cuerpo camina y voltea sin que lo muevas.', 'casa'],
+  ['r_congelado', 'Se rompe: el juego se traba', 'La imagen y el sonido se quedan pegados; al volver, algo cambió.', 'casa'],
   ['g_chill', 'Ánima: escalofrío', 'Respiración en la nuca y vibración.', 'anima'],
   ['g_luz', 'Ánima: apaga la luz', 'Prende la luz de este cuarto antes: el ánima la apaga.', 'anima'],
   ['g_portazo', 'Ánima: portazo', 'Una puerta cercana se azota fuerte.', 'anima'],
@@ -3285,6 +3312,108 @@ function gasBots(w) {
 const _toolTickPr = toolTick;
 toolTick = function (w, dt) { if (w.temp) tempTick(w, dt); doorTick(w); trailTick(w); _toolTickPr(w, dt); trailSeen(w); reflejoTick(w, dt); gasTick(w, dt); gasBots(w); };
 
+// ================= v2.2 · Terror analógico: el juego parece romperse =================
+// Momentos cortos en que la casona deja de respetar sus propias reglas. Son sustos, nunca pistas ni castigos:
+// no dejan evidencias, no enseñan al ánima, no matan y siempre te regresan a un lugar válido.
+// Mientras dura una, no puede empezar una cacería. Nunca pasa afuera, escondido ni en plena cacería.
+//   pared     empujas un muro y el muro cede: sales en el cuarto de junto
+//   otro      igual, pero del otro lado hay un pasillo que no existe
+//   piso      el piso deja de sostenerte y ves la casona desde abajo
+//   solo      tu cuerpo camina sin ti
+//   congelado el juego se traba; al volver, algo cambió
+const RUPT = { pared: { dur: 2.4 }, otro: { dur: 24 }, piso: { dur: 5.6 }, solo: { dur: 5 }, congelado: { dur: 3.4 } };
+CFG.rupt = { first: [150, 230], gap: [140, 220], arm: 70, push: 0.45, san: 4, far: 6 };
+// más cuartos abiertos, más rota está la casa
+const ruptMax = w => { const n = w.camp ? w.camp.open.size || w.camp.open.length || 0 : 12; return n <= 8 ? 1 : 2; };
+const ruptOn = w => w.invs.some(i => i.rupt && w.t < i.rupt.until);
+const ruptOk = (w, i) => i.alive && !i.escaped && i.hidden < 0 && !i.possessed && w.t >= (i.stunUntil || 0) && !isOutside(i) && roomOf(i) >= 0 && stairAt(i.x, i.y) < 0;
+
+// dónde se sale al cruzar el muro que tienes enfrente: primero hay muro, luego un cuarto abierto donde cabes de pie
+function ruptCruce(w, i, a) {
+  const c = Math.cos(a), s = Math.sin(a), r0 = roomOf(i); let muro = false;
+  for (let d = 0.3; d <= 4.6; d += 0.1) { const x = i.x + c * d, y = i.y + s * d, t = tileAt(i.f, x, y);
+    if (!muro) { if (t === T.WALL) { if (d > 1.3) return null; muro = true; } else if (d > 1.3) return null; continue; }
+    if (t === T.VOID) return null; if (!walkableT(t) || t === T.STAIR || collides(w, i, x, y)) continue;
+    const r = roomAt(i.f, x, y); if (r < 0 || r === r0 || isOutside({ f: i.f, y }) || ['afuera', 'afuera1', 'vacio', 'vaciocapilla'].includes(ROOMS[i.f][r].id)) continue;
+    if (w.camp && !campRoomOpen(new Set(w.camp.open), i.f, r)) return null; // nunca a un cuarto tapiado
+    return { x, y, r }; }
+  return null;
+}
+const ruptMuro = (w, i, a) => { for (let d = 0.2; d <= 0.95; d += 0.1) if (tileAt(i.f, i.x + Math.cos(a) * d, i.y + Math.sin(a) * d) === T.WALL) return true; return false; };
+// a dónde te lleva tu cuerpo cuando camina solo: el tramo despejado más largo, lejos del ánima
+function ruptRumbo(w, i) {
+  let best = null; for (let k = 0; k < 16; k++) { const a = i.face + k * Math.PI / 8, c = Math.cos(a), s = Math.sin(a); let d = 0;
+    while (d < 5 && walkableT(tileAt(i.f, i.x + c * (d + 0.3), i.y + s * (d + 0.3))) && tileAt(i.f, i.x + c * (d + 0.3), i.y + s * (d + 0.3)) !== T.STAIR && !collides(w, i, i.x + c * (d + 0.3), i.y + s * (d + 0.3))) d += 0.3;
+    const p = { x: i.x + c * d, y: i.y + s * d }, g = w.g, v = d + (Math.cos(a - i.face) < 0 ? 0.8 : 0) - (g.f === i.f && d2(p, g) < 4 ? 4 : 0) - (isOutside({ f: i.f, y: p.y }) ? 9 : 0); if (d > 1.2 && (!best || v > best.v)) best = Object.assign(p, { v, a }); }
+  return best;
+}
+function ruptStart(w, i, k, extra) {
+  const R = Object.assign({ k, t0: w.t, until: w.t + RUPT[k].dur, x0: i.x, y0: i.y }, extra || {});
+  if (k === 'solo') { const p = ruptRumbo(w, i); if (!p) return false; R.tx = p.x; R.ty = p.y; R.a = p.a; }
+  else i.stunUntil = Math.max(i.stunUntil || 0, R.until); // el cuerpo se queda quieto; en «solo» lo mueve la misma entrada de siempre
+  i.vx = i.vy = 0; i.rupt = R;
+  w.ev('rupt', Object.assign({ who: i.id, f: i.f, x: i.x, y: i.y }, R)); w.stats.rupt = (w.stats.rupt || 0) + 1;
+  if (w.bitacora) blog(w, 'casa', `La casona se rompió con ${i.name}: «${k}».`, i); return true;
+}
+function ruptEnd(w, i, corta) {
+  const R = i.rupt; if (!R) return; i.rupt = null; if (R.k !== 'solo') i.stunUntil = Math.min(i.stunUntil || 0, w.t);
+  if (R.k === 'pared') { i.x = corta ? R.x0 : R.x1; i.y = corta ? R.y0 : R.y1; } // interrumpida, te devuelve a tu lado
+  w.ev('ruptFin', { who: i.id, k: R.k, corta: !!corta, f: i.f, x: i.x, y: i.y }); if (!corta && !w.lab) w.haunt(i, CFG.rupt.san);
+}
+// empujar el muro: la primera vez que lo intentes con la casa «armada», cede
+function ruptEmpuja(w, i, inp, dt) {
+  const A = w.ruptArm; if (!A || A.who !== i.id) return; if (w.phase !== 'night' || w.g.hunt) { A.push = 0; return; } // un muro armado no es salida de una cacería
+  const quiere = inp && (inp.mx || inp.my || inp.moving), a = inp && (inp.mx || inp.my) ? Math.atan2(inp.my, inp.mx) : i.face;
+  const mueve = Math.hypot(i.x - (A.x === undefined ? i.x : A.x), i.y - (A.y === undefined ? i.y : A.y)); A.x = i.x; A.y = i.y;
+  if (!quiere || !ruptOk(w, i) || mueve > CFG.walk * dt * 0.75 || !ruptMuro(w, i, a)) { A.push = 0; return; }
+  A.push = (A.push || 0) + dt; if (A.push < CFG.rupt.push) return;
+  const p = A.k === 'otro' ? null : ruptCruce(w, i, a), S = w.ruptS; if (!p && S.used.includes('otro')) { A.push = 0; return; } // ese muro no da a ningún lado: busca otro
+  w.ruptArm = null; S.used.push(p ? 'pared' : 'otro'); S.n++; S.next = w.t + rnd(...CFG.rupt.gap);
+  ruptStart(w, i, p ? 'pared' : 'otro', p ? { x1: p.x, y1: p.y, a } : { a });
+}
+function ruptTick(w, dt) {
+  const S = w.ruptS; if (!S) return;
+  for (const i of w.invs) { const R = i.rupt; if (!R) continue; // termina a tiempo, o de golpe si algo grave la interrumpe
+    if (!i.alive || w.phase !== 'night' || (w.g.hunt && !w.g.hunt.lab)) { ruptEnd(w, i, true); continue; }
+    if (R.k === 'pared') { const k = clamp((w.t - R.t0 - 0.3) / (RUPT.pared.dur - 0.7), 0, 1); i.x = R.x0 + (R.x1 - R.x0) * k; i.y = R.y0 + (R.y1 - R.y0) * k; }
+    if (w.t >= R.until) ruptEnd(w, i); }
+  if (w.lab || w.phase !== 'night') return;
+  if (w.ruptArm && w.g.hunt) w.ruptArm.until += dt; // la cacería no gasta el tiempo del muro
+  if (w.ruptArm && w.t > w.ruptArm.until) { w.ruptArm = null; S.next = w.t; S.nopared = true; }
+  if (w.g.hunt || w.ruptArm || ruptOn(w) || S.n >= ruptMax(w) || w.t < S.next) return;
+  const c = w.invs.filter(i => !i.bot && ruptOk(w, i) && !(w.g.f === i.f && d2(w.g, i) < CFG.rupt.far)); if (!c.length) { S.next = w.t + 6; return; }
+  if (S.used.length >= 5) S.used = []; const i = pick(c), op = ['pared', 'piso', 'solo', 'congelado', 'otro'].filter(k => !S.used.includes(k) && !(S.nopared && (k === 'pared' || k === 'otro')));
+  const k = !S.used.length && !S.nopared ? 'pared' : op.length ? pick(op) : null; S.nopared = false; if (!k) { S.n = 99; return; } // la primera siempre es el muro: es la que menos se explica
+  if (k === 'pared' || k === 'otro') { w.ruptArm = { who: i.id, k, until: w.t + CFG.rupt.arm }; return; }
+  if (ruptStart(w, i, k)) { S.used.push(k); S.n++; S.next = w.t + rnd(...CFG.rupt.gap); } else S.next = w.t + 8;
+}
+const _newWorldRupt = newWorld;
+newWorld = function (opt) { const w = _newWorldRupt(opt); w.ruptS = { next: rnd(...CFG.rupt.first), n: w.core ? 0 : 99, used: (opt && opt.rupturas || []).slice() }; w.ruptArm = null; return w; };
+// «solo»: las piernas obedecen a la casa, no a ti. La usan el motor y, en línea, la computadora de quien camina
+function ruptInput(w, i, inp) {
+  const R = i && i.rupt; if (!R || R.k !== 'solo' || !inp) return inp; const dx = R.tx - i.x, dy = R.ty - i.y, l = Math.hypot(dx, dy), va = l > 0.35 && w.t - R.t0 > 0.4 && w.t < R.until - 1;
+  return Object.assign({}, inp, { mx: va ? dx / l : 0, my: va ? dy / l : 0, sprint: false, crouch: false, use: false, press: new Set() });
+}
+const _stepRupt = step;
+step = function (w, dt, input) {
+  if (input && w.invs.some(i => i.rupt)) input = input.multi ? Object.assign({}, input, { by: Object.fromEntries(Object.entries(input.by).map(([k, v]) => [k, ruptInput(w, w.invs[k], v)])) }) : ruptInput(w, w.invs[0], input);
+  _stepRupt(w, dt, input); if (w.over || !w.ruptS) return;
+  if (w.ruptArm) { const i = w.invs[w.ruptArm.who], inp = input && input.multi ? input.by[i.id] : input; ruptEmpuja(w, i, inp, dt); }
+  ruptTick(w, dt);
+};
+const _startHuntRupt = startHunt; startHunt = function (w, g) { return ruptOn(w) ? false : _startHuntRupt(w, g); };
+// el laboratorio y la bitácora las piden por su nombre
+const _casDoRupt = casDo;
+casDo = function (w, k, v) {
+  if (!k.startsWith('r_')) return _casDoRupt(w, k, v);
+  const q = k.slice(2); if (!ruptOk(w, v)) { w.cas.retry = true; w.cas.retryWhy = 'tienes que estar de pie, dentro de un cuarto'; return; }
+  if (q === 'pared') { let p = null, a = 0; for (let n = 0; n < 24 && !p; n++) { a = v.face + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * Math.PI / 12; p = ruptCruceLejos(w, v, a); }
+    if (!p) { w.cas.retry = true; w.cas.retryWhy = 'no hay un muro que dé a otro cuarto; acércate a una pared'; return; } ruptStart(w, v, 'pared', { x1: p.x, y1: p.y, a }); return; }
+  if (!ruptStart(w, v, q, { a: v.face })) { w.cas.retry = true; w.cas.retryWhy = 'no hay espacio para caminar'; }
+};
+// en el laboratorio el muro puede estar más lejos: camina hasta él y lo cruza
+function ruptCruceLejos(w, i, a) { for (let d = 0; d < 7; d += 0.4) { const q = Object.assign({}, i, { x: i.x + Math.cos(a) * d, y: i.y + Math.sin(a) * d }); if (d && !walkableT(tileAt(i.f, q.x, q.y))) return null; const p = ruptCruce(w, q, a); if (p) return p; } return null; }
+
 // ================= En línea: sala con código, anfitrión y voz =================
 // El navegador de quien crea la sala es el anfitrión: corre la partida (casona, ánima bot y reglas)
 // y manda el estado a los demás ~10 veces por segundo. Cada invitado mueve su propio cuerpo
@@ -3373,7 +3502,7 @@ function netGuestData(d) {
 }
 
 // ---------- serializar el mundo ----------
-const NET_SKIP = new Set(['ghostMask', 'invMask', 'doorTile', 'events', 'log', 'opt', 'roster', 'say', 'ev', 'noise', 'sub', 'fxAdd', 'haunt', 'lines', 'conf', 'discard', 'discardG', 'team', 'botConf', 'bitacora','layoutPackingMisses', 'temp', 'puertaOida', 'gasBotAt', 'camp']); // camp: cada quien arma los cuartos tapiados con opt.camp
+const NET_SKIP = new Set(['ghostMask', 'invMask', 'doorTile', 'events', 'log', 'opt', 'roster', 'say', 'ev', 'noise', 'sub', 'fxAdd', 'haunt', 'lines', 'conf', 'discard', 'discardG', 'team', 'botConf', 'bitacora','layoutPackingMisses', 'temp', 'puertaOida', 'gasBotAt', 'ruptS', 'ruptArm', 'camp']); // camp: cada quien arma los cuartos tapiados con opt.camp
 function netEnc(w, full) {
   const invs = new Set(w.invs), its = new Set(w.items), dr = new Map(w.doors.map((d, k) => [d, k]));
   const R = v => Math.round(v * 1000) / 1000;
@@ -3453,6 +3582,7 @@ function netSmooth(w, dt, meIdx) {
 }
 // invitado: mueve su propio cuerpo con las mismas reglas que el motor
 function netLocalMove(w, i, inp, dt) {
+  inp = ruptInput(w, i, inp);
   if (!i.alive || i.escaped || i.hidden >= 0 || i.possessed || w.t < (i.stunUntil || 0)) return false;
   i.vx = i.vx || 0; i.vy = i.vy || 0;
   if (!(inp.mx || inp.my)) {
@@ -3497,6 +3627,7 @@ function netHostInputs(w, localIdx, localInput) {
 function netAct(w, i, a) {
   if (!a || typeof a !== 'object') return;
   if (a.k === 'name' && GT[a.id]) nameGhost(w, i, a.id);
+  if (a.k === 'ruptFin' && i.rupt && i.rupt.k === 'otro' && w.t - i.rupt.t0 > 14) ruptEnd(w, i);
   if (a.k === 'haunt' && i.alive) w.haunt(i, Math.min(15, +a.v || 0));
 }
 // anfitrión: si el motor movió a alguien (escalera, escondite, posesión), sube su época para que su navegador lo acepte
@@ -5210,7 +5341,7 @@ function musicPlay(on) { ambience(on); return; try { if (!music) { music = new A
 const keys = new Set(), pressed = new Set();
 let mouse = { x: 0, y: 0, has: false }, throwHold = 0, throwing = false;
 const joy = { x: 0, y: 0 };
-let menuOpt = { role: 'inv', nInv: 3, ghost: 'random', night: 600, equip: 'normal', diff: 'normal', cursed: 'none', char: 'ines', tips: 'si', cam: 'fp', libreta: 'manual', modo: 'campana', reglas: 'esencial' };
+let menuOpt = { role: 'inv', nInv: 3, ghost: 'random', night: 600, equip: 'normal', diff: 'normal', cursed: 'none', char: 'ines', tips: 'si', cam: 'fp', fx: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'suave' : 'todos', libreta: 'manual', modo: 'campana', reglas: 'esencial' };
 
 // Escultura vectorial: todo mate y de caras planas, sin la textura de grano (GDD §9.3)
 function LambertFlat(o) { o = Object.assign({}, o || {}); if (o.map && o.map === paper) delete o.map; return new THREE.MeshStandardMaterial(Object.assign({ flatShading: true, roughness: 0.95, metalness: 0 }, o)); }
@@ -5724,7 +5855,7 @@ function playEvents() {
 }
 
 // ---------- Interfaz ----------
-let shakeAmt = 0; function shake(a) { shakeAmt = Math.max(shakeAmt, a); }
+let shakeAmt = 0; function shake(a) { if (suave()) return; shakeAmt = Math.max(shakeAmt, a); }
 function flashUI(kind) { const el = $('#vignette'); el.classList.remove('nuca'); void el.offsetWidth; el.classList.add(kind); }
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function clockStr(t) { const m = 23 * 60 + t / w.opt.night * 420; const h = Math.floor(m / 60) % 24, mm = Math.floor(m % 60); return `${h % 12 || 12}:${String(mm).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`; }
@@ -5989,13 +6120,14 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { let k = e.key.toLowerCase(); k = KEYMAP[k] || k; keys.delete(k); if (k === 'v') radioSet(false); if (k === 'r' && throwing) { throwing = false; pressed.add('throw'); } });
 addEventListener('blur', () => keys.clear());
-addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.has = true; if (running && !$('#game').hidden && $('#modal').hidden && !journalOpen && !uiMenuOpen()) { const locked = document.pointerLockElement === (renderer && renderer.domElement); if (!locked && !matchMedia('(pointer: coarse)').matches) return; const k = locked ? 0.0026 : 0.004; yaw += (e.movementX || 0) * k; pitch = clamp(pitch - (e.movementY || 0) * k * 0.7, PITCH_MIN, PITCH_MAX); } });
+addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.has = true; if (running && !$('#game').hidden && $('#modal').hidden && !journalOpen && !uiMenuOpen()) { const locked = document.pointerLockElement === (renderer && renderer.domElement); if (!locked && !matchMedia('(pointer: coarse)').matches) return; const k = (locked ? 0.0026 : 0.004) * (menuOpt.sens || 1); yaw += (e.movementX || 0) * k; pitch = clamp(pitch - (e.movementY || 0) * k * 0.7, PITCH_MIN, PITCH_MAX); } });
 addEventListener('wheel', e => { if (running && w && w.opt.role === 'inv') pressed.add(e.deltaY > 0 ? 'wheeldown' : 'wheelup'); }, { passive: true });
 let useHeld = false; addEventListener('mouseup', e => { if (e.button === 0) useHeld = false; }); addEventListener('blur', () => { useHeld = false; });
 function canvasDown(e) { if (!running || !w || journalOpen || !$('#modal').hidden) return; if (w.opt.role === 'inv' && w.invs[ME] && w.invs[ME].escaped) { specIdx++; return; } if (e.pointerType !== 'touch' && !matchMedia('(pointer: coarse)').matches && document.pointerLockElement !== renderer.domElement) { try { const r = renderer.domElement.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) {} } if (e.button === 0) { const me = w.invs[ME], toma = w.opt.role === 'inv' && grabAim && grabAim.ok && me && me.slots.includes(null); pressed.add(toma ? 'e' : ' '); useHeld = !toma; } if (e.button === 2 && w.opt.role === 'inv') { throwing = true; throwHold = 0; } }
 function canvasUp(e) { if (e.button === 2 && throwing) { throwing = false; pressed.add('throw'); } }
 
 // ---------- Bucle ----------
+let renderView = () => renderer.render(scene, camera);
 let last = 0, hudT = 0;
 function frame(ts) {
   if (!running) return; requestAnimationFrame(frame);
@@ -6035,7 +6167,7 @@ function frame(ts) {
   // con el reloj de la partida, no el de la página: con el otro, huellas, marcas y agujas «vencían» antes de dibujarse
   updateScene(w.t, dt); updateCamera(dt);
   if (shakeAmt > 0) { camera.position.x += (Math.random() - 0.5) * shakeAmt * 0.3; camera.position.y += (Math.random() - 0.5) * shakeAmt * 0.3; shakeAmt = Math.max(0, shakeAmt - dt * 1.5); }
-  renderer.render(scene, camera);
+  renderView();
   hudT -= dt; if (hudT <= 0) { hudT = 0.12; hud(); }
   $('#throwbar').hidden = !throwing; if (throwing) $('#throwbar i').style.width = Math.min(100, throwHold * 100) + '%';
   if (w.over) { running = false; showEnd(); }
@@ -6178,6 +6310,7 @@ function menu() {
     ${menuOpt.role !== 'bots' ? `<label>Libreta</label>${seg('libreta', [['manual', 'Tú la llenas'], ['auto', 'Los bots anotan lo que ven']], menuOpt.libreta)}` : ''}
     <label>Dificultad</label>${seg('diff', [['facil', 'Fácil'], ['normal', 'Normal'], ['pesadilla', 'Pesadilla']], menuOpt.diff)}
     <label>Calidad gráfica</label>${seg('quality', [['auto','Automática'], ['low','Ligera'], ['balanced','Equilibrada'], ['high','Alta']], NDAVisualQuality.preference)}
+    <label>Efectos de pantalla</label>${seg('fx', [['todos', 'Completos'], ['suave', 'Suaves: sin sacudidas ni destellos']], menuOpt.fx)}
     <label>Consejos en pantalla</label>${seg('tips', [['si', 'Sí'], ['no', 'No'], ['reset', 'Volver a mostrarlos']], menuOpt.tips)}`;
   $('#opts').querySelectorAll('.seg[data-name] button').forEach(b => b.onclick = () => { const n = b.parentElement.dataset.name;if(n==='quality'){NDAVisualQuality.select(b.dataset.v);NDAVisualQuality.apply(renderer,flash);menu();return;} menuOpt[n] = ['nInv', 'night'].includes(n) ? +b.dataset.v : b.dataset.v; if (n === 'tips' && b.dataset.v === 'reset') { fb.tips.clear(); try { localStorage.removeItem('nda_tips'); } catch (e) {} menuOpt.tips = 'si'; } menu(); });
   $('#catalog').innerHTML = `<table><thead><tr><th>Ánima</th><th>Visión cerca / lejos · oído</th><th>Velocidad · caza → tope</th><th>Caza cuando</th><th>Pasiva</th><th>Habilidad</th><th>Sello</th><th>Espanto</th></tr></thead><tbody>` +
@@ -6190,7 +6323,7 @@ $('#mute').onclick = () => { if (!audio) return; audio.muted = !audio.muted; $('
 $('#quit').onclick = toMenu; $('#jbtn').onclick = () => { $('#jbtn').blur(); toggleJournal(); }; /* con función: toggleJournal se redefine en ui3d.js y el botón abría la versión vieja, invisible */ $('#mini').onclick = () => { infoPinned = !infoPinned; };
 { let lid = null, lx = 0, ly = 0; const st = $('#stage');
   st.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || lid !== null) return; lid = e.pointerId; lx = e.clientX; ly = e.clientY; });
-  st.addEventListener('pointermove', e => { if (e.pointerId !== lid) return; yaw += (e.clientX - lx) * 0.006; pitch = clamp(pitch - (e.clientY - ly) * 0.004, PITCH_MIN, PITCH_MAX); lx = e.clientX; ly = e.clientY; });
+  st.addEventListener('pointermove', e => { if (e.pointerId !== lid) return; const k = menuOpt.sens || 1; yaw += (e.clientX - lx) * 0.006 * k; pitch = clamp(pitch - (e.clientY - ly) * 0.004 * k, PITCH_MIN, PITCH_MAX); lx = e.clientX; ly = e.clientY; });
   const end = e => { if (e.pointerId === lid) lid = null; }; st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end); }
 $('#simBtn').onclick = () => {
   const per = +$('#simN').value, nInv = +$('#simInv').value; const res = GHOSTS.map(G => ({ G, g: 0, n: 0, time: 0, d: 0, h: 0, causes: {} })); let k = 0; const total = per * res.length; $('#simBtn').disabled = true;
@@ -7252,7 +7385,10 @@ updateScene = function (t, dt) {
   _updateSceneAmb(t, dt); if (!ambi || !w || !scene || ambi.G.parent !== scene) return; const vk = viewKind(), inv = vk === 'inv', V = viewer(), A = ambi, vf = V ? V.f : 0;
   const inside = V && !(V.f === 0 && V.y >= 39), hunt = !!(w.g.hunt && inside);
   if (inv) { // de noche manda la luz de verdad: el ambiente baja y se enfría
-    ambient.intensity = 1.25; ambient.color.setHex(hunt ? 0x4a2236 : 0x37406e); hemi.intensity = 0.5; scene.fog.near = 9; scene.fog.far = 32; flash.intensity *= 1.75; flash.angle = 0.47; flash.penumbra = 0.62; flash.distance = 20; }
+    ambient.intensity = 1.25; ambient.color.setHex(hunt ? 0x4a2236 : 0x37406e); hemi.intensity = 0.5; scene.fog.near = 9; scene.fog.far = 32; flash.intensity *= 1.75; flash.angle = 0.47; flash.penumbra = 0.85; flash.distance = 20; }
+  { // la linterna rebota: alrededor del círculo se adivinan los muebles, sin quitarle miedo a lo que queda lejos
+    if (!A.rebote) { A.rebote = new THREE.PointLight(0xffe0b0, 0, 7.5, 1.3); A.G.add(A.rebote); } const L = A.rebote, on = inv && flash.visible !== false && flash.intensity > 0.5; ambDir.copy(flash.target.position).sub(flash.position).normalize();
+    L.intensity = on ? Math.min(2.6, flash.intensity * 0.085) : 0; L.color.copy(flash.color); L.position.copy(flash.position).addScaledVector(ambDir, 0.9); }
   scene.fog.color.setHex(hunt ? 0x1c0710 : AMB_COL.noche);
   roomLights.forEach((p, k) => { const h = A.halos[k], lampOn = p.intensity > 0 && p.distance === 13; if (lampOn) { const z = 1 + Math.sin(t * 21 + k * 3) * 0.02 + (Math.sin(t * 2.3 + k * 7) > 0.985 ? -0.35 : 0); p.intensity *= (hunt ? 0.85 : 1.3) * z; p.distance = 15; p.color.setHex(hunt ? AMB_COL.caza : AMB_COL.foco); }
     h.s.visible = lampOn; if (h.c) h.c.visible = lampOn; const u = A.dust.material.uniforms.uL.value[k]; u.set(p.position.x, p.position.y - 0.6, p.position.z, lampOn ? 1 : 0);
@@ -7570,6 +7706,149 @@ const _updateCameraGrab = updateCamera;
 updateCamera = function (dt) { const V = viewer(), me = w && w.opt.role === 'inv' ? w.invs[ME] : null; if (crouching && (!me || !me.alive || me.hidden >= 0 || keys.has('shift'))) crouching = false; // correr te pone de pie
   crouchK += ((V && V.crouch ? 1 : 0) - crouchK) * Math.min(1, dt * 10); _updateCameraGrab(dt); if (V && V.kind === 'inv' && V.alive && menuOpt.cam === 'fp') flash.intensity *= clamp((1.58 - crouchK * 0.75) / Math.max(0.05, Math.sin(-pitch)) / 3.6, 0.22, 1); /* de cerca la linterna no quema lo que está en el suelo */ camera.updateMatrixWorld(); grabAim = grabScan(); grabShow(performance.now() / 1000); };
 window.__grab = () => ({ aim: grabAim && { kind: grabAim.it.kind, ok: grabAim.ok, id: grabAim.it.id }, crouching, crouchK });
+
+// ================= v2.2 · Terror analógico en pantalla: cómo se ve y se oye que el juego se rompe =================
+// La regla de oro: durante la ruptura no hay letreros ni avisos. Tiene que parecer un error, y el error se arregla solo.
+const RU = { key: '', R: null, wire: null, hall: null, vx: 0, vy: 0, steps: 0, buzz: 0, shown: 0 };
+const suave = () => menuOpt.fx === 'suave';
+const ruMe = () => w && w.opt.role === 'inv' ? w.invs[ME] : null;
+function ruVelo(k) { let el = $('#ruVelo'); if (!el) { el = document.createElement('div'); el.id = 'ruVelo'; $('#stage').after(el); } el.style.opacity = k; }
+function ruptOpen(R) {
+  if (!w.lab && w.ruptS) try { localStorage.setItem(RU_KEY, JSON.stringify(w.ruptS.used.length >= 5 ? [] : w.ruptS.used)); } catch (e) {}
+  RU.R = R; RU.steps = 0; RU.buzz = 0; $('#game').classList.toggle('sinhud', R.k !== 'pared' && R.k !== 'solo'); $('#game').classList.add('roto');
+  if (R.k === 'pared') { tone(52, 2.2, 'sine', 0.3, null, -8); noise(1.9, 'lowpass', 260, 0.6, 0.35, null, 0, 0.5); tone(1220, 0.05, 'square', 0.05, null); }
+  if (R.k === 'otro') { duck(0.7); ruHallBuild(R); }
+  if (R.k === 'piso') { duck(1); tone(130, 3.2, 'sine', 0.22, null, -95); noise(3.6, 'bandpass', 420, 0.4, 0.18, null, 0.2, 1.4); }
+  if (R.k === 'solo') tone(38, 4.6, 'sine', 0.22, null, 4);
+  if (R.k === 'congelado') ruptAtasco(3.1);
+}
+function ruptClose(R) {
+  RU.R = null; $('#game').classList.remove('sinhud', 'roto'); if (scene) scene.overrideMaterial = null; ruVelo(0);
+  if (R.k === 'otro') { ruHallDrop(); yaw = R.a; pitch = 0; duck(0.35); glitch(0.35); noise(0.5, 'lowpass', 500, 0.8, 0.4, null); }
+  if (R.k === 'piso') { glitch(0.4); tone(60, 0.35, 'sine', 0.5, null, -25); if (!suave()) shakeAmt = Math.max(shakeAmt, 0.35); }
+  if (R.k === 'pared') { tone(70, 0.3, 'sine', 0.35, null, -30); glitch(0.25); }
+  if (R.k === 'congelado') { yaw += Math.PI; pitch = 0; glitch(0.3); setTimeout(() => { const me = ruMe(); if (running && me && me.alive) spawnShadow({ f: me.f, x: me.x, y: me.y }); }, 250); tone(48, 1, 'sine', 0.25, null, -10); }
+}
+// el sonido se queda pegado como disco rayado: un pedacito que se repite, y silencio debajo
+function ruptAtasco(sec) { if (!audio || audio.muted) return; duck(0.05); for (let k = 0; k < sec / 0.085; k++) { tone(196, 0.05, 'square', suave() ? 0.03 : 0.07, null, 0, k * 0.085); noise(0.03, 'bandpass', 2100, 2, suave() ? 0.03 : 0.07, null, k * 0.085); } }
+
+// ---------- El otro lado: un pasillo de la casona que se repite igual cada cuatro metros ----------
+const HALL = { mod: 4, w: 2.3, h: 2.75 };
+function ruTex(wd, ht, fn, rx, ry) { const c = document.createElement('canvas'); c.width = wd; c.height = ht; fn(c.getContext('2d'), wd, ht); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx || 1, ry || 1); t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t; }
+function ruHallBuild(R) {
+  ruHallDrop(); const s = new THREE.Scene(); s.background = new THREE.Color(0x060407); s.fog = new THREE.Fog(0x060407, 6, 19);
+  const cal = ruTex(256, 176, (c, a, b) => { c.fillStyle = '#cfc4a4'; c.fillRect(0, 0, a, b); for (let k = 0; k < 900; k++) { c.fillStyle = `rgba(${k % 2 ? '90,70,40' : '235,225,195'},${Math.random() * 0.09})`; c.fillRect(Math.random() * a, Math.random() * b, 2 + Math.random() * 16, 1 + Math.random() * 5); }
+    c.fillStyle = '#6b2f25'; c.fillRect(0, b * 0.68, a, b * 0.32); c.fillStyle = '#2b1512'; c.fillRect(0, b * 0.675, a, 3); c.fillStyle = 'rgba(40,20,10,.25)'; for (let k = 0; k < 7; k++) { const x = Math.random() * a; c.fillRect(x, 0, 2, 40 + Math.random() * 70); } });
+  const mosaico = ruTex(128, 128, (c, a) => { const q = a / 4; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? '#5a4a3c' : '#a89a78'; c.fillRect(i * q, j * q, q, q); c.fillStyle = (i + j) % 2 ? '#7a3a2c' : '#3f4a46'; c.beginPath(); c.moveTo(i * q + q / 2, j * q + 5); c.lineTo(i * q + q - 5, j * q + q / 2); c.lineTo(i * q + q / 2, j * q + q - 5); c.lineTo(i * q + 5, j * q + q / 2); c.fill(); } }, 2, 1.2);
+  const M = { cal: new THREE.MeshLambertMaterial({ map: cal }), piso: new THREE.MeshLambertMaterial({ map: mosaico }), techo: new THREE.MeshLambertMaterial({ color: 0x4a4038 }), madera: new THREE.MeshLambertMaterial({ color: 0x3a2416 }), marco: new THREE.MeshLambertMaterial({ color: 0x24150d }), laton: new THREE.MeshBasicMaterial({ color: 0x9a7a3a }) };
+  const P = (a, b, m, x, y, z, rx, ry) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(a, b), m); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, 0); return o; }, B = (a, b, c, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), m); o.position.set(x, y, z); return o; };
+  const mods = []; for (let n = 0; n < 11; n++) { const g = new THREE.Group(), L = HALL.mod, a = HALL.w / 2, h = HALL.h;
+    g.add(P(L, HALL.w, M.piso, L / 2, 0, 0, -Math.PI / 2), P(L, HALL.w, M.techo, L / 2, h, 0, Math.PI / 2), P(L, h, M.cal, L / 2, h / 2, -a), P(L, h, M.cal, L / 2, h / 2, a, 0, Math.PI));
+    for (const z of [-a, a]) { const q = Math.sign(z); g.add(B(1.02, 2.12, 0.08, M.marco, 2, 1.06, z - q * 0.03), B(0.84, 2, 0.1, M.madera, 2, 1, z - q * 0.05), B(0.62, 0.7, 0.13, M.marco, 2, 1.5, z - q * 0.05), B(0.62, 0.7, 0.13, M.marco, 2, 0.6, z - q * 0.05), B(0.06, 0.06, 0.2, M.laton, 2.32, 1, z - q * 0.06)); }
+    const foco = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe0a0 })); foco.position.set(0.2, h - 0.35, 0); g.add(foco, B(0.015, 0.3, 0.015, M.marco, 0.2, h - 0.15, 0)); g.foco = foco; s.add(g); mods.push(g); }
+  const amb1 = new THREE.AmbientLight(0x8a7a66, 0.55), l1 = new THREE.PointLight(0xffc480, 5.5, 8, 1.7), l2 = new THREE.PointLight(0xffc480, 5.5, 8, 1.7); s.add(amb1, l1, l2);
+  // quien viene detrás: solo una silueta, y solo se mueve cuando no la miras
+  const fig = makeCharacter('ines'), negro = new THREE.MeshBasicMaterial({ color: 0x020203 }); fig.g.traverse(o => { if (o.isMesh) o.material = negro; if (o.isSprite) o.visible = false; }); fig.g.scale.y = 1.22; fig.g.visible = false; s.add(fig.g);
+  const sal = new THREE.Group(); sal.add(B(0.1, HALL.h, HALL.w, M.cal, 0.1, HALL.h / 2, 0), B(0.06, 2.2, 1.15, M.marco, 0.03, 1.1, 0), new THREE.Mesh(new THREE.PlaneGeometry(0.9, 2.05), new THREE.MeshBasicMaterial({ color: 0xbfd0ff, fog: false }))); sal.children[2].position.set(-0.02, 1.03, 0); sal.children[2].rotation.y = -Math.PI / 2; const ls = new THREE.PointLight(0x9fb4ff, 14, 10, 1.5); ls.position.set(-1, 1.4, 0); sal.add(ls); sal.visible = false; s.add(sal);
+  const cam = new THREE.PerspectiveCamera(74, innerWidth / innerHeight, 0.05, 60);
+  RU.hall = { s, cam, mods, l1, l2, fig: fig.g, sal, x: 1.2, y: 0, max: 1.2, figX: -9, tex: [cal, mosaico], bob: 0, done: false }; yaw = 0; pitch = 0; RU.vx = RU.vy = 0;
+}
+function ruHallDrop() { const H = RU.hall; if (!H) return; H.s.traverse(o => { if (o.geometry) o.geometry.dispose(); }); H.tex.forEach(t => t.dispose()); RU.hall = null; }
+function ruHallTick(R, dt) {
+  const H = RU.hall, t = w.t - R.t0, c = Math.cos(yaw), s = Math.sin(yaw), ad = (keys.has('w') ? 1 : 0) - (keys.has('s') ? 1 : 0) - joy.y, la = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0) + joy.x;
+  let mx = c * ad - s * la, my = s * ad + c * la; const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; } const v = 2.5, k = Math.min(1, dt * 9); RU.vx += (mx * v - RU.vx) * k; RU.vy += (my * v - RU.vy) * k;
+  const lim = HALL.w / 2 - 0.32, tope = H.sal.visible ? H.sal.position.x + 0.4 : 1e9; H.x = clamp(H.x + RU.vx * dt, Math.max(0.4, H.figX + 3.2), tope); H.y = clamp(H.y + RU.vy * dt, -lim, lim); H.max = Math.max(H.max, H.x);
+  const vel = Math.hypot(RU.vx, RU.vy); H.bob += vel * dt; const paso = Math.floor(H.bob / 1.25); if (paso !== RU.steps) { RU.steps = paso; noise(0.07, 'lowpass', 700, 1, 0.22, null); if (t > 6) noise(0.08, 'lowpass', 420, 1, 0.12, null, 0.42); } // el segundo paso no es tuyo
+  const m0 = Math.floor(H.x / HALL.mod); H.mods.forEach((g, n) => { const i = m0 - 4 + n; g.position.x = i * HALL.mod; const viva = (i + 0.6) * HALL.mod > H.max - 2.5; g.foco.material.color.setHex(viva ? 0xffe0a0 : 0x1a1410); }); // los focos se apagan detrás de ti
+  const par = !suave() && Math.sin(t * 31) * Math.sin(t * 7.3) > 0.72 ? 0.35 : 1, n1 = Math.ceil((H.x - 0.2) / HALL.mod); H.l1.position.set(n1 * HALL.mod + 0.2, HALL.h - 0.45, 0); H.l2.position.set((n1 - 1) * HALL.mod + 0.2, HALL.h - 0.45, 0); H.l1.intensity = 5.5 * par; H.l2.intensity = H.l2.position.x > H.max - 4 ? 4 * par : 0;
+  // la silueta: te sigue por el lado oscuro; de frente se queda quieta
+  const mira = c < 0.25; if (t > 7) { H.fig.visible = true; if (!mira) H.figX = Math.max(H.figX, Math.min(H.x - 3.4, H.figX + dt * (t > 14 ? 2.9 : 1.9))); H.figX = Math.max(H.figX, H.x - 9);
+    if (mira) { const n = Math.floor((H.figX - 1.2) / HALL.mod); H.l2.position.x = n * HALL.mod + 0.2; H.l2.intensity = 7; H.mods.forEach(g => { if (Math.abs(g.position.x - n * HALL.mod) < 0.1) g.foco.material.color.setHex(0xffe0a0); }); } } H.fig.position.set(H.figX, 0, 0); H.fig.rotation.y = Math.PI / 2;
+  if (t > 15 && !H.sal.visible) { H.sal.visible = true; H.sal.position.set(H.x + 11, 0, 0); tone(62, 1.4, 'sine', 0.3, null, -10); noise(0.9, 'bandpass', 900, 3, 0.14, null, 0, 0.3); }
+  if (H.sal.visible) { H.mods.forEach(g => g.visible = g.position.x < H.sal.position.x); if (H.x > H.sal.position.x - 0.35 && !H.done) { H.done = true; if (NET.mode === 'guest') netActs.push({ k: 'ruptFin' }); else ruptEnd(w, w.invs[ME]); } }
+  if ((RU.buzz -= dt) <= 0) { RU.buzz = 1.6; tone(120, 1.8, 'sawtooth', 0.018, null); tone(60, 1.8, 'sine', 0.06, null); }
+  const ey = 1.58 + Math.abs(Math.cos(H.bob * 2.5)) * 0.04 * Math.min(1, vel / 2); H.cam.aspect = innerWidth / innerHeight; H.cam.updateProjectionMatrix(); H.cam.position.set(H.x, ey, H.y); H.cam.lookAt(H.x + c * Math.cos(pitch) * 4, ey + Math.sin(pitch) * 4, H.y + s * Math.cos(pitch) * 4);
+  ruVelo(clamp(1 - t / 0.5, 0, 1) || clamp((t - RUPT.otro.dur + 0.5) / 0.5, 0, 1));
+}
+
+// ---------- Cámara y dibujo ----------
+const _updateCameraRu = updateCamera;
+updateCamera = function (dt) {
+  const me = ruMe(), R = me && me.alive && me.rupt && w.t < me.rupt.until + 0.3 ? me.rupt : null, key = R ? R.k + R.t0 : '';
+  if (key !== RU.key) { if (RU.R) ruptClose(RU.R); RU.key = key; if (R) ruptOpen(R); }
+  if (!R) return _updateCameraRu(dt); const t = w.t - R.t0;
+  if (R.k === 'solo') { const obj = t < R.until - R.t0 - 1.7 ? R.a : R.a + Math.PI, d = Math.atan2(Math.sin(obj - yaw), Math.cos(obj - yaw)); yaw += clamp(d, -1, 1) * Math.min(1, dt * 2.6); pitch += (0 - pitch) * Math.min(1, dt * 2); }
+  if (R.k === 'pared') { const q = clamp((t - 0.3) / (RUPT.pared.dur - 0.7), 0, 1); me.x = R.x0 + (R.x1 - R.x0) * q; me.y = R.y0 + (R.y1 - R.y0) * q; const d = Math.atan2(Math.sin(R.a - yaw), Math.cos(R.a - yaw)); yaw += d * Math.min(1, dt * 5); }
+  _updateCameraRu(dt);
+  if (R.k === 'piso') { const e = t < 1.9 ? Math.pow(t / 1.9, 2) : 1, baja = e * 7.5 + Math.max(0, t - 1.9) * 0.5; camera.position.y -= baja; camera.position.x += Math.sin(t * 0.9) * e * 0.5; const p = pitch * (1 - e) + 1.15 * e; camera.lookAt(camera.position.x + Math.cos(yaw + t * 0.08) * Math.cos(p) * 4, camera.position.y + Math.sin(p) * 4, camera.position.z + Math.sin(yaw + t * 0.08) * Math.cos(p) * 4); camera.updateMatrixWorld(); if (suave()) ruVelo(t < 0.5 ? t * 2 : t < 1.9 ? 1 : clamp(2.4 - t, 0, 1)); }
+  if (R.k === 'otro') ruHallTick(R, dt);
+};
+// el dibujo del cuadro: normal, en alambre (la casa sin piel) o congelado
+renderView = function () {
+  const R = RU.R; if (!R) return renderer.render(scene, camera); const t = w.t - R.t0;
+  if (R.k === 'otro' && RU.hall) return renderer.render(RU.hall.s, RU.hall.cam);
+  if (R.k === 'congelado' && t > 0.12) return; // el último cuadro se queda en pantalla
+  const alambre = R.k === 'piso' ? t > 0.9 : R.k === 'pared' && t > 0.75 && t < 1.55, gv = ghostMesh && ghostMesh.g.visible;
+  if (R.k !== 'solo' && ghostMesh) ghostMesh.g.visible = false; // que se rompa la casa nunca enseña dónde está el ánima
+  if (alambre) { if (!RU.wire) RU.wire = new THREE.MeshBasicMaterial({ color: 0x7f8fa8, wireframe: true, fog: false, transparent: true, opacity: 0.3 }); scene.overrideMaterial = RU.wire; }
+  const fg = floorGroups.map(g => g.visible); if (alambre) floorGroups.forEach(g => g.visible = true);
+  renderer.render(scene, camera); scene.overrideMaterial = null; floorGroups.forEach((g, k) => g.visible = fg[k]); if (ghostMesh) ghostMesh.g.visible = gv;
+};
+// de una noche a otra no se repiten hasta haberlas visto todas
+const RU_KEY = 'nda_rupturas', ruVistas = () => { try { return JSON.parse(localStorage.getItem(RU_KEY) || '[]'); } catch (e) { return []; } };
+const _newWorldRu3 = newWorld; newWorld = function (opt) { return _newWorldRu3(Object.assign({ rupturas: ruVistas() }, opt)); };
+const _hudRu = hud; hud = function () { if (RU.R && RU.R.k === 'congelado') return; _hudRu(); };
+// efectos suaves: sin sacudidas ni destellos
+const _glitchRu = glitch; glitch = function (sec) { $('#game').classList.toggle('suave', suave()); _glitchRu(suave() ? Math.min(0.3, sec || 0.3) : sec); if (suave()) shakeAmt = 0; };
+{ const st = document.createElement('style'); st.textContent = '#ruVelo{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:1}#game.sinhud>*:not(#stage):not(#ruVelo):not(#modal):not(#joy):not(#touch){visibility:hidden}#game.suave.glitch canvas{animation:none;filter:saturate(.5)}#game.suave.glitch:after{display:none}'; document.head.appendChild(st); }
+window.__ru = RU;
+
+// ================= v2.2 · Entrar rápido y jugar cómodo: botón arriba, opciones que se recuerdan, sensibilidad y letra legible =================
+const OPC_KEY = 'nda_opciones', OPC_VALIDO = { nInv: v => [1, 2, 3, 4].includes(v), char: v => typeof v === 'string' && !!CHARS[v], cam: v => ['fp', 'hombro'].includes(v), fx: v => ['todos', 'suave'].includes(v), tips: v => ['si', 'no'].includes(v), diff: v => ['facil', 'normal', 'pesadilla'].includes(v), libreta: v => ['manual', 'auto'].includes(v), modo: v => typeof v === 'string', sens: v => v >= 0.3 && v <= 2.5 };
+menuOpt.sens = 1;
+try { const s = JSON.parse(localStorage.getItem(OPC_KEY) || '{}'); for (const k in OPC_VALIDO) if (s[k] !== undefined && OPC_VALIDO[k](s[k])) menuOpt[k] = s[k]; } catch (e) {}
+function opcGuardar() { try { localStorage.setItem(OPC_KEY, JSON.stringify(Object.fromEntries(Object.keys(OPC_VALIDO).map(k => [k, menuOpt[k]])))); } catch (e) {} }
+// lo primero que se ve al abrir: con qué vas a jugar y el botón para entrar
+{ const d = document.createElement('div'); d.id = 'entrar'; d.innerHTML = '<button id="playTop">Entrar a la casona</button><button id="onTop" type="button">Jugar en línea</button><span id="resumen"></span>'; $('.hero').appendChild(d);
+  $('#playTop').onclick = () => $('#play').click(); $('#onTop').onclick = () => $('#online').scrollIntoView({ behavior: suave() ? 'auto' : 'smooth' }); }
+function opcResumen() { const camp = menuOpt.modo === 'campana', c = camp ? campLoad() : null, n = (NAMES.find(x => x[2] === menuOpt.char) || NAMES[0])[0];
+  $('#resumen').textContent = `${camp ? `Campaña, noche ${c && !c.done ? c.night : 1}` : 'Noche libre'} · ${n} · ${menuOpt.nInv === 1 ? 'en solitario' : `${menuOpt.nInv} investigadores (${menuOpt.nInv - 1} ${menuOpt.nInv === 2 ? 'es bot' : 'son bots'})`}`; }
+const _menuOpc = menu; menu = function () { _menuOpc(); opcGuardar(); opcResumen(); };
+// ajustes que se tocan en plena partida
+{ const p = $('#volPanel'), s = document.createElement('label'), f = document.createElement('label'); s.innerHTML = 'Sensibilidad <input type="range" id="sensR" min="0.3" max="2.5" step="0.1"><b id="sensV"></b>'; f.innerHTML = '<input type="checkbox" id="fxSuave"> Efectos suaves'; p.append(s, f);
+  const r = $('#sensR'), v = $('#sensV'), c = $('#fxSuave'), pon = () => { r.value = menuOpt.sens; v.textContent = '×' + (+menuOpt.sens).toFixed(1); c.checked = menuOpt.fx === 'suave'; }; pon();
+  r.oninput = () => { menuOpt.sens = +r.value; pon(); opcGuardar(); }; c.onchange = () => { menuOpt.fx = c.checked ? 'suave' : 'todos'; opcGuardar(); }; $('#volBtn').title = 'Sonido, sensibilidad y efectos'; $('#volBtn').addEventListener('click', pon); }
+{ const st = document.createElement('style'); st.textContent = `
+#entrar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}#entrar button{border-radius:999px;padding:12px 24px;font-size:18px;font-weight:700;border:1px solid var(--gold);cursor:pointer;min-height:48px}#playTop{background:var(--gold);color:var(--ink)}#onTop{background:rgba(18,13,34,.85);color:var(--bone)}#resumen{font-size:15px;color:var(--bone);flex-basis:100%;text-shadow:0 1px 3px #000}
+small{font-size:max(12px,.78em)}#roomTag{font-size:12.5px;opacity:1}#left b,#left .hp{color:#a6e0a0}.chars button small{font-size:12px}#tool .dev small,#tool .dev.tool-v17 small,#tbtns button{font-size:12px}kbd{font-size:max(12px,.8em)}
+#volPanel label{font-size:14px}#volPanel input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+#prompt:not(:empty){background:rgba(12,8,24,.72);border-radius:12px;padding:5px 14px}#game.leyendo #touch,#game.leyendo #tip,#game.leyendo #feed,#game.leyendo #lockhint,#game.leyendo #blogBtn,#game.leyendo #roomTag{display:none!important}#mini b,#mini .san{color:#a6e0a0!important}
+@media(max-width:520px){#top{left:52px!important;right:140px;transform:none!important;justify-content:flex-start;white-space:nowrap;overflow:hidden}#top .hora{display:none}#roomTag{left:8px;right:8px;transform:none;text-align:center;white-space:normal}}
+@media(max-width:760px),(pointer:coarse){#journal{width:min(440px,calc(100% - 16px))!important;box-sizing:border-box}#feed{font-size:12px}#left,#top{font-size:12.5px}}`; document.head.appendChild(st); }
+// con la libreta abierta, los botones táctiles y los consejos se quitan: tapaban las marcas y «Es esta»
+const _toggleJournalOpc = toggleJournal; toggleJournal = function () { _toggleJournalOpc(); $('#game').classList.toggle('leyendo', journalOpen); };
+const _startOpc = start; start = function (...a) { $('#game').classList.remove('leyendo'); return _startOpc(...a); };
+menu();
+
+// ================= v2.2 · Rendimiento: lo chico que está lejos no se dibuja =================
+// Una taza a veinte metros mide menos que un punto y cuesta lo mismo que un muro. Solo aplica a tu vista:
+// la cámara de video y el espejo siguen viendo todo. Nunca se quitan personas, ánima, luces ni pruebas.
+const LEJOS = 5, REN = { list: [], t: 0, tl: 0, sc: null, off: 0 }, renV = new THREE.Vector3();
+function renLista() {
+  for (const c of [camRig, casa3d.tvRig, VM.rtCam]) if (c) c.layers.enable(LEJOS);
+  const no = new Set([ghostMesh && ghostMesh.g, ...invMeshes.map(r => r.g)]); REN.list = []; REN.sc = scene;
+  (function anda(o) { if (no.has(o) || o.isLight) return; // personas y ánima completas, siempre
+    if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && o.geometry) { const m = Array.isArray(o.material) ? o.material[0] : o.material;
+      if (m && !m.isMeshBasicMaterial && !m.transparent && !(m.emissive && m.emissive.getHex() && m.emissiveIntensity > 0)) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const b = o.geometry.boundingSphere; if (b && b.radius < 2.2) REN.list.push(o); } }
+    for (const c of o.children) anda(c); })(scene);
+}
+function renTick(dt) {
+  if (!scene || !w) return; REN.tl -= dt; REN.t -= dt; if (REN.sc !== scene || REN.tl <= 0) { REN.tl = 2; renLista(); REN.t = 0; } if (REN.t > 0) return; REN.t = 0.2;
+  const todo = viewKind() !== 'inv' || !!RU.R, detalle = NDAVisualQuality.current().detail ? 1 : 0.75, piso = Math.floor((camera.position.y + 0.2) / FH); REN.off = 0;
+  for (const o of REN.list) { const b = o.geometry.boundingSphere; renV.copy(b.center).applyMatrix4(o.matrixWorld); const e = o.matrixWorld.elements, r = b.radius * Math.max(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[4], e[5], e[6]), Math.hypot(e[8], e[9], e[10])), otro = Math.floor((renV.y + 0.05) / FH) !== piso;
+    const lim = (r < 0.22 ? 9 : r < 0.5 ? 14 : r < 1.1 ? 21 : 30) * detalle * (otro ? 0.6 : 1), lejos = !todo && renV.distanceTo(camera.position) - r > lim; if (lejos) REN.off++; o.layers.set(lejos ? LEJOS : 0); }
+}
+const _updateCameraRen = updateCamera; updateCamera = function (dt) { _updateCameraRen(dt); renTick(dt); };
 
 document.getElementById('loading').remove();
 </script>

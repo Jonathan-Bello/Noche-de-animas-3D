@@ -87,7 +87,7 @@ function musicPlay(on) { ambience(on); return; try { if (!music) { music = new A
 const keys = new Set(), pressed = new Set();
 let mouse = { x: 0, y: 0, has: false }, throwHold = 0, throwing = false;
 const joy = { x: 0, y: 0 };
-let menuOpt = { role: 'inv', nInv: 3, ghost: 'random', night: 600, equip: 'normal', diff: 'normal', cursed: 'none', char: 'ines', tips: 'si', cam: 'fp', libreta: 'manual', modo: 'campana', reglas: 'esencial' };
+let menuOpt = { role: 'inv', nInv: 3, ghost: 'random', night: 600, equip: 'normal', diff: 'normal', cursed: 'none', char: 'ines', tips: 'si', cam: 'fp', fx: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'suave' : 'todos', libreta: 'manual', modo: 'campana', reglas: 'esencial' };
 
 // Escultura vectorial: todo mate y de caras planas, sin la textura de grano (GDD §9.3)
 function LambertFlat(o) { o = Object.assign({}, o || {}); if (o.map && o.map === paper) delete o.map; return new THREE.MeshStandardMaterial(Object.assign({ flatShading: true, roughness: 0.95, metalness: 0 }, o)); }
@@ -601,7 +601,7 @@ function playEvents() {
 }
 
 // ---------- Interfaz ----------
-let shakeAmt = 0; function shake(a) { shakeAmt = Math.max(shakeAmt, a); }
+let shakeAmt = 0; function shake(a) { if (suave()) return; shakeAmt = Math.max(shakeAmt, a); }
 function flashUI(kind) { const el = $('#vignette'); el.classList.remove('nuca'); void el.offsetWidth; el.classList.add(kind); }
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function clockStr(t) { const m = 23 * 60 + t / w.opt.night * 420; const h = Math.floor(m / 60) % 24, mm = Math.floor(m % 60); return `${h % 12 || 12}:${String(mm).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`; }
@@ -866,13 +866,14 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { let k = e.key.toLowerCase(); k = KEYMAP[k] || k; keys.delete(k); if (k === 'v') radioSet(false); if (k === 'r' && throwing) { throwing = false; pressed.add('throw'); } });
 addEventListener('blur', () => keys.clear());
-addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.has = true; if (running && !$('#game').hidden && $('#modal').hidden && !journalOpen && !uiMenuOpen()) { const locked = document.pointerLockElement === (renderer && renderer.domElement); if (!locked && !matchMedia('(pointer: coarse)').matches) return; const k = locked ? 0.0026 : 0.004; yaw += (e.movementX || 0) * k; pitch = clamp(pitch - (e.movementY || 0) * k * 0.7, PITCH_MIN, PITCH_MAX); } });
+addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.has = true; if (running && !$('#game').hidden && $('#modal').hidden && !journalOpen && !uiMenuOpen()) { const locked = document.pointerLockElement === (renderer && renderer.domElement); if (!locked && !matchMedia('(pointer: coarse)').matches) return; const k = (locked ? 0.0026 : 0.004) * (menuOpt.sens || 1); yaw += (e.movementX || 0) * k; pitch = clamp(pitch - (e.movementY || 0) * k * 0.7, PITCH_MIN, PITCH_MAX); } });
 addEventListener('wheel', e => { if (running && w && w.opt.role === 'inv') pressed.add(e.deltaY > 0 ? 'wheeldown' : 'wheelup'); }, { passive: true });
 let useHeld = false; addEventListener('mouseup', e => { if (e.button === 0) useHeld = false; }); addEventListener('blur', () => { useHeld = false; });
 function canvasDown(e) { if (!running || !w || journalOpen || !$('#modal').hidden) return; if (w.opt.role === 'inv' && w.invs[ME] && w.invs[ME].escaped) { specIdx++; return; } if (e.pointerType !== 'touch' && !matchMedia('(pointer: coarse)').matches && document.pointerLockElement !== renderer.domElement) { try { const r = renderer.domElement.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) {} } if (e.button === 0) { const me = w.invs[ME], toma = w.opt.role === 'inv' && grabAim && grabAim.ok && me && me.slots.includes(null); pressed.add(toma ? 'e' : ' '); useHeld = !toma; } if (e.button === 2 && w.opt.role === 'inv') { throwing = true; throwHold = 0; } }
 function canvasUp(e) { if (e.button === 2 && throwing) { throwing = false; pressed.add('throw'); } }
 
 // ---------- Bucle ----------
+let renderView = () => renderer.render(scene, camera);
 let last = 0, hudT = 0;
 function frame(ts) {
   if (!running) return; requestAnimationFrame(frame);
@@ -912,7 +913,7 @@ function frame(ts) {
   // con el reloj de la partida, no el de la página: con el otro, huellas, marcas y agujas «vencían» antes de dibujarse
   updateScene(w.t, dt); updateCamera(dt);
   if (shakeAmt > 0) { camera.position.x += (Math.random() - 0.5) * shakeAmt * 0.3; camera.position.y += (Math.random() - 0.5) * shakeAmt * 0.3; shakeAmt = Math.max(0, shakeAmt - dt * 1.5); }
-  renderer.render(scene, camera);
+  renderView();
   hudT -= dt; if (hudT <= 0) { hudT = 0.12; hud(); }
   $('#throwbar').hidden = !throwing; if (throwing) $('#throwbar i').style.width = Math.min(100, throwHold * 100) + '%';
   if (w.over) { running = false; showEnd(); }
@@ -1055,6 +1056,7 @@ function menu() {
     ${menuOpt.role !== 'bots' ? `<label>Libreta</label>${seg('libreta', [['manual', 'Tú la llenas'], ['auto', 'Los bots anotan lo que ven']], menuOpt.libreta)}` : ''}
     <label>Dificultad</label>${seg('diff', [['facil', 'Fácil'], ['normal', 'Normal'], ['pesadilla', 'Pesadilla']], menuOpt.diff)}
     <label>Calidad gráfica</label>${seg('quality', [['auto','Automática'], ['low','Ligera'], ['balanced','Equilibrada'], ['high','Alta']], NDAVisualQuality.preference)}
+    <label>Efectos de pantalla</label>${seg('fx', [['todos', 'Completos'], ['suave', 'Suaves: sin sacudidas ni destellos']], menuOpt.fx)}
     <label>Consejos en pantalla</label>${seg('tips', [['si', 'Sí'], ['no', 'No'], ['reset', 'Volver a mostrarlos']], menuOpt.tips)}`;
   $('#opts').querySelectorAll('.seg[data-name] button').forEach(b => b.onclick = () => { const n = b.parentElement.dataset.name;if(n==='quality'){NDAVisualQuality.select(b.dataset.v);NDAVisualQuality.apply(renderer,flash);menu();return;} menuOpt[n] = ['nInv', 'night'].includes(n) ? +b.dataset.v : b.dataset.v; if (n === 'tips' && b.dataset.v === 'reset') { fb.tips.clear(); try { localStorage.removeItem('nda_tips'); } catch (e) {} menuOpt.tips = 'si'; } menu(); });
   $('#catalog').innerHTML = `<table><thead><tr><th>Ánima</th><th>Visión cerca / lejos · oído</th><th>Velocidad · caza → tope</th><th>Caza cuando</th><th>Pasiva</th><th>Habilidad</th><th>Sello</th><th>Espanto</th></tr></thead><tbody>` +
@@ -1067,7 +1069,7 @@ $('#mute').onclick = () => { if (!audio) return; audio.muted = !audio.muted; $('
 $('#quit').onclick = toMenu; $('#jbtn').onclick = () => { $('#jbtn').blur(); toggleJournal(); }; /* con función: toggleJournal se redefine en ui3d.js y el botón abría la versión vieja, invisible */ $('#mini').onclick = () => { infoPinned = !infoPinned; };
 { let lid = null, lx = 0, ly = 0; const st = $('#stage');
   st.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || lid !== null) return; lid = e.pointerId; lx = e.clientX; ly = e.clientY; });
-  st.addEventListener('pointermove', e => { if (e.pointerId !== lid) return; yaw += (e.clientX - lx) * 0.006; pitch = clamp(pitch - (e.clientY - ly) * 0.004, PITCH_MIN, PITCH_MAX); lx = e.clientX; ly = e.clientY; });
+  st.addEventListener('pointermove', e => { if (e.pointerId !== lid) return; const k = menuOpt.sens || 1; yaw += (e.clientX - lx) * 0.006 * k; pitch = clamp(pitch - (e.clientY - ly) * 0.004 * k, PITCH_MIN, PITCH_MAX); lx = e.clientX; ly = e.clientY; });
   const end = e => { if (e.pointerId === lid) lid = null; }; st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end); }
 $('#simBtn').onclick = () => {
   const per = +$('#simN').value, nInv = +$('#simInv').value; const res = GHOSTS.map(G => ({ G, g: 0, n: 0, time: 0, d: 0, h: 0, causes: {} })); let k = 0; const total = per * res.length; $('#simBtn').disabled = true;
