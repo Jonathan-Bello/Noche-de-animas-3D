@@ -4,7 +4,7 @@ const read=p=>fs.readFileSync(path.join(__dirname,'../src',p),'utf8');
 let seed=37;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
 const rules=['rules3.js','rules4.js','decor-runtime.js','layout-rules.js','decor-rules.js','rules5.js','campaign-rules.js','ux-rules.js','nucleo-rules.js','lab.js','agarre-rules.js','pruebas-rules.js','ruptura-rules.js'];
 const source='const NDALayout='+read('layout-v11.json')+';\n'+read('stair-layout.js')+'\n'+read('placement-layout.js')+'\n'+read('logic2.js').replace('/*LAYOUT_RUNTIME*/',read('layout-runtime.js'))+'\n'+rules.map(read).join('\n');
-const a=new Function('module',source+';return {los,GHOSTS,puertasDe,HOME_CHOICES,ghostEvent,trailTick,newItem,dropItem,interact,standDist,d2,walkableT,tileAt,ROOM_CENTER,newWorld,step,campResult,CAMP_INITIAL,CAMP_PRIZE,campComplement,campRoomOpen,ruptMax,FL,W,collides,roomOf,CFG,roomAt,LAYOUT_ROOMS,SURFACES};')({exports:{}});
+const a=new Function('module',source+';return {los,GHOSTS,puertasDe,HOME_CHOICES,ghostEvent,trailTick,newItem,dropItem,interact,standDist,d2,walkableT,tileAt,ROOM_CENTER,newWorld,step,campResult,CAMP_INITIAL,CAMP_PRIZE,campComplement,campRoomOpen,ruptMax,ruptEmpuja,ruptEnd,FL,W,collides,roomOf,CFG,roomAt,LAYOUT_ROOMS,SURFACES};')({exports:{}});
 const world=o=>a.newWorld({role:'bots',nInv:2,ghost:'pena',night:600,diff:'normal',equip:'normal',...o});
 const camp=open=>({ghost:'pena',open,last:null,prev:null});
 const count=(w,k)=>w.items.filter(i=>i.kind===k).length;
@@ -81,5 +81,12 @@ for(let k=0;k<30;k++){const w=world({nInv:1+k%4,reglas:k%2?'completas':'esencial
   if(r0&&!i.rupt){assert(a.walkableT(a.tileAt(i.f,i.x,i.y)),'fuera de lugar tras '+r0.k);assert(!a.collides(w,i,i.x,i.y),'atorado tras '+r0.k);if(r0.k==='pared')assert(a.campRoomOpen(w.camp.open,i.f,a.roomOf(i)),'cuarto tapiado');assert(!(i.stunUntil>w.t));}}
  assert.equal(new Set(usadas).size,usadas.length,'no se repite en la noche');noches++;}
  console.log('Rupturas vistas:',[...hubo].join(', '));assert.equal(hubo.size,5,'faltó alguna ruptura');}
+// un muro armado antes de la cacería no sirve para escapar de ella, y sigue armado al terminar
+{let probado=0;for(let s=0;s<40&&!probado;s++){const w=a.newWorld({role:'inv',nInv:1,ghost:a.GHOSTS[0].id,night:600,diff:'normal',equip:'normal',reglas:'esencial',camp:camp(a.CAMP_INITIAL.slice())}),i=w.invs[0];
+ w.g.state='descanso';w.g.restUntil=1e9;w.g.huntReady=1e9;for(let k=0;k<4000&&!i.rupt&&!w.over;k++){if(!w.ruptArm||w.ruptArm.who!==i.id){w.ruptS.next=0;}if(k%40===0)i._a=Math.random()*6.28;i.san=100;
+  const A=w.ruptArm;if(A&&A.push>.3){w.g.hunt={t0:w.t,until:w.t+20};const x=i.x,y=i.y;for(let q=0;q<10;q++)a.ruptEmpuja(w,i,{mx:Math.cos(i._a),my:Math.sin(i._a)},.1);assert(!i.rupt,'el muro cedió en cacería');assert(w.ruptArm,'se gastó la ruptura');assert.equal(i.x,x);assert.equal(i.y,y);w.g.hunt=null;for(let q=0;q<10&&!i.rupt;q++)a.ruptEmpuja(w,i,{mx:Math.cos(i._a),my:Math.sin(i._a)},.1);assert(i.rupt,'tras la cacería debe ceder');probado=1;
+   if(i.rupt.k==='pared'){const R=i.rupt;a.ruptEnd(w,i,true);assert.equal(i.x,R.x0);assert.equal(i.y,R.y0);}break;}
+  a.step(w,.1,{mx:Math.cos(i._a),my:Math.sin(i._a),press:new Set()});}}
+assert(probado,'no se llegó a empujar un muro armado');}
 {const w=world({camp:camp(a.CAMP_INITIAL.slice())});w.ruptS.next=0;for(let k=0;k<300;k++)a.step(w,.1,{mx:0,my:0,press:new Set()});assert(!w.stats.rupt,'los bots no rompen la casa');}
 console.log('Reglas esenciales, premios por cuarto, llaves, derrota y planta alta cerrada: correctos.');

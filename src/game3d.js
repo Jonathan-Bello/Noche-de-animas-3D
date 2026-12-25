@@ -601,7 +601,7 @@ function playEvents() {
 }
 
 // ---------- Interfaz ----------
-let shakeAmt = 0; function shake(a) { shakeAmt = Math.max(shakeAmt, a); }
+let shakeAmt = 0; function shake(a) { if (suave()) return; shakeAmt = Math.max(shakeAmt, a); }
 function flashUI(kind) { const el = $('#vignette'); el.classList.remove('nuca'); void el.offsetWidth; el.classList.add(kind); }
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function clockStr(t) { const m = 23 * 60 + t / w.opt.night * 420; const h = Math.floor(m / 60) % 24, mm = Math.floor(m % 60); return `${h % 12 || 12}:${String(mm).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`; }

@@ -43,12 +43,12 @@ function ruptStart(w, i, k, extra) {
 }
 function ruptEnd(w, i, corta) {
   const R = i.rupt; if (!R) return; i.rupt = null; if (R.k !== 'solo') i.stunUntil = Math.min(i.stunUntil || 0, w.t);
-  if (R.k === 'pared') { i.x = R.x1; i.y = R.y1; }
+  if (R.k === 'pared') { i.x = corta ? R.x0 : R.x1; i.y = corta ? R.y0 : R.y1; } // interrumpida, te devuelve a tu lado
   w.ev('ruptFin', { who: i.id, k: R.k, corta: !!corta, f: i.f, x: i.x, y: i.y }); if (!corta && !w.lab) w.haunt(i, CFG.rupt.san);
 }
 // empujar el muro: la primera vez que lo intentes con la casa «armada», cede
 function ruptEmpuja(w, i, inp, dt) {
-  const A = w.ruptArm; if (!A || A.who !== i.id) return;
+  const A = w.ruptArm; if (!A || A.who !== i.id) return; if (w.phase !== 'night' || w.g.hunt) { A.push = 0; return; } // un muro armado no es salida de una cacería
   const quiere = inp && (inp.mx || inp.my || inp.moving), a = inp && (inp.mx || inp.my) ? Math.atan2(inp.my, inp.mx) : i.face;
   const mueve = Math.hypot(i.x - (A.x === undefined ? i.x : A.x), i.y - (A.y === undefined ? i.y : A.y)); A.x = i.x; A.y = i.y;
   if (!quiere || !ruptOk(w, i) || mueve > CFG.walk * dt * 0.75 || !ruptMuro(w, i, a)) { A.push = 0; return; }
@@ -64,6 +64,7 @@ function ruptTick(w, dt) {
     if (R.k === 'pared') { const k = clamp((w.t - R.t0 - 0.3) / (RUPT.pared.dur - 0.7), 0, 1); i.x = R.x0 + (R.x1 - R.x0) * k; i.y = R.y0 + (R.y1 - R.y0) * k; }
     if (w.t >= R.until) ruptEnd(w, i); }
   if (w.lab || w.phase !== 'night') return;
+  if (w.ruptArm && w.g.hunt) w.ruptArm.until += dt; // la cacería no gasta el tiempo del muro
   if (w.ruptArm && w.t > w.ruptArm.until) { w.ruptArm = null; S.next = w.t; S.nopared = true; }
   if (w.g.hunt || w.ruptArm || ruptOn(w) || S.n >= ruptMax(w) || w.t < S.next) return;
   const c = w.invs.filter(i => !i.bot && ruptOk(w, i) && !(w.g.f === i.f && d2(w.g, i) < CFG.rupt.far)); if (!c.length) { S.next = w.t + 6; return; }
