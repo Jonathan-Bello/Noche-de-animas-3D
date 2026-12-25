@@ -2964,7 +2964,11 @@ const CFG_CORE = { huntFirst: 150, huntGap: 75, darkDrain: 0.2, hallDrain: 0.08,
   termo: Object.assign({}, CFG.termo, { settle: 5, min: 0.65, zero: 40 }) };
 // en solitario toda cacería va contra la misma persona: empiezan más tarde y dan más respiro
 const CFG_CORE_SOLO = { huntFirst: 260, huntGap: 140, soloThr: 18 };
-const CORE_SOLO_NIGHT = 1.3; // y una sola persona hace el trabajo de todo el equipo: la noche dura 30 % más (10 min pasan a 13)
+// cuánto dura la noche según cuántos son: una sola persona hace el trabajo de todo el equipo, y entre cuatro se busca en paralelo
+const CORE_NIGHT = { 1: 1.3, 2: 1, 3: 0.85, 4: 0.75 };
+const CFG_CORE_MESA = { 3: { huntFirst: 130, huntGap: 60 }, 4: { huntFirst: 115, huntGap: 50 } }; // y al ánima le sobra a quién buscar
+const CORE_ROOM_SEC = 14; // cada cuarto destapado de más agrega estos segundos: una casa grande tarda más en recorrerse
+const coreNight = opt => Math.round(((opt.night || 600) + (opt.camp ? Math.max(0, new Set(opt.camp.open).size - CAMP_INITIAL.length) * CORE_ROOM_SEC : 0)) * (CORE_NIGHT[clamp(opt.nInv || 1, 1, 4)] || 1));
 const CORE_HOME_TRACE = 60; // rastro que ya hay en la guarida cuando llega el equipo
 const ITEM_PLACES_V18 = Object.fromEntries(Object.entries(ITEM_PLACES).map(([k, v]) => [k, v.slice()]));
 
@@ -2972,7 +2976,7 @@ const _newWorldCore = newWorld;
 newWorld = function (opt) {
   const core = esCore(opt); Object.assign(CFG, CFG_V18); Object.assign(ITEM_PLACES, ITEM_PLACES_V18); CFG0.huntGap = CFG_V18.huntGap;
   if (!core) return _newWorldCore(opt);
-  Object.assign(CFG, CFG_CORE, opt.nInv === 1 ? CFG_CORE_SOLO : null); CFG0.huntGap = CFG.huntGap;
+  Object.assign(CFG, CFG_CORE, opt.nInv === 1 ? CFG_CORE_SOLO : CFG_CORE_MESA[opt.nInv]); CFG0.huntGap = CFG.huntGap;
   const open = opt.camp ? new Set(opt.camp.open) : null, equip = Object.fromEntries(Object.entries(CORE_EQUIP).map(([k, a]) => [k, a.slice()])), prizes = [];
   if (open) {
     const isOpen = ([f, id]) => campRoomOpen(open, f, RID[f][id]), anyRoom = CAMP_FULL_HC.filter(h => campRoomOpen(open, h.f, h.r) && SURFACES[h.f][h.r].length).map(h => [h.f, ROOMS[h.f][h.r].id]);
@@ -2981,8 +2985,8 @@ newWorld = function (opt) {
     for (const code of opt.camp.open) if (CAMP_PRIZE[code]) prizes.push(code);
   }
   CFG.equip = equip;
-  const w = _newWorldCore(Object.assign({}, opt, { mods: {}, cursed: 'none', equip: opt.equip }, opt.nInv === 1 && opt.night ? { night: Math.round(opt.night * CORE_SOLO_NIGHT) } : null));
-  w.core = true; w.mods = {}; w.obj = [];
+  const w = _newWorldCore(Object.assign({}, opt, { mods: {}, cursed: 'none', equip: opt.equip }, opt.night ? { night: coreNight(opt) } : null));
+  w.core = true; w.mods = {}; w.obj = []; w.calma = { t: 0, max: rnd(...CORE_CALMA) };
   w.items = w.items.filter(it => it.kind !== 'fotocam');
   w.rastro[w.g.home.f][w.g.home.r] = CORE_HOME_TRACE;
   // el premio de cada cuarto destapado está en ese cuarto
@@ -3018,6 +3022,18 @@ function campResult(c, r) { // r = { id, freed, home, t }; cambia y devuelve la 
   else { c.fails++; c.prev = r.home; if (c.fails >= CAMP_FAILS) c.lost = c.done = true; }
   c.night++; c.offers = c.keys && !c.done ? campOffers(c.open, c.night * 7919 + c.open.length) : null; return c;
 }
+
+// ---------- El silencio también cansa ----------
+// Si pasa demasiado rato sin que se oiga ni se vea nada cerca, la casa hace un ruido suelto. No es pista: no sale del ánima.
+const CORE_CALMA = [32, 50], CALMA_SE_NOTA = new Set(['cas', 'rupt', 'susurro', 'lamento', 'huellas', 'hunt', 'huntEnd', 'mover', 'throw', 'lightsoff', 'portazo', 'death', 'chill', 'manifest', 'apagon', 'special', 'espanto', 'reloj', 'halluEnd', 'possess']);
+const _stepCalma = step;
+step = function (w, dt, input) {
+  const n0 = w.events.length; _stepCalma(w, dt, input); const C = w.calma; if (!C || w.lab || w.over || w.phase !== 'night') return;
+  for (let k = Math.min(n0, w.events.length); k < w.events.length; k++) { const e = w.events[k]; if (CALMA_SE_NOTA.has(e.type) && (e.x === undefined || w.invs.some(i => i.alive && i.f === e.f && d2(i, e) < 14))) C.t = 0; }
+  if (w.g.hunt) C.t = 0; C.t += dt; if (C.t < C.max) return;
+  const v = alive(w).filter(i => !isOutside(i)); C.t = 0; C.max = rnd(...CORE_CALMA); if (!v.length) return;
+  const n1 = w.events.length; casDo(w, pick(['pasos', 'ambiente', 'ambiente', 'eco']), pick(v)); if (w.events.length === n1) C.t = C.max - 3; // no encontró dónde: vuelve a intentar
+};
 
 // ================= Laboratorio: la casona como cuarto de pruebas =================
 // Cada cuarto tiene puestos con un letrero. Te acercas y pulsas E: el suceso ocurre ahí mismo, a tu lado,

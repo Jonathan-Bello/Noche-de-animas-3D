@@ -1106,7 +1106,7 @@ function step(w, dt, input) {
     if (d) { ghostEvent(w, g, 'door', { door: d }); if (d.closed && !ethereal(g)) { d.closed = false; d.anim = 1; d.movio = w.t; w.noise(d, 10, 'door'); w.ev('doorToggle', { f: d.f, x: d.x, y: d.y, closed: false }); }
       if (d.rosario && g.hunt && !w.noHoly) { d.rosario = false; const it = d.rosarioItem; d.rosarioItem = null; if (it) w.items.splice(w.items.indexOf(it), 1); activateRosary(w, { name: 'El rosario colgado' }); } }
     // atrapada en humo de copal
-    if (w.ghostMask[nowTile]) { g.stunUntil = w.t + CFG.copal.stun; }
+    if (w.ghostMask[nowTile] && !(w.camp && w.camp.gS.has(nowTile))) { g.stunUntil = w.t + CFG.copal.stun; }
   }
   // ocupación de cuartos (termómetro)
   { const key = g.f + ':' + roomOf(g); for (const k in g.occ) g.occ[k] *= Math.pow(0.5, dt / 20); g.occ[key] = (g.occ[key] || 0) + dt;
