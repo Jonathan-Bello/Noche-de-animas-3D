@@ -1514,7 +1514,7 @@ function step(w, dt, input) {
     if (d) { ghostEvent(w, g, 'door', { door: d }); if (d.closed && !ethereal(g)) { d.closed = false; d.anim = 1; d.movio = w.t; w.noise(d, 10, 'door'); w.ev('doorToggle', { f: d.f, x: d.x, y: d.y, closed: false }); }
       if (d.rosario && g.hunt && !w.noHoly) { d.rosario = false; const it = d.rosarioItem; d.rosarioItem = null; if (it) w.items.splice(w.items.indexOf(it), 1); activateRosary(w, { name: 'El rosario colgado' }); } }
     // atrapada en humo de copal
-    if (w.ghostMask[nowTile]) { g.stunUntil = w.t + CFG.copal.stun; }
+    if (w.ghostMask[nowTile] && !(w.camp && w.camp.gS.has(nowTile))) { g.stunUntil = w.t + CFG.copal.stun; }
   }
   // ocupación de cuartos (termómetro)
   { const key = g.f + ':' + roomOf(g); for (const k in g.occ) g.occ[k] *= Math.pow(0.5, dt / 20); g.occ[key] = (g.occ[key] || 0) + dt;
@@ -2867,7 +2867,7 @@ newWorld = function (opt) {
   STAIR_PATHS.forEach((paths, k) => { const ok = k === 0 ? open.has('B07') : open.has('B07') && open.has('A04'); if (ok) return; w.camp.stairsShut = (w.camp.stairsShut || []).concat(k);
     for (const [x, y] of paths.flat()) for (const f of [0, 1]) { const n = f * FL + y * W + x; gT.push(n); iT.push(n); } });
   for (const f of [0, 1]) for (let n = 0; n < FL; n++) { const r = roomGrid[f][n]; if (r >= 0 && !campRoomOpen(open, f, r)) gT.push(f * FL + n); }
-  w.camp.gT = Int32Array.from(gT); w.camp.iT = Int32Array.from(iT); campMasks(w);
+  w.camp.gS = new Set(gT); w.camp.gT = Int32Array.from(gT); w.camp.iT = Int32Array.from(iT); campMasks(w);
   // escondites solo en cuartos abiertos
   for (const k of [...w.spotsActive]) { const s = SPOTS[k]; if (s && !campRoomOpen(open, s.f, s.room)) w.spotsActive.delete(k); }
   // guarida sorteada con los pesos de la campaña
@@ -2884,6 +2884,11 @@ rulesTick = function (w, dt) { _rulesTickCamp(w, dt); if (!w.camp) return; for (
 const _stepCamp = step;
 step = function (w, dt, input) { _stepCamp(w, dt, input); if (!w.camp || w.camp.open.has('B07')) return;
   for (const e of [w.g, ...w.invs]) if (e.f === 1) { const c = e === w.g ? ROOM_CENTER[w.g.home.f][w.g.home.r] : ROOM_CENTER[0][RID[0].corredor]; e.f = 0; e.x = c.x; e.y = c.y; snapWalkable(w, e); } };
+// la escalera de servicio cerrada comparte piso con su cuarto: el ánima se quedaba ahí como si la detuviera el copal
+const _stepEscalon = step;
+step = function (w, dt, input) { _stepEscalon(w, dt, input); if (!w.camp) return; const g = w.g, veda = (x, y) => w.camp.gS.has(g.f * FL + (y | 0) * W + (x | 0)); if (!veda(g.x, g.y)) return; let b = null, bd = 99;
+  for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) { const x = (g.x | 0) + dx + 0.5, y = (g.y | 0) + dy + 0.5, d = Math.hypot(x - g.x, y - g.y); if (d < bd && walkableT(tileAt(g.f, x, y)) && !veda(x, y) && !collides(w, g, x, y) && roomAt(g.f, x, y) >= 0) { bd = d; b = { x, y }; } }
+  if (b) { g.x = b.x; g.y = b.y; } };
 const _interactCamp = interact;
 interact = function (w, i) {
   if (w.camp && i && !i.bot) { const d = w.camp.sealedDoors.find(d => d.f === i.f && d2(d, i) < 1.6 && angDiff(Math.atan2(d.y - i.y, d.x - i.x), i.face) < 0.8);
@@ -3031,7 +3036,7 @@ step = function (w, dt, input) {
   const n0 = w.events.length; _stepCalma(w, dt, input); const C = w.calma; if (!C || w.lab || w.over || w.phase !== 'night') return;
   for (let k = Math.min(n0, w.events.length); k < w.events.length; k++) { const e = w.events[k]; if (CALMA_SE_NOTA.has(e.type) && (e.x === undefined || w.invs.some(i => i.alive && i.f === e.f && d2(i, e) < 14))) C.t = 0; }
   if (w.g.hunt) C.t = 0; C.t += dt; if (C.t < C.max) return;
-  const v = alive(w).filter(i => !isOutside(i)); C.t = 0; C.max = rnd(...CORE_CALMA); if (!v.length) return;
+  const v = alive(w).filter(i => !isOutside(i)); C.t = 0; C.max = rnd(...CORE_CALMA); if (!v.length) { C.t = C.max - 4; return; }
   const n1 = w.events.length; casDo(w, pick(['pasos', 'ambiente', 'ambiente', 'eco']), pick(v)); if (w.events.length === n1) C.t = C.max - 3; // no encontró dónde: vuelve a intentar
 };
 
@@ -6114,7 +6119,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { let k = e.key.toLowerCase(); k = KEYMAP[k] || k; keys.delete(k); if (k === 'v') radioSet(false); if (k === 'r' && throwing) { throwing = false; pressed.add('throw'); } });
 addEventListener('blur', () => keys.clear());
-addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.has = true; if (running && !$('#game').hidden && $('#modal').hidden && !journalOpen && !uiMenuOpen()) { const locked = document.pointerLockElement === (renderer && renderer.domElement); if (!locked && !matchMedia('(pointer: coarse)').matches) return; const k = locked ? 0.0026 : 0.004; yaw += (e.movementX || 0) * k; pitch = clamp(pitch - (e.movementY || 0) * k * 0.7, PITCH_MIN, PITCH_MAX); } });
+addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.has = true; if (running && !$('#game').hidden && $('#modal').hidden && !journalOpen && !uiMenuOpen()) { const locked = document.pointerLockElement === (renderer && renderer.domElement); if (!locked && !matchMedia('(pointer: coarse)').matches) return; const k = (locked ? 0.0026 : 0.004) * (menuOpt.sens || 1); yaw += (e.movementX || 0) * k; pitch = clamp(pitch - (e.movementY || 0) * k * 0.7, PITCH_MIN, PITCH_MAX); } });
 addEventListener('wheel', e => { if (running && w && w.opt.role === 'inv') pressed.add(e.deltaY > 0 ? 'wheeldown' : 'wheelup'); }, { passive: true });
 let useHeld = false; addEventListener('mouseup', e => { if (e.button === 0) useHeld = false; }); addEventListener('blur', () => { useHeld = false; });
 function canvasDown(e) { if (!running || !w || journalOpen || !$('#modal').hidden) return; if (w.opt.role === 'inv' && w.invs[ME] && w.invs[ME].escaped) { specIdx++; return; } if (e.pointerType !== 'touch' && !matchMedia('(pointer: coarse)').matches && document.pointerLockElement !== renderer.domElement) { try { const r = renderer.domElement.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) {} } if (e.button === 0) { const me = w.invs[ME], toma = w.opt.role === 'inv' && grabAim && grabAim.ok && me && me.slots.includes(null); pressed.add(toma ? 'e' : ' '); useHeld = !toma; } if (e.button === 2 && w.opt.role === 'inv') { throwing = true; throwHold = 0; } }
@@ -6317,7 +6322,7 @@ $('#mute').onclick = () => { if (!audio) return; audio.muted = !audio.muted; $('
 $('#quit').onclick = toMenu; $('#jbtn').onclick = () => { $('#jbtn').blur(); toggleJournal(); }; /* con función: toggleJournal se redefine en ui3d.js y el botón abría la versión vieja, invisible */ $('#mini').onclick = () => { infoPinned = !infoPinned; };
 { let lid = null, lx = 0, ly = 0; const st = $('#stage');
   st.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || lid !== null) return; lid = e.pointerId; lx = e.clientX; ly = e.clientY; });
-  st.addEventListener('pointermove', e => { if (e.pointerId !== lid) return; yaw += (e.clientX - lx) * 0.006; pitch = clamp(pitch - (e.clientY - ly) * 0.004, PITCH_MIN, PITCH_MAX); lx = e.clientX; ly = e.clientY; });
+  st.addEventListener('pointermove', e => { if (e.pointerId !== lid) return; const k = menuOpt.sens || 1; yaw += (e.clientX - lx) * 0.006 * k; pitch = clamp(pitch - (e.clientY - ly) * 0.004 * k, PITCH_MIN, PITCH_MAX); lx = e.clientX; ly = e.clientY; });
   const end = e => { if (e.pointerId === lid) lid = null; }; st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end); }
 $('#simBtn').onclick = () => {
   const per = +$('#simN').value, nInv = +$('#simInv').value; const res = GHOSTS.map(G => ({ G, g: 0, n: 0, time: 0, d: 0, h: 0, causes: {} })); let k = 0; const total = per * res.length; $('#simBtn').disabled = true;
@@ -7793,6 +7798,53 @@ const _hudRu = hud; hud = function () { if (RU.R && RU.R.k === 'congelado') retu
 const _glitchRu = glitch; glitch = function (sec) { $('#game').classList.toggle('suave', suave()); _glitchRu(suave() ? Math.min(0.3, sec || 0.3) : sec); if (suave()) shakeAmt = 0; };
 { const st = document.createElement('style'); st.textContent = '#ruVelo{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:1}#game.sinhud>*:not(#stage):not(#ruVelo):not(#modal):not(#joy):not(#touch){visibility:hidden}#game.suave.glitch canvas{animation:none;filter:saturate(.5)}#game.suave.glitch:after{display:none}'; document.head.appendChild(st); }
 window.__ru = RU;
+
+// ================= v2.2 · Entrar rápido y jugar cómodo: botón arriba, opciones que se recuerdan, sensibilidad y letra legible =================
+const OPC_KEY = 'nda_opciones', OPC_VALIDO = { nInv: v => [1, 2, 3, 4].includes(v), char: v => typeof v === 'string' && !!CHARS[v], cam: v => ['fp', 'hombro'].includes(v), fx: v => ['todos', 'suave'].includes(v), tips: v => ['si', 'no'].includes(v), diff: v => ['facil', 'normal', 'pesadilla'].includes(v), libreta: v => ['manual', 'auto'].includes(v), modo: v => typeof v === 'string', sens: v => v >= 0.3 && v <= 2.5 };
+menuOpt.sens = 1;
+try { const s = JSON.parse(localStorage.getItem(OPC_KEY) || '{}'); for (const k in OPC_VALIDO) if (s[k] !== undefined && OPC_VALIDO[k](s[k])) menuOpt[k] = s[k]; } catch (e) {}
+function opcGuardar() { try { localStorage.setItem(OPC_KEY, JSON.stringify(Object.fromEntries(Object.keys(OPC_VALIDO).map(k => [k, menuOpt[k]])))); } catch (e) {} }
+// lo primero que se ve al abrir: con qué vas a jugar y el botón para entrar
+{ const d = document.createElement('div'); d.id = 'entrar'; d.innerHTML = '<button id="playTop">Entrar a la casona</button><button id="onTop" type="button">Jugar en línea</button><span id="resumen"></span>'; $('.hero').appendChild(d);
+  $('#playTop').onclick = () => $('#play').click(); $('#onTop').onclick = () => $('#online').scrollIntoView({ behavior: suave() ? 'auto' : 'smooth' }); }
+function opcResumen() { const camp = menuOpt.modo === 'campana', c = camp ? campLoad() : null, n = (NAMES.find(x => x[2] === menuOpt.char) || NAMES[0])[0];
+  $('#resumen').textContent = `${camp ? `Campaña, noche ${c && !c.done ? c.night : 1}` : 'Noche libre'} · ${n} · ${menuOpt.nInv === 1 ? 'en solitario' : `${menuOpt.nInv} investigadores (${menuOpt.nInv - 1} ${menuOpt.nInv === 2 ? 'es bot' : 'son bots'})`}`; }
+const _menuOpc = menu; menu = function () { _menuOpc(); opcGuardar(); opcResumen(); };
+// ajustes que se tocan en plena partida
+{ const p = $('#volPanel'), s = document.createElement('label'), f = document.createElement('label'); s.innerHTML = 'Sensibilidad <input type="range" id="sensR" min="0.3" max="2.5" step="0.1"><b id="sensV"></b>'; f.innerHTML = '<input type="checkbox" id="fxSuave"> Efectos suaves'; p.append(s, f);
+  const r = $('#sensR'), v = $('#sensV'), c = $('#fxSuave'), pon = () => { r.value = menuOpt.sens; v.textContent = '×' + (+menuOpt.sens).toFixed(1); c.checked = menuOpt.fx === 'suave'; }; pon();
+  r.oninput = () => { menuOpt.sens = +r.value; pon(); opcGuardar(); }; c.onchange = () => { menuOpt.fx = c.checked ? 'suave' : 'todos'; opcGuardar(); }; $('#volBtn').title = 'Sonido, sensibilidad y efectos'; $('#volBtn').addEventListener('click', pon); }
+{ const st = document.createElement('style'); st.textContent = `
+#entrar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}#entrar button{border-radius:999px;padding:12px 24px;font-size:18px;font-weight:700;border:1px solid var(--gold);cursor:pointer;min-height:48px}#playTop{background:var(--gold);color:var(--ink)}#onTop{background:rgba(18,13,34,.85);color:var(--bone)}#resumen{font-size:15px;color:var(--bone);flex-basis:100%;text-shadow:0 1px 3px #000}
+small{font-size:max(12px,.78em)}#roomTag{font-size:12.5px;opacity:1}#left b,#left .hp{color:#a6e0a0}.chars button small{font-size:12px}#tool .dev small,#tool .dev.tool-v17 small,#tbtns button{font-size:12px}kbd{font-size:max(12px,.8em)}
+#volPanel label{font-size:14px}#volPanel input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+#game.leyendo #touch,#game.leyendo #tip,#game.leyendo #feed,#game.leyendo #lockhint,#game.leyendo #mini2{display:none!important}#mini b,#mini .san{color:#a6e0a0!important}
+@media(max-width:520px){#top{left:52px!important;right:140px;transform:none!important;justify-content:flex-start;white-space:nowrap;overflow:hidden}#top .hora{display:none}#roomTag{left:8px;right:8px;transform:none;text-align:center;white-space:normal}}
+@media(max-width:760px),(pointer:coarse){#journal{width:min(440px,calc(100% - 16px))!important;box-sizing:border-box}#feed{font-size:12px}#left,#top{font-size:12.5px}}`; document.head.appendChild(st); }
+// con la libreta abierta, los botones táctiles y los consejos se quitan: tapaban las marcas y «Es esta»
+const _toggleJournalOpc = toggleJournal; toggleJournal = function () { _toggleJournalOpc(); $('#game').classList.toggle('leyendo', journalOpen); };
+const _startOpc = start; start = function (...a) { $('#game').classList.remove('leyendo'); return _startOpc(...a); };
+menu();
+
+// ================= v2.2 · Rendimiento: lo chico que está lejos no se dibuja =================
+// Una taza a veinte metros mide menos que un punto y cuesta lo mismo que un muro. Solo aplica a tu vista:
+// la cámara de video y el espejo siguen viendo todo. Nunca se quitan personas, ánima, luces ni pruebas.
+const LEJOS = 5, REN = { list: [], t: 0, tl: 0, sc: null, off: 0 }, renV = new THREE.Vector3();
+function renLista() {
+  for (const c of [camRig, casa3d.tvRig, VM.rtCam]) if (c) c.layers.enable(LEJOS);
+  const no = new Set([ghostMesh && ghostMesh.g, ...invMeshes.map(r => r.g)]); REN.list = []; REN.sc = scene;
+  (function anda(o) { if (no.has(o) || o.isLight) return; // personas y ánima completas, siempre
+    if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && o.geometry) { const m = Array.isArray(o.material) ? o.material[0] : o.material;
+      if (m && !m.isMeshBasicMaterial && !m.transparent && !(m.emissive && m.emissive.getHex() && m.emissiveIntensity > 0)) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const b = o.geometry.boundingSphere; if (b && b.radius < 2.2) REN.list.push(o); } }
+    for (const c of o.children) anda(c); })(scene);
+}
+function renTick(dt) {
+  if (!scene || !w) return; REN.tl -= dt; REN.t -= dt; if (REN.sc !== scene || REN.tl <= 0) { REN.tl = 2; renLista(); REN.t = 0; } if (REN.t > 0) return; REN.t = 0.2;
+  const todo = viewKind() !== 'inv' || !!RU.R, detalle = NDAVisualQuality.current().detail ? 1 : 0.75, piso = Math.floor((camera.position.y + 0.2) / FH); REN.off = 0;
+  for (const o of REN.list) { const b = o.geometry.boundingSphere; renV.copy(b.center).applyMatrix4(o.matrixWorld); const e = o.matrixWorld.elements, r = b.radius * Math.max(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[4], e[5], e[6]), Math.hypot(e[8], e[9], e[10])), otro = Math.floor((renV.y + 0.05) / FH) !== piso;
+    const lim = (r < 0.22 ? 9 : r < 0.5 ? 14 : r < 1.1 ? 21 : 30) * detalle * (otro ? 0.6 : 1), lejos = !todo && renV.distanceTo(camera.position) - r > lim; if (lejos) REN.off++; o.layers.set(lejos ? LEJOS : 0); }
+}
+const _updateCameraRen = updateCamera; updateCamera = function (dt) { _updateCameraRen(dt); renTick(dt); };
 
 document.getElementById('loading').remove();
 </script>

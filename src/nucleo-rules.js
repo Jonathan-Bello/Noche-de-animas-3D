@@ -90,6 +90,6 @@ step = function (w, dt, input) {
   const n0 = w.events.length; _stepCalma(w, dt, input); const C = w.calma; if (!C || w.lab || w.over || w.phase !== 'night') return;
   for (let k = Math.min(n0, w.events.length); k < w.events.length; k++) { const e = w.events[k]; if (CALMA_SE_NOTA.has(e.type) && (e.x === undefined || w.invs.some(i => i.alive && i.f === e.f && d2(i, e) < 14))) C.t = 0; }
   if (w.g.hunt) C.t = 0; C.t += dt; if (C.t < C.max) return;
-  const v = alive(w).filter(i => !isOutside(i)); C.t = 0; C.max = rnd(...CORE_CALMA); if (!v.length) return;
+  const v = alive(w).filter(i => !isOutside(i)); C.t = 0; C.max = rnd(...CORE_CALMA); if (!v.length) { C.t = C.max - 4; return; }
   const n1 = w.events.length; casDo(w, pick(['pasos', 'ambiente', 'ambiente', 'eco']), pick(v)); if (w.events.length === n1) C.t = C.max - 3; // no encontró dónde: vuelve a intentar
 };
