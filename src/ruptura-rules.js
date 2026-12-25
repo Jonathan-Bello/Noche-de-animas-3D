@@ -91,6 +91,7 @@ const _startHuntRupt = startHunt; startHunt = function (w, g) { return ruptOn(w)
 // el laboratorio y la bitácora las piden por su nombre
 const _casDoRupt = casDo;
 casDo = function (w, k, v) {
+  if (k.startsWith('x_')) { w.ev('cas', { k, who: v.id, f: v.f, x: v.x, y: v.y }); return; } // solo se ven en la pantalla de quien las prueba (realista3d.js)
   if (!k.startsWith('r_')) return _casDoRupt(w, k, v);
   const q = k.slice(2); if (!ruptOk(w, v)) { w.cas.retry = true; w.cas.retryWhy = 'tienes que estar de pie, dentro de un cuarto'; return; }
   if (q === 'pared') { let p = null, a = 0; for (let n = 0; n < 24 && !p; n++) { a = v.face + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * Math.PI / 12; p = ruptCruceLejos(w, v, a); }

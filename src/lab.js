@@ -33,6 +33,8 @@ const LAB = [
   ['r_piso', 'Se rompe: el piso', 'El piso no te sostiene y ves la casona desde abajo.', 'casa'],
   ['r_solo', 'Se rompe: caminas sin ti', 'Tu cuerpo camina y voltea sin que lo muevas.', 'casa'],
   ['r_congelado', 'Se rompe: el juego se traba', 'La imagen y el sonido se quedan pegados; al volver, algo cambió.', 'casa'],
+  ['x_asoma', 'De verdad: alguien se asoma', 'En el marco de una puerta abierta que tengas a la vista. Se esconde si la miras.', 'casa'],
+  ['x_grito', 'De verdad: no voltees', 'La cara que sale cuando volteas y te habían dicho que no.', 'casa'],
   ['g_chill', 'Ánima: escalofrío', 'Respiración en la nuca y vibración.', 'anima'],
   ['g_luz', 'Ánima: apaga la luz', 'Prende la luz de este cuarto antes: el ánima la apaga.', 'anima'],
   ['g_portazo', 'Ánima: portazo', 'Una puerta cercana se azota fuerte.', 'anima'],
