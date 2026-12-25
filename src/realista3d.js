@@ -17,13 +17,13 @@ function rlTex(k) { let t = RL.tex[k]; if (!t) { t = RL.tex[k] = new THREE.Textu
 // ---------- a pantalla completa ----------
 { const st = document.createElement('style'); st.textContent = `#rlFull{position:fixed;inset:0;z-index:30;background:#000;overflow:hidden;pointer-events:none}
 #rlFull img{position:absolute;left:50%;top:50%;height:128vh;max-width:none;transform:translate(-50%,-46%);opacity:0;filter:brightness(1.25) contrast(1.08)}#rlFull img.on{opacity:1}
-#rlFull.tiembla{animation:rlT .11s steps(2) infinite}#rlFull.suave{background:rgba(0,0,0,.72)}#rlFull.suave img{height:92vh;filter:brightness(.6);transition:opacity .5s}
+#rlFull.tiembla{animation:rlT .11s steps(2) infinite}#rlFull.suave{background:rgba(0,0,0,.8)}#rlFull.suave img{height:92vh;filter:brightness(.6);transition:opacity .5s}
 @keyframes rlT{0%{transform:translate(0,0)}50%{transform:translate(-9px,6px) scale(1.02)}100%{transform:translate(7px,-5px)}}`; document.head.appendChild(st); }
 // secuencia: [imagen, desde qué ms, tamaño]
 function rlPantalla(sec, dur) {
-  if (RL.full) RL.full.remove(); const s = suave(), el = RL.full = document.createElement('div'); el.id = 'rlFull'; if (s) { el.className = 'suave'; sec = [[sec[0][0], 0, 1]]; }
+  if (RL.full) RL.full.remove(); const s = suave(), el = RL.full = document.createElement('div'); el.id = 'rlFull'; if (s) { el.className = 'suave'; sec = [['quieta', 0, 1]]; }
   const im = sec.map(([k]) => { const i = RL.img[k].cloneNode(); el.appendChild(i); return i; }); $('#game').appendChild(el);
-  sec.forEach(([, ms, z], n) => setTimeout(() => { im.forEach((i, m) => i.classList.toggle('on', m === n)); if (!s) { im[n].style.height = 128 * z + 'vh'; if (n) el.classList.add('tiembla'); } }, ms + 16));
+  sec.forEach(([, ms, z], n) => setTimeout(() => { im.forEach((i, m) => i.classList.toggle('on', m === n)); if (!s) { im[n].style.height = 128 * z + 'vh'; im[n].style.transform = `translate(-50%,${-46 - (z - 1) * 26}%)`; if (n) el.classList.add('tiembla'); } }, ms + 16));
   if (s) setTimeout(() => im[0].classList.remove('on'), dur * 0.55); setTimeout(() => { el.remove(); if (RL.full === el) RL.full = null; }, dur);
 }
 const _bigScareRl = bigScare;

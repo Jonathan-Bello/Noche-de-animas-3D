@@ -24,7 +24,17 @@ const NDASurf = globalThis.NDASurf = (() => {
   // ruido guardado en un cubo de 32³: una lectura en lugar de ocho cuentas; así el detalle sale barato
   function cubo() { const n = 32, d = new Uint8Array(n * n * n); let q = 9177; for (let i = 0; i < d.length; i++) { q = (q * 16807) % 2147483647; d[i] = (q >> 8) & 255; } const t = new THREE.Data3DTexture(d, n, n, n); t.format = THREE.RedFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t; }
   U.uR = { value: cubo() }; U.uT = { value: 0 };
+  // AF y AM: en calidad ligera, el detalle fino no se lee (vale su promedio, o la mancha que ya se leyó)
   const RUIDO = `
+#ifdef NDA_RELIEVE
+#define AF(x) (x)
+#define AM(x) (x)
+#define AG 1.
+#else
+#define AF(x) .5
+#define AM(x) mancha
+#define AG 3.
+#endif
 uniform highp sampler3D uR;
 float aH2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float aN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture(uR,(i+f+.5)/32.).r;}
@@ -35,22 +45,22 @@ float junta(vec2 q,vec2 b,float g){vec2 d=(.5-abs(q-.5))*b;return smoothstep(g*.
 { vec3 P=vNP; vec3 gN=normalize(cross(dFdx(P),dFdy(P))); vec3 aN_=abs(gN); float k0=floor(vNK+.5), hy=mod(P.y+.002,NDA_FH);
   float mp=length(fwidth(P)); float fino=1.-smoothstep(.012,.05,mp), medio=1.-smoothstep(.05,.18,mp);
   bool plano=aN_.y>.7; vec2 uv=plano?P.xz:(aN_.x>aN_.z?vec2(P.z,P.y):vec2(P.x,P.y)); vec3 c=diffuseColor.rgb; float h=0.,ro=roughnessFactor,me=0.;
-  float mancha=aN(P*.85+3.),grano=mix(.5,aN2(uv*34.+gN.xz*7.),fino);
+  float mancha=aN(P*.85+3.),grano=AF(mix(.5,aN2(uv*34.+gN.xz*7.),fino));
   if(k0==1.){ // madera: veta a lo largo, poros y desgaste en claro
-    vec3 q=plano?P*vec3(2.2,1.,21.):P*vec3(19.,1.7,19.); float v=aN(q+mancha*2.),v2=aN(q*2.7+5.); c*=.70+.44*v+.14*(v2-.5); c=mix(c,c*vec3(.45,.40,.38),smoothstep(.70,.78,aN(q*.6+11.))*.55*medio); h=(v*.5+v2*.35)*.0035; ro=.62+.22*v; }
+    vec3 q=plano?P*vec3(2.2,1.,21.):P*vec3(19.,1.7,19.); float v=aN(q+mancha*2.),v2=AF(aN(q*2.7+5.)); c*=.70+.44*v+.14*(v2-.5); c=mix(c,c*vec3(.45,.40,.38),smoothstep(.70,.78,AF(aN(q*.6+11.)))*.55*medio); h=(v*.5+v2*.35)*.0035; ro=.62+.22*v; }
   else if(k0==2.){ // cantera: bloques con junta, picada y porosa
-    vec2 b=vec2(.86,.43); vec2 q=uv/b; q.x+=mod(floor(q.y),2.)*.5; float j=junta(fract(q),b,.022),t=aH2(floor(q)+3.); float g=aN(P*7.),pic=smoothstep(.66,.86,aN(P*61.)*.7+.3*aN(P*23.))*fino;
+    vec2 b=vec2(.86,.43); vec2 q=uv/b; q.x+=mod(floor(q.y),2.)*.5; float j=junta(fract(q),b,.022),t=aH2(floor(q)+3.); float g=aN(P*7.),pic=smoothstep(.66,.86,AF(aN(P*61.)*.7+.3*aN(P*23.)))*fino;
     c*=mix(1.,.86+.26*t,medio*.8)*(.80+.34*g)*(1.-.30*pic); c=mix(c*.52,c,mix(1.,j,medio*.75)); h=(j*.009+g*.005-pic*.0022); ro=.92; }
   else if(k0==3.||k0==19.){ // muro encalado: guardapolvo pintado, humedad, grietas y pedazos caídos que dejan ver el adobe
-    float fac=k0==19.?1.:0.; float alto=1.06+.02*aN2(uv*vec2(6.,1.)), z=1.-smoothstep(alto-.006,alto+.006,hy), raya=smoothstep(alto+.022,alto+.028,hy)*(1.-smoothstep(alto+.060,alto+.066,hy));
+    float fac=k0==19.?1.:0.; float alto=1.06+.02*AF(aN2(uv*vec2(6.,1.))), z=1.-smoothstep(alto-.006,alto+.006,hy), raya=smoothstep(alto+.022,alto+.028,hy)*(1.-smoothstep(alto+.060,alto+.066,hy));
     vec3 oscuro=mix(c*vec3(.42,.36,.36),vec3(.085,.040,.036),.45); vec3 pin=mix(c,oscuro,z); pin=mix(pin,oscuro*1.25,raya*medio);
-    float m1=aN(P*1.9+7.),m2=aN(P*5.3+1.); pin*=(.70+.50*mancha)*(.86+.24*m1)*(.95+.10*grano);
+    float m1=aN(P*1.9+7.),m2=AF(aN(P*5.3+1.)); pin*=(.70+.50*mancha)*(.86+.24*m1)*(.95+.10*grano);
     float chorro=smoothstep(.56,.80,aN(vec3(uv.x*4.2,P.y*.32,gN.x*9.+2.)))*smoothstep(1.1,3.7,hy); pin*=1.-.42*chorro;                 // escurrimientos que bajan del techo
-    float hum=smoothstep(.50,.78,aN(P*vec3(.5,.35,.5)+9.)+.24*(1.-smoothstep(0.,1.3,hy))-.05); pin=mix(pin,pin*vec3(.62,.66,.58)+vec3(.018,.022,.016),hum*.62); // humedad que sube del piso
+    float hum=smoothstep(.50,.78,AM(aN(P*vec3(.5,.35,.5)+9.))+.24*(1.-smoothstep(0.,1.3,hy))-.05); pin=mix(pin,pin*vec3(.62,.66,.58)+vec3(.018,.022,.016),hum*.62); // humedad que sube del piso
     float n=aN(P*vec3(.62,.75,.62)+21.)+.30*(m1-.5)+.16*(m2-.5)+.10*(1.-smoothstep(0.,.9,hy))+fac*.035, d=n-.765, roto=smoothstep(0.,.012,d), filo=smoothstep(-.030,0.,d)*(1.-roto);
     vec2 b=vec2(.34,.115),q=uv/b; q.x+=mod(floor(q.y),2.)*.5; float j=junta(fract(q),b,.016),t=aH2(floor(q)); vec3 adobe=mix(vec3(.052,.034,.024),mix(vec3(.205,.092,.050),vec3(.150,.085,.055),t),mix(.75,j,medio))*(.72+.5*m2);
     c=mix(pin,adobe,roto); c=mix(c,vec3(.42,.37,.31)*(.7+.4*m2),filo*.42);
-    float gr=abs(aN(P*vec3(1.25,.95,1.25)+31.)-.5)+.45*abs(m1-.5)*.12; float grieta=(1.-smoothstep(.0,.0065+mp*.12,gr))*(1.-roto)*medio*smoothstep(.42,.60,aN(P*.6+40.)); c*=1.-.62*grieta;
+    float gr=abs(AF(aN(P*vec3(1.25,.95,1.25)+31.))*AG-.5)+.45*abs(m1-.5)*.12; float grieta=(1.-smoothstep(.0,.0065+mp*.12,gr))*(1.-roto)*medio*smoothstep(.42,.60,AF(aN(P*.6+40.))); c*=1.-.62*grieta;
     h=(1.-roto)*.016+roto*j*.007+(m2*.0045+grano*.0012)*(1.-roto)-grieta*.007; ro=.90-.18*hum; }
   else if(k0==4.){ // laja del patio y los corredores: juntas con musgo, desgaste y charcos que agarran la luna
     vec2 b=vec2(.5,.5),q=uv/b; q.x+=mod(floor(q.y),2.)*.5; float j=junta(fract(q),b,.024),t=aH2(floor(q)+8.),g=aN(P*6.); c*=(.72+.36*t)*(.80+.36*g)*(.9+.2*grano);
@@ -61,7 +71,7 @@ float junta(vec2 q,vec2 b,float g){vec2 d=(.5-abs(q-.5))*b;return smoothstep(g*.
     c=mix(a,bb,mix(.35,1.,medio)*max(est*(1.-cen),esq)*.88); float j=junta(fract(q),vec2(.5),.010); c*=mix(.55,1.,mix(1.,j,medio)); c*=.76+.34*mancha; c*=.94+.12*grano; ro=.34+.30*mancha; h=j*.003; }
   else if(k0==6.){ vec2 b=vec2(1.),q=uv; float j=junta(fract(q),b,.02),g=aN(P*4.); float ve=1.-smoothstep(0.,.05,abs(aN(P*1.7+g)-.5)); c*=(.78+.34*g); c=mix(c,c*1.5,ve*.25*medio); c*=mix(1.,mix(.45,1.,j),medio); ro=.30+.35*mancha; h=j*.005; }
   else if(k0==7.){ // duela: tablones de largo distinto, juntas negras y brillo gastado
-    float fila=floor(uv.y/.17); vec2 b=vec2(1.7,.17),q=vec2(uv.x/b.x+aH2(vec2(fila,2.))*7.,uv.y/b.y); float j=junta(fract(q),b,.009),t=aH2(floor(q)+1.7),v=aN(vec3(uv.x*2.4+t*30.,t*9.,uv.y*40.)),v2=aN(vec3(uv.x*7.+t*9.,3.,uv.y*110.));
+    float fila=floor(uv.y/.17); vec2 b=vec2(1.7,.17),q=vec2(uv.x/b.x+aH2(vec2(fila,2.))*7.,uv.y/b.y); float j=junta(fract(q),b,.009),t=aH2(floor(q)+1.7),v=aN(vec3(uv.x*2.4+t*30.,t*9.,uv.y*40.)),v2=AF(aN(vec3(uv.x*7.+t*9.,3.,uv.y*110.)));
     c*=(.58+.46*t)*(.72+.42*v+.16*(v2-.5)*fino); c=mix(c*.18,c,mix(1.,j,medio)); c*=.78+.34*mancha; ro=mix(.42,.80,v*.6+mancha*.4); h=j*.007+v*.0022; }
   else if(k0==8.){ // techo de tabla sobre vigas, ahumado
     float ta=floor(uv.x/.24); vec2 b=vec2(.24,2.6),q=vec2(uv.x/b.x,uv.y/b.y+aH2(vec2(ta,5.))*5.); float j=junta(fract(q),b,.012),t=aH2(floor(q)),v=aN(vec3(uv.x*34.,2.,uv.y*2.+t*20.)); c*=1.55*(.60+.45*t)*(.72+.40*v); c=mix(c*.2,c,mix(1.,j,medio)); c*=.62+.5*mancha; ro=.9; h=j*.010+v*.003; }

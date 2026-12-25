@@ -78,7 +78,7 @@ buildHouse = function () {
   _buildHouseLz(); const d = NDAVisualQuality.current(), G = ambi.G; LZ.firma = ''; LZ.moonT = 0; LZ.pts = []; LZ.tp = 0;
   velaLights.forEach(l => { l.parent && l.parent.remove(l); }); velaLights = []; // las veladoras del piso entran al mismo reparto
   luzFuentes(); luzCandeleros(G); luzFlamas(G); if (d.detail) luzHaces(G);
-  LZ.pool = Array.from({ length: d.dpr >= 2 ? 7 : d.detail ? 5 : 3 }, () => { const l = new THREE.PointLight(0xff9a40, 0, 6, 1.35); G.add(l); return { l, o: null, k: 0 }; });
+  LZ.pool = Array.from({ length: d.dpr >= 2 ? 7 : d.detail ? 5 : 2 }, () => { const l = new THREE.PointLight(0xff9a40, 0, 6, 1.35); G.add(l); return { l, o: null, k: 0 }; });
   ambi.velaGlow.forEach(s => (s.visible = false)); ambi.velaGlow = []; LZ.moon = houseArtState.moon; luzMuros();
 };
 
@@ -108,8 +108,9 @@ updateScene = function (t, dt) {
   ambi.ember.visible = d.detail;
   if (inv) { flash.decay = 0.62; flash.intensity *= 0.52; if (ambi.beams && menuOpt.cam === 'fp') ambi.beams[0].m.visible = false; } // de cerca ya no quema el muro; en primera persona el haz lo dibuja el polvo
   { // la luna: su sombra se vuelve a calcular seguido solo si alguien anda donde pega
-    const L = LZ.moon, cerca = V && (fuera || isHall(V.f, roomOf(V)) || ['patio'].includes((ROOMS[V.f][roomOf(V)] || {}).id)); LZ.moonT -= dt; if (LZ.moonT <= 0) { L.shadow.needsUpdate = true; LZ.moonT = !d.detail ? 2.5 : cerca ? (d.dpr >= 2 ? 0.045 : 0.09) : 0.45; }
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = d.detail ? THREE.PCFSoftShadowMap : THREE.BasicShadowMap; // también en calidad ligera: sin esta sombra la luna atravesaría los techos. Ahí se calcula cada 12 s o al mover una puerta
+    const L = LZ.moon, cerca = V && (fuera || isHall(V.f, roomOf(V)) || ['patio'].includes((ROOMS[V.f][roomOf(V)] || {}).id)); LZ.moonT -= dt; if (LZ.moonT <= 0) { L.shadow.needsUpdate = true; LZ.moonT = !d.detail ? 12 : cerca ? (d.dpr >= 2 ? 0.045 : 0.09) : 0.45; }
     L.intensity = inv ? 2.1 : 1.2; L.color.setHex(hunt ? 0xd87a78 : 0xa9bdf2); if (LZ.haz) { LZ.haz.visible = inv; LZ.haz.material.uniforms.uP.value = hunt ? 0.03 : 0.11; } if (NDAExterior.S.sel) NDAExterior.S.sel.uniforms.uCaza.value += ((hunt ? 0.75 : 0) - NDAExterior.S.sel.uniforms.uCaza.value) * Math.min(1, dt * 2); }
-  if (inv) { ambient.intensity = fuera ? 1.0 : 1.05; hemi.intensity = fuera ? 0.62 : 0.42; hemi.color.setHex(0x7f93d8); hemi.groundColor.setHex(0x1a1210); scene.fog.near = 11; scene.fog.far = fuera ? 52 : 40; }
+  if (inv) { ambient.intensity = fuera ? 1.0 : 1.3; hemi.intensity = fuera ? 0.62 : 0.42; hemi.color.setHex(0x7f93d8); hemi.groundColor.setHex(0x1a1210); scene.fog.near = 11; scene.fog.far = fuera ? 52 : 40; }
 };
 window.__lz = LZ;

@@ -151,14 +151,31 @@ El sonido debe servir para ubicarse, no solo para asustar.
 
 ## Imagen
 
-El estilo es retro, con pocos polígonos y color por pieza, pero la luz da volumen.
+La casona se ve como un juego. Lo que da miedo, no.
 
-- Los muros tienen grano, mugre y salitre.
-- La linterna y los focos tienen haz, y el polvo solo se ve donde le da la luz.
-- La linterna rebota en los muros, así que los muebles se adivinan fuera del haz.
-- El patio tiene luna, bruma y pétalos de cempasúchil.
-- En la cacería los focos se ponen rojos.
-- La calidad ligera quita casi todo lo anterior para equipos modestos.
+El mundo es semi normal: pocos polígonos, pero con materiales que se reconocen y una luz que tiene origen. Los sustos usan otra materia: una cara con piel, ojos y pelo de aspecto real. El miedo sale del choque entre las dos cosas, así que esa cara nunca se usa de adorno. Los personajes se quedan como están.
+
+**De dónde sale la luz**
+
+- La luna alumbra el patio, los corredores y la fachada, y mete franjas de luz por las ventanas rotas.
+- Las velas de los corredores empiezan prendidas. Alumbran, y cerca de ellas no se pierde cordura por la oscuridad.
+- El ánima apaga las velas al pasar. Un corredor a oscuras dice por dónde anduvo. Se vuelven a prender con E y siguen prendidas en un apagón.
+- Ninguna luz atraviesa muros ni puertas cerradas.
+- En la cacería los focos y la luna se ponen rojos.
+
+**La cara realista**
+
+- Alguien se asoma por el marco de una puerta y se esconde en cuanto lo miras. Tres veces por noche como máximo.
+- Quien te sigue en el pasillo del otro lado tiene cara cuando lo miras de frente.
+- En la tele, alguien se pega al vidrio.
+- El retrato donde saliste tú cambia cuando dejas de verlo.
+- Sale a pantalla completa al morir y al voltear cuando te dijeron que no.
+
+No es pista ni evidencia, no dice dónde está el ánima y cada jugador ve la suya. Con «Efectos de pantalla: suaves» no hay destellos ni sacudidas.
+
+**Calidad**
+
+La calidad ligera conserva la luna, las velas y los materiales, con menos detalle fino. Si el equipo va lento, el juego baja la resolución solo.
 
 ## Balance medido
 

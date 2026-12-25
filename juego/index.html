@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<title>Noche de Ánimas · Demo 3D v2.2</title>
+<title>Noche de Ánimas · Demo 3D v2.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Grenze:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -206,7 +206,7 @@ img.idc{width:30px;height:45px;object-fit:cover;border-radius:3px;vertical-align
   <div class="picado"></div>
   <div class="wrap">
     <div class="hero"><img class="logo" src="assets/a/logo.webp" alt="Noche de Ánimas"><h1 hidden>Noche de Ánimas</h1>
-    <p class="sub">Demo 3D v2.2 · Descubre qué ánima vive en la casona, nómbrala y sal con vida. Cada ánima liberada abre más casa.</p></div>
+    <p class="sub">Demo 3D v2.3 · Descubre qué ánima vive en la casona, nómbrala y sal con vida. Cada ánima liberada abre más casa.</p></div>
     <div class="card"><h2>Nueva noche</h2><div id="opts"></div><button id="play">Entrar a la casona</button></div>
     <div class="card" id="online"><h2>Jugar en línea</h2>
       <p class="small">Hasta 4 investigadores; el ánima es un bot. Quien crea la sala es el anfitrión: su navegador corre la partida, así que debe quedarse hasta el final. Usa audífonos. Tu personaje es el que elijas arriba, en «Nueva noche».</p>
@@ -4860,8 +4860,8 @@ const NDAVisualQuality=(()=>{
  let preference='auto',frameAverage=30,lastAdjust=0,adaptiveScale=1;try{const value=localStorage.getItem('nda_visual_quality');if(['auto','low','balanced','high'].includes(value))preference=value;}catch(e){}
  function current(){const mobile=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;return profiles[preference==='auto'?(mobile?'low':'balanced'):preference]||profiles.balanced;}
  function select(value){preference=['auto','low','balanced','high'].includes(value)?value:'auto';adaptiveScale=1;frameAverage=30;lastAdjust=0;try{localStorage.setItem('nda_visual_quality',preference);}catch(e){}}
- function frame(renderer,ms,now){if(current()!==profiles.low||!Number.isFinite(ms)||ms<1||ms>250)return;frameAverage=frameAverage*.95+ms*.05;if(!lastAdjust){lastAdjust=now;return;}if(now-lastAdjust<3000)return;const next=frameAverage>40?Math.max(.65,adaptiveScale-.1):frameAverage<24?Math.min(1,adaptiveScale+.05):adaptiveScale;if(Math.abs(next-adaptiveScale)>.001){adaptiveScale=next;renderer.setPixelRatio(Math.min(devicePixelRatio||1,current().dpr)*adaptiveScale);}lastAdjust=now;}
- function apply(renderer,light){const p=current();if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio||1,p.dpr)*(p===profiles.low?adaptiveScale:1));renderer.shadowMap.enabled=p.shadow>0;}if(light){light.castShadow=p.shadow>0;const size=p.shadow||512;if(light.shadow.mapSize.x!==size){light.shadow.map?.dispose();light.shadow.map=null;light.shadow.mapSize.set(size,size);}}}
+ function frame(renderer,ms,now){if(current()===profiles.high||!Number.isFinite(ms)||ms<1||ms>250)return;frameAverage=frameAverage*.95+ms*.05;if(!lastAdjust){lastAdjust=now;return;}if(now-lastAdjust<3000)return;const next=frameAverage>40?Math.max(.65,adaptiveScale-.1):frameAverage<24?Math.min(1,adaptiveScale+.05):adaptiveScale;if(Math.abs(next-adaptiveScale)>.001){adaptiveScale=next;renderer.setPixelRatio(Math.min(devicePixelRatio||1,current().dpr)*adaptiveScale);}lastAdjust=now;}
+ function apply(renderer,light){const p=current();if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio||1,p.dpr)*(p===profiles.high?1:adaptiveScale));renderer.shadowMap.enabled=p.shadow>0;}if(light){light.castShadow=p.shadow>0;const size=p.shadow||512;if(light.shadow.mapSize.x!==size){light.shadow.map?.dispose();light.shadow.map=null;light.shadow.mapSize.set(size,size);}}}
  return{get preference(){return preference;},get resolutionScale(){return adaptiveScale;},current,select,apply,frame};
 })();
 
@@ -4891,7 +4891,17 @@ const NDASurf = globalThis.NDASurf = (() => {
   // ruido guardado en un cubo de 32³: una lectura en lugar de ocho cuentas; así el detalle sale barato
   function cubo() { const n = 32, d = new Uint8Array(n * n * n); let q = 9177; for (let i = 0; i < d.length; i++) { q = (q * 16807) % 2147483647; d[i] = (q >> 8) & 255; } const t = new THREE.Data3DTexture(d, n, n, n); t.format = THREE.RedFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t; }
   U.uR = { value: cubo() }; U.uT = { value: 0 };
+  // AF y AM: en calidad ligera, el detalle fino no se lee (vale su promedio, o la mancha que ya se leyó)
   const RUIDO = `
+#ifdef NDA_RELIEVE
+#define AF(x) (x)
+#define AM(x) (x)
+#define AG 1.
+#else
+#define AF(x) .5
+#define AM(x) mancha
+#define AG 3.
+#endif
 uniform highp sampler3D uR;
 float aH2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float aN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture(uR,(i+f+.5)/32.).r;}
@@ -4902,22 +4912,22 @@ float junta(vec2 q,vec2 b,float g){vec2 d=(.5-abs(q-.5))*b;return smoothstep(g*.
 { vec3 P=vNP; vec3 gN=normalize(cross(dFdx(P),dFdy(P))); vec3 aN_=abs(gN); float k0=floor(vNK+.5), hy=mod(P.y+.002,NDA_FH);
   float mp=length(fwidth(P)); float fino=1.-smoothstep(.012,.05,mp), medio=1.-smoothstep(.05,.18,mp);
   bool plano=aN_.y>.7; vec2 uv=plano?P.xz:(aN_.x>aN_.z?vec2(P.z,P.y):vec2(P.x,P.y)); vec3 c=diffuseColor.rgb; float h=0.,ro=roughnessFactor,me=0.;
-  float mancha=aN(P*.85+3.),grano=mix(.5,aN2(uv*34.+gN.xz*7.),fino);
+  float mancha=aN(P*.85+3.),grano=AF(mix(.5,aN2(uv*34.+gN.xz*7.),fino));
   if(k0==1.){ // madera: veta a lo largo, poros y desgaste en claro
-    vec3 q=plano?P*vec3(2.2,1.,21.):P*vec3(19.,1.7,19.); float v=aN(q+mancha*2.),v2=aN(q*2.7+5.); c*=.70+.44*v+.14*(v2-.5); c=mix(c,c*vec3(.45,.40,.38),smoothstep(.70,.78,aN(q*.6+11.))*.55*medio); h=(v*.5+v2*.35)*.0035; ro=.62+.22*v; }
+    vec3 q=plano?P*vec3(2.2,1.,21.):P*vec3(19.,1.7,19.); float v=aN(q+mancha*2.),v2=AF(aN(q*2.7+5.)); c*=.70+.44*v+.14*(v2-.5); c=mix(c,c*vec3(.45,.40,.38),smoothstep(.70,.78,AF(aN(q*.6+11.)))*.55*medio); h=(v*.5+v2*.35)*.0035; ro=.62+.22*v; }
   else if(k0==2.){ // cantera: bloques con junta, picada y porosa
-    vec2 b=vec2(.86,.43); vec2 q=uv/b; q.x+=mod(floor(q.y),2.)*.5; float j=junta(fract(q),b,.022),t=aH2(floor(q)+3.); float g=aN(P*7.),pic=smoothstep(.66,.86,aN(P*61.)*.7+.3*aN(P*23.))*fino;
+    vec2 b=vec2(.86,.43); vec2 q=uv/b; q.x+=mod(floor(q.y),2.)*.5; float j=junta(fract(q),b,.022),t=aH2(floor(q)+3.); float g=aN(P*7.),pic=smoothstep(.66,.86,AF(aN(P*61.)*.7+.3*aN(P*23.)))*fino;
     c*=mix(1.,.86+.26*t,medio*.8)*(.80+.34*g)*(1.-.30*pic); c=mix(c*.52,c,mix(1.,j,medio*.75)); h=(j*.009+g*.005-pic*.0022); ro=.92; }
   else if(k0==3.||k0==19.){ // muro encalado: guardapolvo pintado, humedad, grietas y pedazos caídos que dejan ver el adobe
-    float fac=k0==19.?1.:0.; float alto=1.06+.02*aN2(uv*vec2(6.,1.)), z=1.-smoothstep(alto-.006,alto+.006,hy), raya=smoothstep(alto+.022,alto+.028,hy)*(1.-smoothstep(alto+.060,alto+.066,hy));
+    float fac=k0==19.?1.:0.; float alto=1.06+.02*AF(aN2(uv*vec2(6.,1.))), z=1.-smoothstep(alto-.006,alto+.006,hy), raya=smoothstep(alto+.022,alto+.028,hy)*(1.-smoothstep(alto+.060,alto+.066,hy));
     vec3 oscuro=mix(c*vec3(.42,.36,.36),vec3(.085,.040,.036),.45); vec3 pin=mix(c,oscuro,z); pin=mix(pin,oscuro*1.25,raya*medio);
-    float m1=aN(P*1.9+7.),m2=aN(P*5.3+1.); pin*=(.70+.50*mancha)*(.86+.24*m1)*(.95+.10*grano);
+    float m1=aN(P*1.9+7.),m2=AF(aN(P*5.3+1.)); pin*=(.70+.50*mancha)*(.86+.24*m1)*(.95+.10*grano);
     float chorro=smoothstep(.56,.80,aN(vec3(uv.x*4.2,P.y*.32,gN.x*9.+2.)))*smoothstep(1.1,3.7,hy); pin*=1.-.42*chorro;                 // escurrimientos que bajan del techo
-    float hum=smoothstep(.50,.78,aN(P*vec3(.5,.35,.5)+9.)+.24*(1.-smoothstep(0.,1.3,hy))-.05); pin=mix(pin,pin*vec3(.62,.66,.58)+vec3(.018,.022,.016),hum*.62); // humedad que sube del piso
+    float hum=smoothstep(.50,.78,AM(aN(P*vec3(.5,.35,.5)+9.))+.24*(1.-smoothstep(0.,1.3,hy))-.05); pin=mix(pin,pin*vec3(.62,.66,.58)+vec3(.018,.022,.016),hum*.62); // humedad que sube del piso
     float n=aN(P*vec3(.62,.75,.62)+21.)+.30*(m1-.5)+.16*(m2-.5)+.10*(1.-smoothstep(0.,.9,hy))+fac*.035, d=n-.765, roto=smoothstep(0.,.012,d), filo=smoothstep(-.030,0.,d)*(1.-roto);
     vec2 b=vec2(.34,.115),q=uv/b; q.x+=mod(floor(q.y),2.)*.5; float j=junta(fract(q),b,.016),t=aH2(floor(q)); vec3 adobe=mix(vec3(.052,.034,.024),mix(vec3(.205,.092,.050),vec3(.150,.085,.055),t),mix(.75,j,medio))*(.72+.5*m2);
     c=mix(pin,adobe,roto); c=mix(c,vec3(.42,.37,.31)*(.7+.4*m2),filo*.42);
-    float gr=abs(aN(P*vec3(1.25,.95,1.25)+31.)-.5)+.45*abs(m1-.5)*.12; float grieta=(1.-smoothstep(.0,.0065+mp*.12,gr))*(1.-roto)*medio*smoothstep(.42,.60,aN(P*.6+40.)); c*=1.-.62*grieta;
+    float gr=abs(AF(aN(P*vec3(1.25,.95,1.25)+31.))*AG-.5)+.45*abs(m1-.5)*.12; float grieta=(1.-smoothstep(.0,.0065+mp*.12,gr))*(1.-roto)*medio*smoothstep(.42,.60,AF(aN(P*.6+40.))); c*=1.-.62*grieta;
     h=(1.-roto)*.016+roto*j*.007+(m2*.0045+grano*.0012)*(1.-roto)-grieta*.007; ro=.90-.18*hum; }
   else if(k0==4.){ // laja del patio y los corredores: juntas con musgo, desgaste y charcos que agarran la luna
     vec2 b=vec2(.5,.5),q=uv/b; q.x+=mod(floor(q.y),2.)*.5; float j=junta(fract(q),b,.024),t=aH2(floor(q)+8.),g=aN(P*6.); c*=(.72+.36*t)*(.80+.36*g)*(.9+.2*grano);
@@ -4928,7 +4938,7 @@ float junta(vec2 q,vec2 b,float g){vec2 d=(.5-abs(q-.5))*b;return smoothstep(g*.
     c=mix(a,bb,mix(.35,1.,medio)*max(est*(1.-cen),esq)*.88); float j=junta(fract(q),vec2(.5),.010); c*=mix(.55,1.,mix(1.,j,medio)); c*=.76+.34*mancha; c*=.94+.12*grano; ro=.34+.30*mancha; h=j*.003; }
   else if(k0==6.){ vec2 b=vec2(1.),q=uv; float j=junta(fract(q),b,.02),g=aN(P*4.); float ve=1.-smoothstep(0.,.05,abs(aN(P*1.7+g)-.5)); c*=(.78+.34*g); c=mix(c,c*1.5,ve*.25*medio); c*=mix(1.,mix(.45,1.,j),medio); ro=.30+.35*mancha; h=j*.005; }
   else if(k0==7.){ // duela: tablones de largo distinto, juntas negras y brillo gastado
-    float fila=floor(uv.y/.17); vec2 b=vec2(1.7,.17),q=vec2(uv.x/b.x+aH2(vec2(fila,2.))*7.,uv.y/b.y); float j=junta(fract(q),b,.009),t=aH2(floor(q)+1.7),v=aN(vec3(uv.x*2.4+t*30.,t*9.,uv.y*40.)),v2=aN(vec3(uv.x*7.+t*9.,3.,uv.y*110.));
+    float fila=floor(uv.y/.17); vec2 b=vec2(1.7,.17),q=vec2(uv.x/b.x+aH2(vec2(fila,2.))*7.,uv.y/b.y); float j=junta(fract(q),b,.009),t=aH2(floor(q)+1.7),v=aN(vec3(uv.x*2.4+t*30.,t*9.,uv.y*40.)),v2=AF(aN(vec3(uv.x*7.+t*9.,3.,uv.y*110.)));
     c*=(.58+.46*t)*(.72+.42*v+.16*(v2-.5)*fino); c=mix(c*.18,c,mix(1.,j,medio)); c*=.78+.34*mancha; ro=mix(.42,.80,v*.6+mancha*.4); h=j*.007+v*.0022; }
   else if(k0==8.){ // techo de tabla sobre vigas, ahumado
     float ta=floor(uv.x/.24); vec2 b=vec2(.24,2.6),q=vec2(uv.x/b.x,uv.y/b.y+aH2(vec2(ta,5.))*5.); float j=junta(fract(q),b,.012),t=aH2(floor(q)),v=aN(vec3(uv.x*34.,2.,uv.y*2.+t*20.)); c*=1.55*(.60+.45*t)*(.72+.40*v); c=mix(c*.2,c,mix(1.,j,medio)); c*=.62+.5*mancha; ro=.9; h=j*.010+v*.003; }
@@ -7825,7 +7835,7 @@ buildHouse = function () {
   _buildHouseLz(); const d = NDAVisualQuality.current(), G = ambi.G; LZ.firma = ''; LZ.moonT = 0; LZ.pts = []; LZ.tp = 0;
   velaLights.forEach(l => { l.parent && l.parent.remove(l); }); velaLights = []; // las veladoras del piso entran al mismo reparto
   luzFuentes(); luzCandeleros(G); luzFlamas(G); if (d.detail) luzHaces(G);
-  LZ.pool = Array.from({ length: d.dpr >= 2 ? 7 : d.detail ? 5 : 3 }, () => { const l = new THREE.PointLight(0xff9a40, 0, 6, 1.35); G.add(l); return { l, o: null, k: 0 }; });
+  LZ.pool = Array.from({ length: d.dpr >= 2 ? 7 : d.detail ? 5 : 2 }, () => { const l = new THREE.PointLight(0xff9a40, 0, 6, 1.35); G.add(l); return { l, o: null, k: 0 }; });
   ambi.velaGlow.forEach(s => (s.visible = false)); ambi.velaGlow = []; LZ.moon = houseArtState.moon; luzMuros();
 };
 
@@ -7855,9 +7865,10 @@ updateScene = function (t, dt) {
   ambi.ember.visible = d.detail;
   if (inv) { flash.decay = 0.62; flash.intensity *= 0.52; if (ambi.beams && menuOpt.cam === 'fp') ambi.beams[0].m.visible = false; } // de cerca ya no quema el muro; en primera persona el haz lo dibuja el polvo
   { // la luna: su sombra se vuelve a calcular seguido solo si alguien anda donde pega
-    const L = LZ.moon, cerca = V && (fuera || isHall(V.f, roomOf(V)) || ['patio'].includes((ROOMS[V.f][roomOf(V)] || {}).id)); LZ.moonT -= dt; if (LZ.moonT <= 0) { L.shadow.needsUpdate = true; LZ.moonT = !d.detail ? 2.5 : cerca ? (d.dpr >= 2 ? 0.045 : 0.09) : 0.45; }
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = d.detail ? THREE.PCFSoftShadowMap : THREE.BasicShadowMap; // también en calidad ligera: sin esta sombra la luna atravesaría los techos. Ahí se calcula cada 12 s o al mover una puerta
+    const L = LZ.moon, cerca = V && (fuera || isHall(V.f, roomOf(V)) || ['patio'].includes((ROOMS[V.f][roomOf(V)] || {}).id)); LZ.moonT -= dt; if (LZ.moonT <= 0) { L.shadow.needsUpdate = true; LZ.moonT = !d.detail ? 12 : cerca ? (d.dpr >= 2 ? 0.045 : 0.09) : 0.45; }
     L.intensity = inv ? 2.1 : 1.2; L.color.setHex(hunt ? 0xd87a78 : 0xa9bdf2); if (LZ.haz) { LZ.haz.visible = inv; LZ.haz.material.uniforms.uP.value = hunt ? 0.03 : 0.11; } if (NDAExterior.S.sel) NDAExterior.S.sel.uniforms.uCaza.value += ((hunt ? 0.75 : 0) - NDAExterior.S.sel.uniforms.uCaza.value) * Math.min(1, dt * 2); }
-  if (inv) { ambient.intensity = fuera ? 1.0 : 1.05; hemi.intensity = fuera ? 0.62 : 0.42; hemi.color.setHex(0x7f93d8); hemi.groundColor.setHex(0x1a1210); scene.fog.near = 11; scene.fog.far = fuera ? 52 : 40; }
+  if (inv) { ambient.intensity = fuera ? 1.0 : 1.3; hemi.intensity = fuera ? 0.62 : 0.42; hemi.color.setHex(0x7f93d8); hemi.groundColor.setHex(0x1a1210); scene.fog.near = 11; scene.fog.far = fuera ? 52 : 40; }
 };
 window.__lz = LZ;
 
@@ -8333,13 +8344,13 @@ function rlTex(k) { let t = RL.tex[k]; if (!t) { t = RL.tex[k] = new THREE.Textu
 // ---------- a pantalla completa ----------
 { const st = document.createElement('style'); st.textContent = `#rlFull{position:fixed;inset:0;z-index:30;background:#000;overflow:hidden;pointer-events:none}
 #rlFull img{position:absolute;left:50%;top:50%;height:128vh;max-width:none;transform:translate(-50%,-46%);opacity:0;filter:brightness(1.25) contrast(1.08)}#rlFull img.on{opacity:1}
-#rlFull.tiembla{animation:rlT .11s steps(2) infinite}#rlFull.suave{background:rgba(0,0,0,.72)}#rlFull.suave img{height:92vh;filter:brightness(.6);transition:opacity .5s}
+#rlFull.tiembla{animation:rlT .11s steps(2) infinite}#rlFull.suave{background:rgba(0,0,0,.8)}#rlFull.suave img{height:92vh;filter:brightness(.6);transition:opacity .5s}
 @keyframes rlT{0%{transform:translate(0,0)}50%{transform:translate(-9px,6px) scale(1.02)}100%{transform:translate(7px,-5px)}}`; document.head.appendChild(st); }
 // secuencia: [imagen, desde qué ms, tamaño]
 function rlPantalla(sec, dur) {
-  if (RL.full) RL.full.remove(); const s = suave(), el = RL.full = document.createElement('div'); el.id = 'rlFull'; if (s) { el.className = 'suave'; sec = [[sec[0][0], 0, 1]]; }
+  if (RL.full) RL.full.remove(); const s = suave(), el = RL.full = document.createElement('div'); el.id = 'rlFull'; if (s) { el.className = 'suave'; sec = [['quieta', 0, 1]]; }
   const im = sec.map(([k]) => { const i = RL.img[k].cloneNode(); el.appendChild(i); return i; }); $('#game').appendChild(el);
-  sec.forEach(([, ms, z], n) => setTimeout(() => { im.forEach((i, m) => i.classList.toggle('on', m === n)); if (!s) { im[n].style.height = 128 * z + 'vh'; if (n) el.classList.add('tiembla'); } }, ms + 16));
+  sec.forEach(([, ms, z], n) => setTimeout(() => { im.forEach((i, m) => i.classList.toggle('on', m === n)); if (!s) { im[n].style.height = 128 * z + 'vh'; im[n].style.transform = `translate(-50%,${-46 - (z - 1) * 26}%)`; if (n) el.classList.add('tiembla'); } }, ms + 16));
   if (s) setTimeout(() => im[0].classList.remove('on'), dur * 0.55); setTimeout(() => { el.remove(); if (RL.full === el) RL.full = null; }, dur);
 }
 const _bigScareRl = bigScare;
