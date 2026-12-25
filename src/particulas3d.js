@@ -1,0 +1,51 @@
+// ================= v2.3 · Partículas con causa: humo, polvo, niebla baja, polillas y luciérnagas =================
+// El humo sale de la vela que se acaba de apagar; el polvo, del marco que se azotó. Nada de esto es prueba ni pista falsa:
+// el aliento frío no se dibuja a propósito, porque se leería como «bajo cero».
+const PT = { n: 0, i: 0, m: null, bruma: null, bichos: null, luci: null, yeso: 0 };
+const PT_VS = `uniform float uT,uDpr;attribute vec3 aV;attribute vec4 aT,aC;varying vec4 vC;varying float vK,vR;void main(){float k=(uT-aT.x)/aT.y;if(k<0.||k>1.){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}float s=k*aT.y;float g=aC.a<0.?1.:0.;
+vec3 p=position+aV*(g>.5?s:(1.-exp(-s*1.1))/1.1)+vec3(0.,g>.5?-1.9*s*s:.10*s,0.);if(g<.5)p.xz+=vec2(sin(s*2.3+position.x*9.),cos(s*1.9+position.z*7.))*.05*s;else p.y=max(p.y,.02+floor((position.y+.3)/3.8)*3.8);
+vec4 v=viewMatrix*vec4(p,1.);vK=k;vR=fract(aT.x*7.7+position.x*3.);float q=smoothstep(.15,.6,-v.z)*(1.-smoothstep(16.,26.,-v.z));vC=vec4(aC.rgb,abs(aC.a)*(1.-k)*smoothstep(0.,.10,k)*q);gl_Position=projectionMatrix*v;gl_PointSize=min(220.,uDpr*mix(aT.z,aT.w,sqrt(k))*620./max(.3,-v.z));}`;
+const PT_FS = 'varying vec4 vC;varying float vK,vR;void main(){vec2 q=gl_PointCoord-.5;float a=vR*6.28+vK*1.5;q=mat2(cos(a),-sin(a),sin(a),cos(a))*q;float l=length(q)*2.;float o=smoothstep(1.,.1,l+.22*sin(atan(q.y,q.x)*3.+vR*9.)*l);if(o<.01)discard;gl_FragColor=vec4(vC.rgb,vC.a*o);}';
+// caen = granos con peso; si no, humo que sube y se abre
+function ptPon(x, y, z, vx, vy, vz, vida, t0, t1, c, a, cae) { if (!PT.m || !w) return; const g = PT.m.geometry.attributes, i = PT.i = (PT.i + 1) % PT.n; g.position.setXYZ(i, x, y, z); g.aV.setXYZ(i, vx, vy, vz); g.aT.setXYZW(i, NDAExterior.S.viento.value + Math.random() * 0.05, vida, t0, t1); g.aC.setXYZW(i, ((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255, cae ? -a : a); for (const k of ['position', 'aV', 'aT', 'aC']) g[k].needsUpdate = true; }
+const ptR = (a, b) => a + Math.random() * (b - a);
+function ptHumoVela(v) { const x = v.x + v.nx * 0.17, y = v.f * FH + CFG.velaMuro.alto + 0.2, z = v.y + v.ny * 0.17; for (let k = 0; k < 9; k++) ptPon(x + ptR(-0.01, 0.01), y + k * 0.012, z + ptR(-0.01, 0.01), v.nx * 0.03 + ptR(-0.03, 0.03), ptR(0.22, 0.5), v.ny * 0.03 + ptR(-0.03, 0.03), ptR(1.8, 3.6), 0.03, ptR(0.16, 0.34), 0x8f98a8, 0.17); }
+function ptPolvoPuerta(e, fuerte) { const d = w.doors.find(q => q.f === e.f && Math.hypot(q.x - e.x, q.y - e.y) < 0.6); if (!d) return; const v = d.o === 'V', y0 = d.f * FH, n = PT.n > 150 ? (fuerte ? 34 : 9) : fuerte ? 14 : 4;
+  for (let k = 0; k < n; k++) { const u = ptR(-1.1, 1.1), s = Math.random() < 0.5 ? -1 : 1; const cae = k % 3 === 0; ptPon(d.x + (v ? s * 0.55 : u), y0 + ptR(2.4, 3.1), d.y + (v ? u : s * 0.55), ptR(-0.15, 0.15) + (v ? s * 0.2 : 0), cae ? 0 : ptR(-0.7, -0.2), ptR(-0.15, 0.15) + (v ? 0 : s * 0.2), cae ? ptR(0.8, 1.2) : ptR(1.4, 2.8), cae ? 0.018 : 0.06, cae ? 0.018 : ptR(0.3, 0.6), cae ? 0xb8a68a : 0x8a7c68, cae ? 0.9 : 0.11, cae); } }
+function ptYeso(f, x, y, n) { for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, r = ptR(0, 0.4), cae = k % 2; ptPon(x + Math.cos(a) * r, f * FH + FH - 0.25, y + Math.sin(a) * r, ptR(-0.1, 0.1), cae ? 0 : ptR(-0.9, -0.3), ptR(-0.1, 0.1), cae ? ptR(1.1, 1.5) : ptR(1.6, 2.6), cae ? 0.016 : 0.05, cae ? 0.016 : 0.4, 0xa89880, cae ? 0.9 : 0.10, cae); } }
+
+const _buildHousePt = buildHouse;
+buildHouse = function () {
+  _buildHousePt(); const rico = NDAVisualQuality.current().detail, G = ambi.G, dpr = renderer.getPixelRatio() * renderer.domElement.clientHeight / 620 || 1, T0 = NDAExterior.S.viento; PT.n = rico ? 280 : 110; PT.i = 0;
+  { const n = PT.n, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('aV', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('aT', new THREE.BufferAttribute(new Float32Array(n * 4).fill(-99), 4)); g.setAttribute('aC', new THREE.BufferAttribute(new Float32Array(n * 4), 4)); for (const k in g.attributes) g.attributes[k].setUsage(THREE.DynamicDrawUsage);
+    PT.m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: PT_VS, fragmentShader: PT_FS, uniforms: { uT: T0, uDpr: { value: dpr } } })); PT.m.frustumCulled = false; PT.m.renderOrder = 4; G.add(PT.m); }
+  { // niebla baja: capas horizontales sobre el patio y el jardín, con la luz de la luna
+    const P = [], R = [], capas = rico ? [0.14, 0.36, 0.62] : [0.3], zonas = [[15.2, 10.2, 44.8, 29.8], [0, 40.1, 60, 62]]; for (const [a, b, c, d] of zonas) capas.forEach((y, k) => { for (const [x, z] of [[a, b], [a, d], [c, d], [a, b], [c, d], [c, b]]) { P.push(x, y, z); R.push(a, b, c, d); } });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aR', new THREE.Float32BufferAttribute(R, 4));
+    PT.bruma = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uR: NDASurf.U.uR, uT: T0, uC: { value: new THREE.Color(0x4a5a86) }, uA: { value: 0.26 } }, vertexShader: 'attribute vec4 aR;varying vec4 vR;varying vec3 vP;varying float vD;void main(){vR=aR;vP=position;vec4 v=viewMatrix*vec4(position,1.);vD=-v.z;gl_Position=projectionMatrix*v;}',
+      fragmentShader: 'uniform highp sampler3D uR;uniform float uT,uA;uniform vec3 uC;varying vec4 vR;varying vec3 vP;varying float vD;float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture(uR,(i+f+.5)/32.).r;}void main(){vec2 q=vP.xz;float n=n3(vec3(q*.32+vec2(uT*.06,uT*.025),vP.y*3.))*.6+n3(vec3(q*.9-vec2(uT*.05,0.),vP.y*5.+4.))*.4;n=smoothstep(.44,.80,n);vec2 e=min(q-vR.xy,vR.zw-q);float o=smoothstep(0.,2.2,min(e.x,e.y));float d=distance(cameraPosition,vP);float a=n*o*uA*smoothstep(.9,3.4,d)*(1.-smoothstep(24.,42.,d));if(a<.004)discard;gl_FragColor=vec4(uC,a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); PT.bruma.frustumCulled = false; PT.bruma.renderOrder = 1; G.add(PT.bruma); }
+  { // polillas alrededor del foco prendido más cercano y de los faroles; luciérnagas en el jardín
+    const pts = (n, vs, fs, u) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3).map(() => Math.random()), 3)); const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: vs, fragmentShader: fs, uniforms: Object.assign({ uT: T0, uDpr: { value: dpr } }, u) })); m.frustumCulled = false; G.add(m); return m; };
+    PT.bichos = pts(rico ? 15 : 6, 'uniform float uT,uDpr;uniform vec4 uF[3];varying float vA;void main(){int i=int(mod(position.x*97.,3.));vec4 f=uF[0];if(i==1)f=uF[1];if(i==2)f=uF[2];float s=position.y*40.,t=uT*(1.6+position.z*2.2)+s;vec3 p=f.xyz+vec3(cos(t)*(.16+.20*position.z)+.07*sin(t*3.7),.10*sin(t*2.3+s)-.03,sin(t*1.13)*(.16+.20*position.y)+.07*cos(t*4.1));vec4 v=viewMatrix*vec4(p,1.);vA=f.w*(.35+.65*abs(sin(uT*31.+s)));gl_Position=f.w<.5?vec4(2.,2.,2.,1.):projectionMatrix*v;gl_PointSize=uDpr*(18.+8.*abs(sin(uT*31.+s)))/max(.5,-v.z);}', 'varying float vA;void main(){vec2 q=gl_PointCoord-.5;q.x=abs(q.x);float o=smoothstep(.34,.20,length((q-vec2(.16,-.04))*vec2(1.,1.5)))+smoothstep(.09,.04,q.x)*smoothstep(.4,.2,abs(q.y));if(o<.2)discard;gl_FragColor=vec4(vec3(.62,.50,.34)*(.4+vA*.6),min(1.,o));}', { uF: { value: [0, 1, 2].map(() => new THREE.Vector4()) } });
+    PT.luci = pts(rico ? 26 : 10, 'uniform float uT,uDpr;varying float vA;void main(){float s=position.x*50.+position.z*31.;vec3 p=vec3(1.5+position.x*57.,.35+position.y*1.5,41.+position.z*15.5)+vec3(sin(uT*.31+s),sin(uT*.47+s*2.)*.35,cos(uT*.27+s))*1.1;vec4 v=viewMatrix*vec4(p,1.);vA=pow(max(0.,sin(uT*(.7+position.y*.5)+s)),5.);gl_Position=projectionMatrix*v;gl_PointSize=vA<.03?0.:uDpr*42./max(1.,-v.z);}', 'varying float vA;void main(){float l=length(gl_PointCoord-.5)*2.;float a=exp(-l*l*22.)+.22*max(0.,1.-l);gl_FragColor=vec4(vec3(.72,1.,.28)*a*vA,1.);}', {}); PT.luci.material.blending = THREE.AdditiveBlending; }
+};
+const _playEventsPt = playEvents;
+playEvents = function () {
+  if (w && PT.m) for (const e of w.events) {
+    if (e.type === 'velaOff') { ptHumoVela(VELAS[e.k]); noise(0.32, 'lowpass', 900, 0.8, 0.22, e, 0, 0.05); noise(0.9, 'highpass', 4200, 0.4, 0.035, e, 0.25, 0.2); }
+    else if (e.type === 'velaOn') { SFX.match(e); const v = VELAS[e.k]; ptPon(v.x + v.nx * 0.17, v.f * FH + CFG.velaMuro.alto + 0.24, v.y + v.ny * 0.17, 0, 0.3, 0, 1.2, 0.03, 0.14, 0x9a9080, 0.2); }
+    else if (e.type === 'portazo') ptPolvoPuerta(e, true); else if (e.type === 'doorToggle' && e.closed) ptPolvoPuerta(e, false);
+    else if (e.type === 'apagon' || e.type === 'hunt') { const V = viewer(); if (V) for (let k = 0; k < 4; k++) ptYeso(V.f, V.x + ptR(-3, 3), V.y + ptR(-3, 3), 8); }
+  }
+  _playEventsPt();
+};
+const _updateScenePt = updateScene;
+updateScene = function (t, dt) {
+  _updateScenePt(t, dt); if (!PT.m || !w || !ambi || ambi.G.parent !== scene) return; const V = viewer(), inv = viewKind() === 'inv', hunt = !!w.g.hunt, fuera = V && V.f === 0 && V.y >= 39;
+  PT.luci.visible = !!fuera; PT.bruma.visible = inv; PT.bruma.material.uniforms.uC.value.setHex(hunt && !fuera ? 0x5a2030 : 0x4a5a86);
+  const F = PT.bichos.material.uniforms.uF.value, l = roomLights.find(q => q.intensity > 1 && q.distance === 15); if (l) F[0].set(l.position.x, l.position.y + 0.1, l.position.z, 1); else F[0].w = 0; NDAExterior.S.faroles.slice(0, 2).forEach((q, k) => F[k + 1].set(q[0], q[1], q[2], fuera ? 1 : 0));
+  if (hunt && V && !fuera && inv) { PT.yeso -= dt; if (PT.yeso <= 0) { PT.yeso = ptR(0.9, 2.2); const a = V.face + ptR(-0.8, 0.8), d = ptR(1.5, 5); if (walkableT(tileAt(V.f, V.x + Math.cos(a) * d, V.y + Math.sin(a) * d))) ptYeso(V.f, V.x + Math.cos(a) * d, V.y + Math.sin(a) * d, 7); } }
+};
+// ---------- prender la vela con E ----------
+const _primaryVe = primaryAction;
+primaryAction = function (i) { if (w && w.velas && i && i.alive && !i.escaped && i.hidden < 0 && !(grabAim && grabAim.ok && i === w.invs[ME]) && velaMuroCerca(w, i) >= 0) return { k: 'E', txt: 'Prender la vela', btn: 'Vela' }; return _primaryVe(i); };

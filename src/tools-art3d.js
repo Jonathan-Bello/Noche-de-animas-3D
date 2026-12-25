@@ -22,13 +22,15 @@ const NDAToolArt=globalThis.NDAToolArt=(()=>{
    x.globalCompositeOperation='source-over';x.fillStyle='rgba(16,24,32,.95)';const f=(a,b,w,h,r)=>{x.beginPath();x.ellipse(a,b,w,h,r,0,7);x.fill();};f(130,162,38,42,0);f(92,92,11,38,-.22);f(117,76,11.5,44,-.07);f(143,77,11.5,43,.07);f(168,94,10.5,36,.22);f(82,152,11,34,-.95);
    [[110,196,40],[134,200,54],[152,194,30],[118,118,0]].forEach(([a,b,l])=>l&&x.fillRect(a,b,4,l));}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return tex[kind]=t;}
- function geometry(p){return p.shape==='box'?new THREE.BoxGeometry(...p.size):new THREE.CylinderGeometry(...p.size.slice(0,3),p.size[3],1,false);}
+ function geometry(p,fino){return p.shape==='box'?fino&&Math.min(...p.size)>.014?globalThis.NDAEnseres.canto(...p.size,Math.min(.012,Math.min(...p.size)*.22)):new THREE.BoxGeometry(...p.size):new THREE.CylinderGeometry(...p.size.slice(0,3),fino?Math.max(p.size[3],p.size[0]<.012?6:14):p.size[3],1,false);}
  function create(kind,{editable=false,definition=globalThis.NDAToolComponents?.tools[kind],stateAdapter=null,applyState=null}={}){
   if(!definition)return null;
   const g=new THREE.Group(),s={kind,leds:[],parts:new Map(),groups:{},definition,editable,stateAdapter,applyState,geometries:new Set(),materials:new Map(),glyphs:new Map()};g.name='tool_'+kind;g.userData.tool=s;
   const material=c=>{if(!s.materials.has(c))s.materials.set(c,new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:1,metalness:0}));return s.materials.get(c);};
   const mesh=(geo,col,parent)=>{s.geometries.add(geo);const mat=parent.userData.part?.role?material(col).clone():material(col);if(parent.userData.part?.role)s.materials.set('dynamic_'+s.materials.size,mat);const m=new THREE.Mesh(geo,mat);m.castShadow=m.receiveShadow=true;parent.add(m);return m;};
   for(const name of ['body','stand','folded']){const q=new THREE.Group();q.name=name;s.groups[name]=q;g.add(q);}
+  // en el juego, las orillas de aparatos y objetos chicos van matadas y los cilindros, redondos; los muebles y el editor siguen igual
+  const fino=!editable&&!definition.category&&!!globalThis.NDAEnseres;
   for(const p of definition.parts){const parent=s.groups[p.group],node=new THREE.Group();node.name=p.id;node.position.fromArray(p.position);node.rotation.fromArray([...p.rotation,'XYZ']);parent.add(node);s.parts.set(p.id,node);node.userData.part=p;
    if(p.role==='handprint'&&!editable){ // la mano ocupa casi todo el vidrio: se reconoce desde lejos
     const m=new THREE.Mesh(new THREE.CircleGeometry(.132,8),new THREE.MeshBasicMaterial({map:mirrorTex('mano'),transparent:true,depthWrite:false}));m.position.z=-.001;m.renderOrder=3;s.geometries.add(m.geometry);s.materials.set('mano',m.material);node.add(m);s.handprint=node;
@@ -46,13 +48,13 @@ const NDAToolArt=globalThis.NDAToolArt=(()=>{
    }else if(p.role==='wave'){
     mesh(geometry(p),p.color,node);s.wave=[];for(let k=0;k<12;k++){const m=mesh(new THREE.BoxGeometry(p.size[0]/18,.008,.001),'#a9c3ad',node);m.position.set((k-5.5)*p.size[0]/14,0,p.size[2]/2+.001);s.wave.push(m);}
    }else if(p.role==='needle'){const m=mesh(geometry(p),p.color,node);m.position.y=p.size[1]/2;s.needle=node;
-   }else{const m=mesh(geometry(p),p.color,node);if(p.role?.startsWith('finger'))m.position.y=p.size[1]/2;if(p.role?.startsWith('emf'))s.leds[Number(p.role.slice(3))]=m;else if(p.role==='settle')s.settle=m;else if(p.role==='record')s.rec=m;else if(p.role==='mirror')s.glass=m;}
+   }else{const m=mesh(geometry(p,fino),p.color,node);if(p.role?.startsWith('finger'))m.position.y=p.size[1]/2;if(p.role?.startsWith('emf'))s.leds[Number(p.role.slice(3))]=m;else if(p.role==='settle')s.settle=m;else if(p.role==='record')s.rec=m;else if(p.role==='mirror')s.glass=m;}
   }
   // Fixed parts become one vertex-colored draw per placement group in play.
   if(!editable)for(const q of Object.values(s.groups)){
    const positions=[],colors=[],remove=[];q.updateMatrixWorld(true);
    for(const node of [...q.children]){if(node.userData.part.role)continue;node.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();geo.applyMatrix4(o.matrixWorld);const a=geo.attributes.position,c=o.material.color;positions.push(...a.array);for(let i=0;i<a.count;i++)colors.push(c.r,c.g,c.b);geo.dispose();});remove.push(node);}
-   if(positions.length){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();geo.computeBoundingSphere();s.geometries.add(geo);const mat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1,metalness:0});s.materials.set('batch_'+q.name,mat);const m=new THREE.Mesh(geo,mat);m.name='fixed_'+q.name;m.castShadow=m.receiveShadow=true;q.add(m);remove.forEach(n=>q.remove(n));}
+   if(positions.length){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));if(globalThis.NDASurf&&definition.category){const k=[];for(let i=0;i<colors.length;i+=3)k.push(NDASurf.kindOfRGB(colors[i],colors[i+1],colors[i+2]));geo.setAttribute('aK',new THREE.Float32BufferAttribute(k,1));}geo.computeVertexNormals();geo.computeBoundingSphere();s.geometries.add(geo);const mat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:fino?.55:1,metalness:0});if(fino){geo.setAttribute('aK',new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count),1));NDASurf.apply(mat,true);}s.materials.set('batch_'+q.name,mat);const m=new THREE.Mesh(geo,mat);m.name='fixed_'+q.name;m.castShadow=m.receiveShadow=true;q.add(m);remove.forEach(n=>q.remove(n));}
   }
   update(g,{},0,false);return g;
  }

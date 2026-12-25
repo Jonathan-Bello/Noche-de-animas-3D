@@ -2,27 +2,7 @@
 // Se conserva el estilo de aristas duras: el grano son cuadros gruesos y las partículas, rombos. En calidad ligera va lo mínimo.
 const AMB_COL = { luna: 0x8ea6ff, foco: 0xffcb90, caza: 0xff3a24, noche: 0x0a0c20 };
 let ambi = null;
-const AMB_CAPS = () => { const d = NDAVisualQuality.current(); return !d.detail ? { polvo: 130, petalos: 40, bruma: 0, conos: false, luna: false } : { polvo: d.dpr >= 2 ? 620 : 420, petalos: 110, bruma: 9, conos: true, luna: true }; };
-
-// ---------- grano, mugre y sombra de rincón en muros y muebles (sin imágenes: se calcula por posición) ----------
-const AMB_NOISE = `
-float aH(vec3 p){p=fract(p*vec3(.1031,.1130,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
-float aN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(aH(i),aH(i+vec3(1,0,0)),f.x),mix(aH(i+vec3(0,1,0)),aH(i+vec3(1,1,0)),f.x),f.y),mix(mix(aH(i+vec3(0,0,1)),aH(i+vec3(1,0,1)),f.x),mix(aH(i+vec3(0,1,1)),aH(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
-function ambGrime(m) {
-  if (!m || m.userData.grano || !m.isMeshStandardMaterial) return; m.userData.grano = true;
-  m.onBeforeCompile = sh => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAmbW;').replace('#include <project_vertex>', '#include <project_vertex>\nvAmbW=(modelMatrix*vec4(transformed,1.)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAmbW;' + AMB_NOISE).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-{ vec3 gN=normalize(cross(dFdx(vAmbW),dFdy(vAmbW))); float vert=1.-smoothstep(.35,.7,abs(gN.y)), hy=mod(vAmbW.y+.002,${FH.toFixed(2)});
-  vec3 q=floor((vAmbW+gN*.01)*14.)/14.;                              // cuadros de 7 cm: se ve pintado a mano, no fotográfico
-  float grano=aH(q*57.), mancha=aN(vAmbW*.9+3.), veta=aN(q*vec3(3.2,.7,3.2));
-  float k=mix(.90,1.08,grano)*mix(.72,1.12,smoothstep(.2,.8,mancha))*mix(.93,1.05,veta);
-  float bajo=1.-smoothstep(0.,.75,hy), alto=smoothstep(${(FH - 0.9).toFixed(2)},${FH.toFixed(2)},hy);
-  k*=1.-vert*(.38*bajo+.30*alto);                                    // la mugre sube del piso y baja de las vigas
-  float hum=vert*smoothstep(.62,.8,aN(vec3(vAmbW.x*.35,vAmbW.y*.18,vAmbW.z*.35)+9.))*.35; // salitre
-  diffuseColor.rgb=mix(diffuseColor.rgb*k,vec3(.30,.29,.27),hum*.5); }`); };
-  m.customProgramCacheKey = () => 'nda-grano'; m.needsUpdate = true;
-}
+const AMB_CAPS = () => { const d = NDAVisualQuality.current(); return !d.detail ? { polvo: 130, petalos: 40, conos: false } : { polvo: d.dpr >= 2 ? 620 : 420, petalos: 110, conos: true }; };
 
 // ---------- texturas y materiales de luz ----------
 function ambGlowTex() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 1, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.42)'); g.addColorStop(0.6, 'rgba(255,255,255,.09)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
@@ -55,7 +35,8 @@ buildHouse = function () {
   _buildHouseAmb(); const cap = AMB_CAPS(), G = new THREE.Group(); scene.add(G); ambi = { G, cap, dust: null, lamps: [], halos: [], t: 0 };
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.35;
   scene.background.setHex(AMB_COL.noche); scene.fog.color.setHex(AMB_COL.noche);
-  const seen = new Set(); if (cap.conos) floorGroups.forEach(g => g.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.vertexColors && !seen.has(o.material)) { seen.add(o.material); ambGrime(o.material); } }));
+  // de qué está hecha cada cosa (superficies3d.js): relieve completo en equilibrada y alta, dibujo sin relieve en ligera
+  { const seen = new Set(); scene.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.isMeshStandardMaterial && !o.isSkinnedMesh && !o.isInstancedMesh && !seen.has(o.material) && !(ghostMesh && ghostMesh.fade.includes(o.material))) { seen.add(o.material); if (o.geometry.attributes.aK) NDASurf.apply(o.material, cap.conos); else NDASurf.soloLuz(o.material, cap.conos); } }); NDASurf.buildAO(); }
   const glow = ambi.glow = ambGlowTex(), dpr = renderer.getPixelRatio() * renderer.domElement.clientHeight / 620 || 1, noCull = m => { m.frustumCulled = false; G.add(m); return m; };
   { // polvo: solo se ve donde le da la luz
     const n = cap.polvo, p = new Float32Array(n * 3).map(() => Math.random()), s = new Float32Array(n).map(() => Math.random()), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aS', new THREE.BufferAttribute(s, 1));
@@ -70,14 +51,7 @@ buildHouse = function () {
   { // pétalos de cempasúchil que caen en el patio y se quedan en el piso
     const r = ROOMS[0][RID[0].patio].r, n = cap.petalos, g = new THREE.InstancedBufferGeometry(), a = 0.055; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-a, 0, 0, 0, 0.01, a * 1.5, a, 0, 0, -a, 0, 0, a, 0, 0, 0, 0.01, -a * 0.9]), 3)); g.setAttribute('aP', new THREE.InstancedBufferAttribute(new Float32Array(n * 4).map(() => Math.random()), 4)); g.instanceCount = n;
     ambi.petal = noCull(new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: AMB_PETAL_VS, fragmentShader: AMB_PETAL_FS, uniforms: { uT: { value: 0 }, uB: { value: 0.4 }, uTop: { value: 8 }, uR: { value: new THREE.Vector4(r[0] + 0.5, r[1] + 0.5, r[2] - r[0], r[3] - r[1]) } } }))); 
-    if (cap.luna) { const c = [(r[0] + r[2] + 1) / 2, (r[1] + r[3] + 1) / 2], half = Math.min(r[2] - r[0], r[3] - r[1]) / 2;
-      const L = ambi.moon = new THREE.SpotLight(AMB_COL.luna, 95, 34, Math.atan(half / 17), 0.55, 1); L.position.set(c[0] + 2, 17, c[1] - 2); L.target.position.set(c[0], 0, c[1]); G.add(L, L.target);
-      const shaft = new THREE.Mesh(ambConeGeo(Math.min(half * 0.95, 5.5), 20), ambCone(AMB_COL.luna, 0.085)); shaft.scale.set(1, 1, 17); shaft.position.copy(L.position); shaft.lookAt(c[0], 0, c[1]); ambi.shaft = noCull(shaft);
-      ambi.mist = Array.from({ length: cap.bruma }, (_, k) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0x7f8fc8, transparent: true, opacity: 0.075, depthWrite: false, fog: false })); s.scale.set(7, 2.6, 1); s.userData = { x: r[0] + Math.random() * (r[2] - r[0]), z: r[1] + Math.random() * (r[3] - r[1]), k }; if (k > 5) Object.assign(s.userData, { x: 14 + Math.random() * 18, z: 44 + Math.random() * 8 }); G.add(s); return s; }); } }
-  { // cielo: estrellas y luna
-    const n = 260, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, h = 0.12 + Math.random() * 1.3; p.set([Math.cos(a) * Math.cos(h) * 150, Math.sin(h) * 150, Math.sin(a) * Math.cos(h) * 150], i * 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-    ambi.sky = new THREE.Group(); G.add(ambi.sky); const st = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xb8c4ff, size: 1.7, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.8 })); st.frustumCulled = false; ambi.sky.add(st);
-    const mo = new THREE.Mesh(new THREE.CircleGeometry(6, 9), new THREE.MeshBasicMaterial({ color: 0xf6efd8, fog: false })), halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0x9fb0ff, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); mo.position.set(40, 92, -95); mo.lookAt(0, 0, 0); halo.position.copy(mo.position); halo.scale.setScalar(52); ambi.sky.add(halo, mo); }
+  }
   // resplandor y cono de cada foco prendido
   ambi.halos = roomLights.map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: AMB_COL.foco, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending })); s.scale.setScalar(1.9); s.visible = false; G.add(s); let c = null; if (cap.conos) { c = new THREE.Mesh(ambConeGeo(1.9, 14), ambCone(AMB_COL.foco, 0.11)); c.rotation.x = Math.PI / 2; c.scale.set(1, 1, 3); c.visible = false; G.add(c); } return { s, c }; });
   // haz de la linterna
@@ -103,7 +77,5 @@ updateScene = function (t, dt) {
   A.ember.material.uniforms.uT.value = t; A.petal.material.uniforms.uT.value = t; A.petal.material.uniforms.uB.value = w.lights[0][RID[0].patio] ? 0.62 : 0.34;
   A.velaGlow.forEach((s, k) => { s.visible = s.userData.f === vf || vf === 1; s.material.opacity = 0.42 + Math.sin(t * 11 + k * 5) * 0.06 + Math.sin(t * 5.3 + k) * 0.05; });
   if (A.beams) for (const b of A.beams) { b.m.visible = b.L.intensity > 1; if (!b.m.visible) continue; b.m.position.copy(b.L.position); b.m.lookAt(b.L.target.position); const s = b.len; b.m.scale.set(s, s, s); }
-  if (A.mist) for (const s of A.mist) { const u = s.userData; s.position.set(u.x + Math.sin(t * 0.05 + u.k * 2) * 2.5, 0.75 + Math.sin(t * 0.11 + u.k) * 0.2, u.z + Math.cos(t * 0.04 + u.k * 3) * 2); }
-  A.sky.position.copy(camera.position);
 };
 window.__amb = () => ambi;

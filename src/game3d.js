@@ -399,7 +399,7 @@ function updateScene(t, dt) {
     if (it.kind === 'grab') im.ind.visible = false;
     if (it.kind === 'vela' && im.flame) im.flame.visible = it.lit;
     if (it.kind === 'espejo' && im.mark) { const V2 = viewer(); im.mark.visible = t < it.markUntil && !!V2 && V2.f === it.f && Math.hypot(V2.x - it.x, V2.y - it.y) < 9 && los(V2.f, V2.x, V2.y, it.x, it.y); } // la mano se ve desde lejos
-    if (im.beam) im.beam.visible = true;if(im.m.userData.tool){im.ind.visible=false;if(it.kind==='cam'&&im.beam)im.beam.position.y=im.m.userData.tool.groups.body.position.y-.3;}
+    if (im.beam) { const V3 = viewer(); im.beam.visible = !it.onTable && !!V3 && V3.f === it.f && Math.hypot(V3.x - it.x, V3.y - it.y) < (it.kind === 'uv' ? 9 : 3.2); }if(im.m.userData.tool){im.ind.visible=false;if(it.kind==='cam'&&im.beam)im.beam.position.y=im.m.userData.tool.groups.body.position.y-.3;}
   }
   for (const [id, im] of itemMeshes) if (!seenIds.has(id)) { scene.remove(im.g);if(im.m.userData.tool)NDAToolArt.dispose(im.m,im.g); itemMeshes.delete(id); }
   // efectos
