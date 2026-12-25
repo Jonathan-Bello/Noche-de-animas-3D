@@ -341,7 +341,7 @@ function updateScene(t, dt) {
   const amb = vk === 'ghost' ? 2.6 : vk === 'spirit' || vk === 'all' ? 2.0 : 1.02;
   ambient.intensity = amb; hemi.intensity=vk==='inv'?.58:.45; ambient.color.setHex(vk === 'ghost' ? 0x5070a0 : 0x3a3060); scene.fog.near = vk === 'inv' ? 14 : 30; scene.fog.far = vk === 'inv' ? 34 : 80;
   // linterna del jugador
-  if (V && V.kind === 'inv' && V.alive) { const on = V.flash && t >= V.flashOffUntil; flash.intensity = !on ? 0 : g.hunt && sees(V, g, 12,w) && Math.random() < 0.25 ? 4 : 18; flash.position.set(V.x + Math.cos(V.face + 0.6) * 0.3, elv(V) + 1.3, V.y + Math.sin(V.face + 0.6) * 0.3); if (V === me0() && viewKind() === 'inv') { const dir = camLook.clone().sub(camera.position).normalize(); if (menuOpt.cam === 'fp') flash.position.copy(camera.position).addScaledVector(dir, 0.25).add(new THREE.Vector3(Math.cos(V.face + 1.4) * 0.18, -0.25, Math.sin(V.face + 1.4) * 0.18)); flash.target.position.copy(flash.position).addScaledVector(dir, 8); } else flash.target.position.set(V.x + Math.cos(V.face) * 7, elv(V) + 1.0, V.y + Math.sin(V.face) * 7); }
+  if (V && V.kind === 'inv' && V.alive) { const on = V.flash && t >= V.flashOffUntil; flash.intensity = !on ? 0 : g.hunt && sees(V, g, 12,w) && Math.random() < 0.25 ? 4 : 18; flash.position.set(V.x + Math.cos(V.face + 0.6) * 0.3, elv(V) + 1.3, V.y + Math.sin(V.face + 0.6) * 0.3); if (V === me0() && viewKind() === 'inv') { const dir = camLook.clone().sub(camera.position).normalize(); if (menuOpt.cam === 'fp') flash.position.copy(camera.position).addScaledVector(dir, Math.min(0.25, muroDelante(V.f, camera.position, dir, 0.75) - 0.5)).add(new THREE.Vector3(Math.cos(V.face + 1.4) * 0.18, -0.25, Math.sin(V.face + 1.4) * 0.18)); flash.target.position.copy(flash.position).addScaledVector(dir, 8); } else flash.target.position.set(V.x + Math.cos(V.face) * 7, elv(V) + 1.0, V.y + Math.sin(V.face) * 7); }
   else flash.intensity = 0;
   const others = w.invs.filter(i => i !== V && i.alive && !i.escaped && i.flash && t >= i.flashOffUntil && i.hidden < 0 && (i.f === vf || vf === 1));
   botFlashes.forEach((s, k) => { const i = others[k]; s.intensity = i ? 10 : 0; if (i) { s.position.set(i.x, elv(i) + 1.1, i.y); s.target.position.set(i.x + Math.cos(i.face) * 6, i.f * FH, i.y + Math.sin(i.face) * 6); } });
@@ -445,6 +445,11 @@ const PITCH_MIN = -1.35, PITCH_MAX = 0.75; // casi hasta los pies: lo que está 
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 let yaw = -Math.PI / 2, pitch = -0.12;
 // Cámara de hombro: detrás y a la derecha del personaje; se acerca si un muro estorba
+// Distancia al muro o puerta cerrada de enfrente: pegado a la pared, la linterna se hace para atrás y no queda dentro del muro
+function muroDelante(f, p, dir, max) {
+  for (let d = 0; d < max; d += 0.04) { const x = p.x + dir.x * d, y = p.z + dir.z * d; if (tileAt(f, x, y) === T.WALL || w.doorTile?.get(f * FL + (y | 0) * W + (x | 0))?.closed) return d; }
+  return max;
+}
 function updateCamera(dt) {
   const V = viewer(); if (!V) return; const vk = viewKind();
   if(V.hidden<0||!V.alive)camera.userData.hideSpot=-1;

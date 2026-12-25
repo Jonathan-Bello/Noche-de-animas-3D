@@ -3427,7 +3427,9 @@ const VELAS = (() => {
   const pon = (f, x, y, nx, ny, sep) => {
     for (let d = -0.4; d <= 0.4; d += 0.4) { const a = x + (nx ? 0 : d), b = y + (ny ? 0 : d); if (tileAt(f, a - nx * 0.5, b - ny * 0.5) !== T.WALL || !libre(f, a + nx * 0.45, b + ny * 0.45)) return; }
     if (NDALayout.doors.some(d => d.floor === f && x > d.rect[0] - 1 && x < d.rect[2] + 1 && y > d.rect[1] - 1 && y < d.rect[3] + 1)) return;
-    if (NDALayout.windows.some(v => { const f2 = v.floor, a = v.start, b = v.end; return f2 === f && Math.hypot((a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - y) < 1.9; })) return;
+    if (NDALayout.windows.some(v => { // por altura y no por piso: los cuartos de doble altura tienen ventanas en la planta alta
+      const [a, b] = [v.start, v.end], alto = f * 3.8 + C.alto, bajo = v.floor * 3.8 + v.sillRelative;
+      return alto > bajo - 0.6 && alto < bajo + v.height + 0.6 && Math.hypot((a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - y) < 1.9; })) return;
     if (NDALayout.stairs.some(s => { const q = s.rect || s.footprint; return q && x > q[0] - 1 && x < q[2] + 1 && y > q[1] - 1 && y < q[3] + 1; })) return;
     if (out.some(v => v.f === f && Math.hypot(v.x - x, v.y - y) < sep)) return;
     out.push({ f, x, y, nx, ny, id: out.length });
@@ -3439,8 +3441,10 @@ const VELAS = (() => {
   }
   return out;
 })();
-const velaMuroCerca = (w, i) => { if (!w.velas || i.hidden >= 0) return -1; let b = -1, bd = CFG.velaMuro.alcance; VELAS.forEach((v, k) => { if (w.velas[k] || v.f !== i.f) return; const d = Math.hypot(v.x - i.x, v.y - i.y); if (d < bd && angDiff(Math.atan2(v.y - i.y, v.x - i.x), i.face) < 0.9) { bd = d; b = k; } }); return b; };
-const velaMuroLuz = (w, e, r) => !!w.velas && VELAS.some((v, k) => w.velas[k] && v.f === e.f && Math.hypot(v.x - e.x, v.y - e.y) <= r && los(v.f, v.x + v.nx * 0.3, v.y + v.ny * 0.3, e.x, e.y));
+// La luz, el soplo y la mano llegan solo por el lado del corredor: ni muros ni puertas cerradas de por medio.
+const velaVe = (w, v, x, y) => los(v.f, v.x + v.nx * 0.3, v.y + v.ny * 0.3, x, y, 1.55, 1.55, w);
+const velaMuroCerca = (w, i) => { if (!w.velas || i.hidden >= 0) return -1; let b = -1, bd = CFG.velaMuro.alcance; VELAS.forEach((v, k) => { if (w.velas[k] || v.f !== i.f) return; const d = Math.hypot(v.x - i.x, v.y - i.y); if (d < bd && angDiff(Math.atan2(v.y - i.y, v.x - i.x), i.face) < 0.9 && velaVe(w, v, i.x, i.y)) { bd = d; b = k; } }); return b; };
+const velaMuroLuz = (w, e, r) => !!w.velas && VELAS.some((v, k) => w.velas[k] && v.f === e.f && Math.hypot(v.x - e.x, v.y - e.y) <= r && velaVe(w, v, e.x, e.y));
 
 const _newWorldVe = newWorld;
 newWorld = function (opt) { const w = _newWorldVe(opt); w.velas = VELAS.map(() => 1); return w; };
@@ -3453,7 +3457,7 @@ interact = function (w, i) {
 };
 function velaTick(w) {
   const g = w.g; if (!w.velas || w.phase !== 'night' || ['despertando', 'desvanecida'].includes(g.state)) return;
-  VELAS.forEach((v, k) => { if (!w.velas[k] || v.f !== g.f || Math.hypot(v.x - g.x, v.y - g.y) > CFG.velaMuro.sopla || !los(v.f, v.x + v.nx * 0.3, v.y + v.ny * 0.3, g.x, g.y)) return;
+  VELAS.forEach((v, k) => { if (!w.velas[k] || v.f !== g.f || Math.hypot(v.x - g.x, v.y - g.y) > CFG.velaMuro.sopla || !velaVe(w, v, g.x, g.y)) return;
     w.velas[k] = 0; w.ev('velaOff', { k, f: v.f, x: v.x, y: v.y }); });
 }
 const _toolTickVe = toolTick;
@@ -5805,7 +5809,7 @@ function updateScene(t, dt) {
   const amb = vk === 'ghost' ? 2.6 : vk === 'spirit' || vk === 'all' ? 2.0 : 1.02;
   ambient.intensity = amb; hemi.intensity=vk==='inv'?.58:.45; ambient.color.setHex(vk === 'ghost' ? 0x5070a0 : 0x3a3060); scene.fog.near = vk === 'inv' ? 14 : 30; scene.fog.far = vk === 'inv' ? 34 : 80;
   // linterna del jugador
-  if (V && V.kind === 'inv' && V.alive) { const on = V.flash && t >= V.flashOffUntil; flash.intensity = !on ? 0 : g.hunt && sees(V, g, 12,w) && Math.random() < 0.25 ? 4 : 18; flash.position.set(V.x + Math.cos(V.face + 0.6) * 0.3, elv(V) + 1.3, V.y + Math.sin(V.face + 0.6) * 0.3); if (V === me0() && viewKind() === 'inv') { const dir = camLook.clone().sub(camera.position).normalize(); if (menuOpt.cam === 'fp') flash.position.copy(camera.position).addScaledVector(dir, 0.25).add(new THREE.Vector3(Math.cos(V.face + 1.4) * 0.18, -0.25, Math.sin(V.face + 1.4) * 0.18)); flash.target.position.copy(flash.position).addScaledVector(dir, 8); } else flash.target.position.set(V.x + Math.cos(V.face) * 7, elv(V) + 1.0, V.y + Math.sin(V.face) * 7); }
+  if (V && V.kind === 'inv' && V.alive) { const on = V.flash && t >= V.flashOffUntil; flash.intensity = !on ? 0 : g.hunt && sees(V, g, 12,w) && Math.random() < 0.25 ? 4 : 18; flash.position.set(V.x + Math.cos(V.face + 0.6) * 0.3, elv(V) + 1.3, V.y + Math.sin(V.face + 0.6) * 0.3); if (V === me0() && viewKind() === 'inv') { const dir = camLook.clone().sub(camera.position).normalize(); if (menuOpt.cam === 'fp') flash.position.copy(camera.position).addScaledVector(dir, Math.min(0.25, muroDelante(V.f, camera.position, dir, 0.75) - 0.5)).add(new THREE.Vector3(Math.cos(V.face + 1.4) * 0.18, -0.25, Math.sin(V.face + 1.4) * 0.18)); flash.target.position.copy(flash.position).addScaledVector(dir, 8); } else flash.target.position.set(V.x + Math.cos(V.face) * 7, elv(V) + 1.0, V.y + Math.sin(V.face) * 7); }
   else flash.intensity = 0;
   const others = w.invs.filter(i => i !== V && i.alive && !i.escaped && i.flash && t >= i.flashOffUntil && i.hidden < 0 && (i.f === vf || vf === 1));
   botFlashes.forEach((s, k) => { const i = others[k]; s.intensity = i ? 10 : 0; if (i) { s.position.set(i.x, elv(i) + 1.1, i.y); s.target.position.set(i.x + Math.cos(i.face) * 6, i.f * FH, i.y + Math.sin(i.face) * 6); } });
@@ -5909,6 +5913,11 @@ const PITCH_MIN = -1.35, PITCH_MAX = 0.75; // casi hasta los pies: lo que está 
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 let yaw = -Math.PI / 2, pitch = -0.12;
 // Cámara de hombro: detrás y a la derecha del personaje; se acerca si un muro estorba
+// Distancia al muro o puerta cerrada de enfrente: pegado a la pared, la linterna se hace para atrás y no queda dentro del muro
+function muroDelante(f, p, dir, max) {
+  for (let d = 0; d < max; d += 0.04) { const x = p.x + dir.x * d, y = p.z + dir.z * d; if (tileAt(f, x, y) === T.WALL || w.doorTile?.get(f * FL + (y | 0) * W + (x | 0))?.closed) return d; }
+  return max;
+}
 function updateCamera(dt) {
   const V = viewer(); if (!V) return; const vk = viewKind();
   if(V.hidden<0||!V.alive)camera.userData.hideSpot=-1;
@@ -7743,7 +7752,7 @@ updateScene = function (t, dt) {
     ambient.intensity = 1.25; ambient.color.setHex(hunt ? 0x4a2236 : 0x37406e); hemi.intensity = 0.5; scene.fog.near = 9; scene.fog.far = 32; flash.intensity *= 1.75; flash.angle = 0.47; flash.penumbra = 0.85; flash.distance = 20; }
   { // la linterna rebota: alrededor del círculo se adivinan los muebles, sin quitarle miedo a lo que queda lejos
     if (!A.rebote) { A.rebote = new THREE.PointLight(0xffe0b0, 0, 7.5, 1.3); A.G.add(A.rebote); } const L = A.rebote, on = inv && flash.visible !== false && flash.intensity > 0.5; ambDir.copy(flash.target.position).sub(flash.position).normalize();
-    L.intensity = on ? Math.min(2.6, flash.intensity * 0.085) : 0; L.color.copy(flash.color); L.position.copy(flash.position).addScaledVector(ambDir, 0.9); }
+    L.intensity = on ? Math.min(2.6, flash.intensity * 0.085) : 0; L.color.copy(flash.color); L.position.copy(flash.position).addScaledVector(ambDir, inv ? Math.min(0.9, muroDelante(V.f, flash.position, ambDir, 1.4) - 0.5) : 0.9); }
   scene.fog.color.setHex(hunt ? 0x1c0710 : AMB_COL.noche);
   roomLights.forEach((p, k) => { const h = A.halos[k], lampOn = p.intensity > 0 && p.distance === 13; if (lampOn) { const z = 1 + Math.sin(t * 21 + k * 3) * 0.02 + (Math.sin(t * 2.3 + k * 7) > 0.985 ? -0.35 : 0); p.intensity *= (hunt ? 0.85 : 1.3) * z; p.distance = 15; p.color.setHex(hunt ? AMB_COL.caza : AMB_COL.foco); }
     h.s.visible = lampOn; if (h.c) h.c.visible = lampOn; const u = A.dust.material.uniforms.uL.value[k]; u.set(p.position.x, p.position.y - 0.6, p.position.z, lampOn ? 1 : 0);
