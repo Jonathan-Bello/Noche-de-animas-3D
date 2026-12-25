@@ -4,7 +4,7 @@ const read=p=>fs.readFileSync(path.join(__dirname,'../src',p),'utf8');
 let seed=37;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
 const rules=['rules3.js','rules4.js','decor-runtime.js','layout-rules.js','decor-rules.js','rules5.js','campaign-rules.js','ux-rules.js','nucleo-rules.js','lab.js','agarre-rules.js','pruebas-rules.js','ruptura-rules.js'];
 const source='const NDALayout='+read('layout-v11.json')+';\n'+read('stair-layout.js')+'\n'+read('placement-layout.js')+'\n'+read('logic2.js').replace('/*LAYOUT_RUNTIME*/',read('layout-runtime.js'))+'\n'+rules.map(read).join('\n');
-const a=new Function('module',source+';return {los,GHOSTS,puertasDe,HOME_CHOICES,ghostEvent,trailTick,newItem,dropItem,interact,standDist,d2,walkableT,tileAt,ROOM_CENTER,newWorld,step,campResult,CAMP_INITIAL,CAMP_PRIZE,campComplement,campRoomOpen,ruptMax,collides,roomOf,CFG,roomAt,LAYOUT_ROOMS,SURFACES};')({exports:{}});
+const a=new Function('module',source+';return {los,GHOSTS,puertasDe,HOME_CHOICES,ghostEvent,trailTick,newItem,dropItem,interact,standDist,d2,walkableT,tileAt,ROOM_CENTER,newWorld,step,campResult,CAMP_INITIAL,CAMP_PRIZE,campComplement,campRoomOpen,ruptMax,FL,W,collides,roomOf,CFG,roomAt,LAYOUT_ROOMS,SURFACES};')({exports:{}});
 const world=o=>a.newWorld({role:'bots',nInv:2,ghost:'pena',night:600,diff:'normal',equip:'normal',...o});
 const camp=open=>({ghost:'pena',open,last:null,prev:null});
 const count=(w,k)=>w.items.filter(i=>i.kind===k).length;
@@ -16,7 +16,12 @@ assert(!full.core&&full.obj.length>0);
 assert.strictEqual(a.CFG.soloThr,10,'completas restaura los números de la v1.8');
 
 // en solitario las cacerías empiezan más tarde, y la mesa siguiente no hereda esos números
-{const s1=world({nInv:1,night:600});assert.strictEqual(a.CFG.huntFirst,260);assert.strictEqual(s1.opt.night,780);const s3=world({nInv:3,night:600});assert.strictEqual(a.CFG.huntFirst,150);assert.strictEqual(s3.opt.night,600);}
+{const s1=world({nInv:1,night:600});assert.strictEqual(a.CFG.huntFirst,260);assert.strictEqual(s1.opt.night,780);const s2=world({nInv:2,night:600});assert.strictEqual(a.CFG.huntFirst,150);assert.strictEqual(s2.opt.night,600);
+ const s3=world({nInv:3,night:600});assert.strictEqual(a.CFG.huntFirst,130);assert.strictEqual(s3.opt.night,510);
+ // cada cuarto destapado alarga la noche
+ const c0=world({nInv:2,night:600,camp:camp(a.CAMP_INITIAL.slice())}),c1=world({nInv:2,night:600,camp:camp([...a.CAMP_INITIAL,'B02','B05'])});assert.strictEqual(c1.opt.night-c0.opt.night,28);}
+// el ánima no se queda parada en la escalera de servicio cerrada, ni nadie más de 55 s en silencio adentro
+{const w=world({nInv:2,camp:camp(a.CAMP_INITIAL.slice())});for(let k=0;k<3000&&!w.over;k++){a.step(w,.1,{mx:0,my:0,press:new Set()});w.events.length=0;const g=w.g;assert(!w.camp.gS.has(g.f*a.FL+(g.y|0)*a.W+(g.x|0)),'ánima en zona tapiada');assert(w.calma.t<55);}}
 
 // cada cuarto destapado agrega lo que promete, y nada queda tras una puerta tapiada
 const base=world({camp:camp(a.CAMP_INITIAL.slice())}),more=world({camp:camp([...a.CAMP_INITIAL,'B05'])});

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<title>Noche de Ánimas · Demo 3D v2.0</title>
+<title>Noche de Ánimas · Demo 3D v2.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Grenze:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -206,7 +206,7 @@ img.idc{width:30px;height:45px;object-fit:cover;border-radius:3px;vertical-align
   <div class="picado"></div>
   <div class="wrap">
     <div class="hero"><img class="logo" src="assets/a/logo.webp" alt="Noche de Ánimas"><h1 hidden>Noche de Ánimas</h1>
-    <p class="sub">Demo 3D v2.0 · Descubre qué ánima vive en la casona, nómbrala y sal con vida. Cada ánima liberada abre más casa.</p></div>
+    <p class="sub">Demo 3D v2.2 · Descubre qué ánima vive en la casona, nómbrala y sal con vida. Cada ánima liberada abre más casa.</p></div>
     <div class="card"><h2>Nueva noche</h2><div id="opts"></div><button id="play">Entrar a la casona</button></div>
     <div class="card" id="online"><h2>Jugar en línea</h2>
       <p class="small">Hasta 4 investigadores; el ánima es un bot. Quien crea la sala es el anfitrión: su navegador corre la partida, así que debe quedarse hasta el final. Usa audífonos. Tu personaje es el que elijas arriba, en «Nueva noche».</p>
@@ -7821,7 +7821,7 @@ const _menuOpc = menu; menu = function () { _menuOpc(); opcGuardar(); opcResumen
 #entrar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}#entrar button{border-radius:999px;padding:12px 24px;font-size:18px;font-weight:700;border:1px solid var(--gold);cursor:pointer;min-height:48px}#playTop{background:var(--gold);color:var(--ink)}#onTop{background:rgba(18,13,34,.85);color:var(--bone)}#resumen{font-size:15px;color:var(--bone);flex-basis:100%;text-shadow:0 1px 3px #000}
 small{font-size:max(12px,.78em)}#roomTag{font-size:12.5px;opacity:1}#left b,#left .hp{color:#a6e0a0}.chars button small{font-size:12px}#tool .dev small,#tool .dev.tool-v17 small,#tbtns button{font-size:12px}kbd{font-size:max(12px,.8em)}
 #volPanel label{font-size:14px}#volPanel input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
-#game.leyendo #touch,#game.leyendo #tip,#game.leyendo #feed,#game.leyendo #lockhint,#game.leyendo #mini2{display:none!important}#mini b,#mini .san{color:#a6e0a0!important}
+#prompt:not(:empty){background:rgba(12,8,24,.72);border-radius:12px;padding:5px 14px}#game.leyendo #touch,#game.leyendo #tip,#game.leyendo #feed,#game.leyendo #lockhint,#game.leyendo #blogBtn,#game.leyendo #roomTag{display:none!important}#mini b,#mini .san{color:#a6e0a0!important}
 @media(max-width:520px){#top{left:52px!important;right:140px;transform:none!important;justify-content:flex-start;white-space:nowrap;overflow:hidden}#top .hora{display:none}#roomTag{left:8px;right:8px;transform:none;text-align:center;white-space:normal}}
 @media(max-width:760px),(pointer:coarse){#journal{width:min(440px,calc(100% - 16px))!important;box-sizing:border-box}#feed{font-size:12px}#left,#top{font-size:12.5px}}`; document.head.appendChild(st); }
 // con la libreta abierta, los botones táctiles y los consejos se quitan: tapaban las marcas y «Es esta»
