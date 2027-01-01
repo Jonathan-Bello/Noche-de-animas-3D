@@ -171,7 +171,15 @@ El mundo es semi normal: pocos polígonos, pero con materiales que se reconocen 
 - El retrato donde saliste tú cambia cuando dejas de verlo.
 - Sale a pantalla completa al morir y al voltear cuando te dijeron que no.
 
-No es pista ni evidencia, no dice dónde está el ánima y cada jugador ve la suya. Con «Efectos de pantalla: suaves» no hay destellos ni sacudidas.
+**El ánima de cuerpo entero**
+
+- Parada al fondo, mirándote: la linterna parpadea y ya está más cerca, o ya no está.
+- De espaldas en un cuarto: si te acercas a menos de 3 metros, voltea.
+- Cruzando de un lado a otro detrás de una puerta abierta.
+
+Sale dos veces por noche como máximo, la primera entre los 2 minutos y medio y los 4 y medio. Nunca sale en cacería, afuera ni mientras estás escondido.
+
+Ni la cara ni el cuerpo entero son pista o evidencia: no dicen dónde está el ánima, no quitan cordura y cada jugador ve los suyos. Con «Efectos de pantalla: suaves» no hay destellos ni sacudidas.
 
 **Calidad**
 
