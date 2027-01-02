@@ -76,7 +76,7 @@ const _playEvents = playEvents; playEvents = function () { casEvents(); _playEve
 function spawnShadow(e) {
   if (!casMeshes.shadow) { const s = new THREE.Shape(); s.moveTo(-0.22, 0); s.lineTo(-0.2, 1.2); s.lineTo(-0.32, 1.35); s.lineTo(-0.12, 1.5); s.absarc(0, 1.68, 0.16, -1.2, Math.PI + 1.2, false); s.lineTo(0.32, 1.35); s.lineTo(0.2, 1.2); s.lineTo(0.22, 0); s.lineTo(-0.22, 0);
     casMeshes.shadow = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false })); scene.add(casMeshes.shadow); }
-  const V = viewer(); if (!V) return; const m = casMeshes.shadow; m.visible = true; m.position.set(e.x, e.f * FH + 0.02, e.y); m.rotation.y = -Math.atan2(V.y - e.y, V.x - e.x) + Math.PI / 2; casMeshes.shadowUntil = performance.now() + 2500;
+  const V = viewer(); if (!V) return; const m = casMeshes.shadow; m.visible = true; m.position.set(e.x, e.f * FH + 0.028, e.y); m.rotation.y = -Math.atan2(V.y - e.y, V.x - e.x) + Math.PI / 2; casMeshes.shadowUntil = performance.now() + 2500;
 }
 function ensureTV() {
   if (casMeshes.tv || !w) return; const r = ROOMS[0][RID[0].sala]; if (!r) return; const [x0, y0, x1, y1] = r.r;
